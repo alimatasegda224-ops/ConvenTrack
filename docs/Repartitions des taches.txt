@@ -1,0 +1,106 @@
+CONVENTRACK – RÉPARTITION DES TÂCHES
+
+1. Organisation des responsabilités
+
+Membre 1 – SEGDA R. Alimata Saadia : Chef de projet
+
+Planifier et coordonner les activités.
+
+Répartir les tâches et tenir le tableau de suivi.
+
+Communiquer avec l'encadrant.
+
+Superviser l'intégration des développements.
+
+Participer au développement et aux tests.
+
+
+Membre 2 – NIKIEMA K. S. Aaron : Analyste / Référent métier
+
+Préparer et conduire l'entretien client.
+
+Analyser les besoins.
+
+Mettre à jour le cahier des charges.
+
+Identifier les fonctionnalités et règles de gestion.
+
+Participer à la documentation et aux tests.
+
+
+Membre 3 – PODA S. R. Jordy : Architecte / Référent technique
+
+Définir l'architecture et les choix techniques.
+
+Concevoir la base de données.
+
+Organiser les interactions entre les composants.
+
+Piloter les tests et le suivi des anomalies.
+
+Participer à la documentation et au développement.
+
+
+2. Développement collectif
+
+Tous les membres participent au développement, aux tests, aux revues de code et aux contributions GitHub.
+
+3. Liste des tâches du projet
+
+Tâche
+
+Responsable principal
+
+Analyse des besoins et entretien client
+
+Membre 2
+
+Conception de l'architecture
+
+Membre 3
+
+Conception de la base de données
+
+Membre 3
+
+Authentification et gestion des rôles
+
+Membre 3 et équipe
+
+Gestion des partenaires
+
+Équipe
+
+Gestion des conventions et documents
+
+Équipe
+
+Recherche et filtres
+
+Équipe
+
+Alertes et échéances
+
+Équipe
+
+Extraction automatique des PDF
+
+Équipe
+
+Tableau de bord
+
+Équipe
+
+Tests et corrections
+
+Membre 3 et équipe
+
+Documentation et rapport
+
+Membre 2 et équipe
+
+Coordination et intégration finale
+
+Membre 1
+
+Important : les responsables principaux coordonnent les tâches, mais tous les membres doivent contribuer au code et au dépôt GitHub.

@@ -1,0 +1,64 @@
+CONVENTRACK – GUIDE D'ENTRETIEN CLIENT
+
+Interlocutrice : Mme Sarah Ouédraogo
+Service : DCEFC – 2iE
+
+A. Organisation actuelle
+
+Comment gérez-vous actuellement les conventions et les partenariats ?
+
+Quels outils utilisez-vous pour les enregistrer et les suivre ?
+
+Quelles sont les principales difficultés rencontrées ?
+
+B. Gestion des conventions
+
+Quelles sont les étapes entre la réception d'une convention et sa signature ?
+
+Quels sont les différents types de conventions ?
+
+Quelles informations doivent obligatoirement être enregistrées ?
+
+Qui intervient dans la validation et la signature ?
+
+C. Suivi et alertes
+
+Comment suivez-vous les dates d'expiration et de renouvellement ?
+
+Combien de temps à l'avance souhaitez-vous recevoir les alertes ?
+
+Comment suivez-vous les engagements pris dans chaque convention ?
+
+D. Fonctionnalités attendues
+
+Quelles fonctionnalités seraient indispensables ?
+
+Quels types de recherches et de filtres souhaitez-vous ?
+
+Quels indicateurs aimeriez-vous retrouver dans le tableau de bord ?
+
+E. Intelligence artificielle
+
+Serait-il utile que l'application extraie automatiquement les informations des PDF ?
+
+Quelles informations souhaitez-vous extraire ?
+
+Souhaitez-vous vérifier et corriger les informations extraites ?
+
+F. Sécurité
+
+Quels utilisateurs doivent accéder à l'application et avec quels droits ?
+
+Certaines conventions doivent-elles être accessibles uniquement à des personnes autorisées ?
+
+Existe-t-il des contraintes techniques ou de sécurité imposées par la DSI ?
+
+G. Priorités
+
+Quelles sont les trois fonctionnalités prioritaires ?
+
+Quels résultats permettraient de considérer le projet comme une réussite ?
+
+Disposez-vous d'exemples de conventions anonymisés pour nos tests ?
+
+Remarque : l'entretien reste à réaliser. Les réponses seront ajoutées après échange avec l'interlocutrice métier.
