@@ -176,6 +176,28 @@ export interface SuiviConvention {
   activites: Activite[]
 }
 
+/** Un comptage d'indicateur : libellé (type, pays) et nombre de conventions. */
+export interface Comptage {
+  libelle: string
+  nombre: number
+}
+
+/**
+ * Réponse de GET /api/indicateurs (US-10, maquette M5) : uniquement des comptages.
+ * Les conventions confidentielles sont comptées mais jamais détaillées (ENF-02).
+ */
+export interface Indicateurs {
+  /** Date des données (AAAA-MM-JJ). */
+  dateDonnees: string
+  parStatut: Record<StatutConvention, number>
+  /** Conventions en vigueur (Active ou À renouveler) par type, du plus grand au plus petit. */
+  parType: Comptage[]
+  /** Conventions en vigueur par pays du partenaire ; une convention compte une fois par pays. */
+  parPays: Comptage[]
+  nbPartenaires: number
+  nbConfidentielles: number
+}
+
 /** Format commun des erreurs de l'API (L2 partie 4.1). */
 export interface ErreurApi {
   code: string

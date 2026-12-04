@@ -593,3 +593,63 @@ a.tuile:hover {
   padding: 0.4rem;
   font-size: 1rem;
 }
+
+/* Maquette M5 : tableau de bord de la Direction (lecture seule). */
+.chiffres-cles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 0.8rem;
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+.chiffre-cle {
+  display: flex;
+  flex-direction: column;
+  padding: 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+}
+.chiffre-cle strong {
+  font-size: 1.8rem;
+  color: #2c4a5e;
+}
+.grille-indicateurs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+  gap: 1.5rem;
+}
+.bloc-indicateur h2 {
+  margin: 0 0 0.6rem;
+  font-size: 1.05rem;
+}
+.barres {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.barres li {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 2rem;
+  align-items: center;
+  gap: 0.5rem;
+}
+.barre-piste {
+  height: 1rem;
+  background: #edf1f4;
+  border-radius: 3px;
+}
+.barre {
+  display: block;
+  height: 100%;
+  background: #2e6da4;
+  border-radius: 3px;
+}
+.barre-nombre {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}

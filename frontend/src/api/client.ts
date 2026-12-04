@@ -10,6 +10,7 @@ import type {
   Echeances,
   Engagement,
   ErreurApi,
+  Indicateurs,
   FichePartenaire,
   MetadonneesProposees,
   NouveauPartenaire,
@@ -37,6 +38,7 @@ import {
 } from '../donnees/fictives'
 import { aujourdhui } from '../outils/dates'
 import { mettreAJourEngagements, mettreAJourStatuts } from '../outils/echeances'
+import { calculerIndicateurs } from '../outils/indicateurs'
 
 const FICTIF = import.meta.env.VITE_DONNEES_FICTIVES !== 'false'
 const TAILLE_PAGE = 20 // ENF-03
@@ -619,4 +621,17 @@ export async function ajouterActivite(
     method: 'POST',
     body: JSON.stringify(d),
   })
+}
+
+/**
+ * GET /api/indicateurs (US-10) : comptages par statut, type et pays ; Direction et Gestionnaire.
+ * Les statuts sont d'abord mis à jour (RG-05, RG-06), comme pour les échéances.
+ */
+export async function lireIndicateurs(): Promise<Indicateurs> {
+  if (FICTIF) {
+    const jour = aujourdhui()
+    mettreAJourStatuts(CONVENTIONS_FICTIVES, jour, PARAMETRES_FICTIFS.delaiAlerteJours)
+    return calculerIndicateurs(CONVENTIONS_FICTIVES, PARTENAIRES_FICTIFS.length, jour)
+  }
+  return appeler('/api/indicateurs')
 }
