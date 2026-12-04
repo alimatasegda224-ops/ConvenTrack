@@ -111,6 +111,19 @@ export interface MetadonneesProposees {
   avertissements: string[]
 }
 
+/**
+ * Réponse de GET /api/alertes/echeances (US-08, SEQ-1).
+ * Le L2 prévoit {aRenouveler, expirees} ; l'écran M3 a besoin en plus du délai d'alerte
+ * et de l'heure de la dernière mise à jour des statuts (pastille 1 de la maquette).
+ */
+export interface Echeances {
+  aRenouveler: Convention[]
+  expirees: Convention[]
+  delaiAlerteJours: number
+  /** Date et heure de la dernière mise à jour des statuts (AAAA-MM-JJTHH:MM). */
+  derniereMiseAJour: string
+}
+
 /** Format commun des erreurs de l'API (L2 partie 4.1). */
 export interface ErreurApi {
   code: string

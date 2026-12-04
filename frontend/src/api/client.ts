@@ -5,6 +5,7 @@
  */
 import type {
   Convention,
+  Echeances,
   ErreurApi,
   FichePartenaire,
   MetadonneesProposees,
@@ -20,11 +21,14 @@ import {
   COMPTES_FICTIFS,
   CONVENTIONS_FICTIVES,
   MOT_DE_PASSE_DEMO,
+  PARAMETRES_FICTIFS,
   PARTENAIRES_FICTIFS,
   PROPOSITION_IA_DEMO,
   RESPONSABLES_FICTIFS,
   VERSIONS_FICTIVES,
 } from '../donnees/fictives'
+import { aujourdhui } from '../outils/dates'
+import { mettreAJourStatuts } from '../outils/echeances'
 
 const FICTIF = import.meta.env.VITE_DONNEES_FICTIVES !== 'false'
 const TAILLE_PAGE = 20 // ENF-03
@@ -400,4 +404,70 @@ export async function lirePartenaire(
     return { partenaire, conventions }
   }
   return appeler(`/api/partenaires/${id}`)
+}
+
+/**
+ * GET /api/alertes/echeances (US-08, SEQ-1) : l'API met d'abord les statuts à jour
+ * (RG-05, RG-06), puis renvoie les conventions à renouveler et les expirées.
+ * Réservé au gestionnaire (403 sinon).
+ */
+export async function listerEcheances(utilisateur: Utilisateur): Promise<Echeances> {
+  if (FICTIF) {
+    const jour = aujourdhui()
+    const { delaiAlerteJours } = PARAMETRES_FICTIFS
+    mettreAJourStatuts(CONVENTIONS_FICTIVES, jour, delaiAlerteJours)
+    const visibles = CONVENTIONS_FICTIVES.filter((c) => visiblePar(c, utilisateur))
+    return {
+      // la plus proche de sa fin d'abord ; pour les expirées, la plus récente d'abord
+      aRenouveler: visibles
+        .filter((c) => c.statut === 'A_RENOUVELER')
+        .sort((a, b) => a.dateFin.localeCompare(b.dateFin)),
+      expirees: visibles
+        .filter((c) => c.statut === 'EXPIREE')
+        .sort((a, b) => b.dateFin.localeCompare(a.dateFin)),
+      delaiAlerteJours,
+      derniereMiseAJour: `${jour}T02:00`, // heure du cron nocturne (CDC § 9.1)
+    }
+  }
+  return appeler('/api/alertes/echeances')
+}
+
+/**
+ * POST /api/conventions/{id}/avenants (US-15) : enregistre le renouvellement d'une convention
+ * à renouveler. Multipart : nouvelleDateFin et le PDF signé. La convention repasse Active
+ * avec sa nouvelle date de fin ; 422 RG-07 si la nouvelle fin n'est pas après l'actuelle.
+ */
+export async function enregistrerRenouvellement(
+  conventionId: number,
+  nouvelleDateFin: string,
+  pdf: File,
+): Promise<Convention> {
+  if (FICTIF) {
+    const c = CONVENTIONS_FICTIVES.find((x) => x.id === conventionId)
+    if (!c) throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Convention introuvable' })
+    if (nouvelleDateFin <= c.dateFin) {
+      throw new ErreurAppel(422, {
+        code: 'RG-07',
+        message: 'La nouvelle date de fin doit être postérieure à la date de fin actuelle.',
+        champs: ['nouvelleDateFin'],
+      })
+    }
+    await deposerVersion(conventionId, pdf)
+    c.dateFin = nouvelleDateFin
+    c.statut = 'ACTIVE'
+    return { ...c }
+  }
+  const corps = new FormData()
+  corps.append('nouvelleDateFin', nouvelleDateFin)
+  corps.append('pdf', pdf)
+  const reponse = await fetch(`/api/conventions/${conventionId}/avenants`, {
+    method: 'POST',
+    credentials: 'include',
+    body: corps,
+  })
+  if (!reponse.ok) {
+    const detail = (await reponse.json().catch(() => null)) as ErreurApi | null
+    throw new ErreurAppel(reponse.status, detail)
+  }
+  return (await reponse.json()) as Convention
 }

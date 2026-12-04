@@ -346,7 +346,7 @@ const LIGNES: Ligne[] = [
     'Mobilité',
     [7],
     '2023-03-01',
-    '2027-02-28',
+    '2027-01-28',
     'A_RENOUVELER',
     false,
     7,
@@ -430,6 +430,9 @@ const LIGNES: Ligne[] = [
   ],
 ]
 
+/** Conventions avec clause de tacite reconduction (RG-06). */
+const TACITES = ['CONV-2026-017', 'CONV-2023-007']
+
 export const CONVENTIONS_FICTIVES: Convention[] = LIGNES.map(
   (
     [reference, intitule, type, ids, dateEffet, dateFin, statut, confidentielle, responsable],
@@ -441,7 +444,7 @@ export const CONVENTIONS_FICTIVES: Convention[] = LIGNES.map(
     type,
     dateEffet,
     dateFin,
-    taciteReconduction: false,
+    taciteReconduction: TACITES.includes(reference),
     statut,
     confidentielle,
     partenaires: ids.map((id) => PARTENAIRES_FICTIFS.find((p) => p.id === id)!),
@@ -552,3 +555,6 @@ export const PROPOSITION_IA_DEMO: MetadonneesProposees = {
   },
   avertissements: [],
 }
+
+/** Paramètres de l'administrateur (table parametre) : délai d'alerte des échéances (RG-05, H-05). */
+export const PARAMETRES_FICTIFS = { delaiAlerteJours: 60 }
