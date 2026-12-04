@@ -3,15 +3,11 @@
  * À terme, ils seront générés depuis la documentation OpenAPI de FastAPI.
  */
 
-export type Profil = 'GESTIONNAIRE' | 'RESPONSABLE_SUIVI' | 'JURISTE' | 'DIRECTION' | 'ADMINISTRATEUR'
+export type Profil =
+  'GESTIONNAIRE' | 'RESPONSABLE_SUIVI' | 'JURISTE' | 'DIRECTION' | 'ADMINISTRATEUR'
 
 export type StatutConvention =
-  | 'BROUILLON'
-  | 'EN_VALIDATION'
-  | 'ACTIVE'
-  | 'A_RENOUVELER'
-  | 'EXPIREE'
-  | 'RESILIEE'
+  'BROUILLON' | 'EN_VALIDATION' | 'ACTIVE' | 'A_RENOUVELER' | 'EXPIREE' | 'RESILIEE'
 
 export type StatutEngagement = 'A_REALISER' | 'REALISE' | 'EN_RETARD'
 

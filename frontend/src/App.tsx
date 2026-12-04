@@ -8,22 +8,34 @@ import { FicheConvention } from './pages/FicheConvention'
 import { FichePartenaire } from './pages/FichePartenaire'
 import { ListeConventions } from './pages/ListeConventions'
 import { TableauDeBordDirection } from './pages/TableauDeBordDirection'
+import { pageAccueil } from './session/droits'
+import { RouteProtegee } from './session/RouteProtegee'
+import { useSession } from './session/useSession'
+
+/** « / » mène à l'accueil du profil connecté, ou à la connexion. */
+function Accueil() {
+  const { utilisateur } = useSession()
+  return <Navigate to={utilisateur ? pageAccueil(utilisateur.profil) : '/connexion'} replace />
+}
 
 /** Routes de l'interface ; une page par maquette du L2 (partie 4.2). */
 export default function App() {
   return (
     <Routes>
       <Route path="/connexion" element={<Connexion />} />
-      <Route element={<Gabarit />}>
-        <Route path="/" element={<Navigate to="/conventions" replace />} />
-        <Route path="/conventions" element={<ListeConventions />} />
-        <Route path="/conventions/:id" element={<FicheConvention />} />
-        <Route path="/echeances" element={<Echeances />} />
-        <Route path="/partenaires" element={<FichePartenaire />} />
-        <Route path="/engagements" element={<EngagementsMobile />} />
-        <Route path="/indicateurs" element={<TableauDeBordDirection />} />
-        <Route path="/administration" element={<Administration />} />
+      <Route path="/" element={<Accueil />} />
+      <Route element={<RouteProtegee />}>
+        <Route element={<Gabarit />}>
+          <Route path="/conventions" element={<ListeConventions />} />
+          <Route path="/conventions/:id" element={<FicheConvention />} />
+          <Route path="/echeances" element={<Echeances />} />
+          <Route path="/partenaires" element={<FichePartenaire />} />
+          <Route path="/engagements" element={<EngagementsMobile />} />
+          <Route path="/indicateurs" element={<TableauDeBordDirection />} />
+          <Route path="/administration" element={<Administration />} />
+        </Route>
       </Route>
+      <Route path="*" element={<Accueil />} />
     </Routes>
   )
 }

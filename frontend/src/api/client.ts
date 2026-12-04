@@ -3,8 +3,20 @@
  * Tant que le backend n'est pas prêt, VITE_DONNEES_FICTIVES=true renvoie les données de src/donnees/.
  * Les écrans n'appellent que ces fonctions : passer aux vraies données ne change pas les écrans.
  */
-import type { Convention, ErreurApi, PageResultats, Partenaire, StatutConvention } from './types'
-import { CONVENTIONS_FICTIVES, PARTENAIRES_FICTIFS } from '../donnees/fictives'
+import type {
+  Convention,
+  ErreurApi,
+  PageResultats,
+  Partenaire,
+  StatutConvention,
+  Utilisateur,
+} from './types'
+import {
+  COMPTES_FICTIFS,
+  CONVENTIONS_FICTIVES,
+  MOT_DE_PASSE_DEMO,
+  PARTENAIRES_FICTIFS,
+} from '../donnees/fictives'
 
 const FICTIF = import.meta.env.VITE_DONNEES_FICTIVES !== 'false'
 const TAILLE_PAGE = 20 // ENF-03
@@ -34,6 +46,38 @@ async function appeler<T>(url: string, options: RequestInit = {}): Promise<T> {
   return (reponse.status === 204 ? undefined : await reponse.json()) as T
 }
 
+/** Message unique : on ne dit pas si c'est l'identifiant ou le mot de passe qui est faux (critère d'US-01). */
+export const MESSAGE_IDENTIFIANTS_INVALIDES = 'Identifiant ou mot de passe incorrect'
+
+/** POST /api/auth/connexion (US-01) : 200 utilisateur + cookie de session ; 401 sinon. */
+export async function connecter(identifiant: string, motDePasse: string): Promise<Utilisateur> {
+  if (FICTIF) {
+    const compte = COMPTES_FICTIFS.find((c) => c.identifiant === identifiant.trim().toLowerCase())
+    if (!compte || !compte.actif || motDePasse !== MOT_DE_PASSE_DEMO) {
+      throw new ErreurAppel(401, { code: 'AUTH', message: MESSAGE_IDENTIFIANTS_INVALIDES })
+    }
+    const { id, nom, prenom, profil } = compte
+    return { id, identifiant: compte.identifiant, nom, prenom, profil }
+  }
+  try {
+    return await appeler<Utilisateur>('/api/auth/connexion', {
+      method: 'POST',
+      body: JSON.stringify({ identifiant, motDePasse }),
+    })
+  } catch (e) {
+    if (e instanceof ErreurAppel && e.statut === 401) {
+      throw new ErreurAppel(401, { code: 'AUTH', message: MESSAGE_IDENTIFIANTS_INVALIDES })
+    }
+    throw e
+  }
+}
+
+/** POST /api/auth/deconnexion : 204, l'API efface le cookie de session. */
+export async function deconnecter(): Promise<void> {
+  if (FICTIF) return
+  await appeler<void>('/api/auth/deconnexion', { method: 'POST' })
+}
+
 export interface FiltresConventions {
   q?: string
   statut?: StatutConvention
@@ -43,7 +87,9 @@ export interface FiltresConventions {
 }
 
 /** GET /api/conventions (US-06). */
-export async function listerConventions(f: FiltresConventions = {}): Promise<PageResultats<Convention>> {
+export async function listerConventions(
+  f: FiltresConventions = {},
+): Promise<PageResultats<Convention>> {
   const page = f.page ?? 1
   if (FICTIF) {
     const q = f.q?.toLowerCase() ?? ''
@@ -58,7 +104,10 @@ export async function listerConventions(f: FiltresConventions = {}): Promise<Pag
     return { elements: trouvees.slice(debut, debut + TAILLE_PAGE), total: trouvees.length, page }
   }
   const params = new URLSearchParams(
-    Object.entries({ ...f, page }).filter(([, v]) => v !== undefined && v !== '') as [string, string][],
+    Object.entries({ ...f, page }).filter(([, v]) => v !== undefined && v !== '') as [
+      string,
+      string,
+    ][],
   )
   return appeler(`/api/conventions?${params}`)
 }

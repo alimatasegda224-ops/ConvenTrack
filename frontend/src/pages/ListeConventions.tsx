@@ -7,10 +7,20 @@ import { Link } from 'react-router'
 import { listerConventions } from '../api/client'
 import type { Convention, StatutConvention } from '../api/types'
 import { BadgeStatut } from '../composants/BadgeStatut'
+import { peutCreerConvention } from '../session/droits'
+import { useSession } from '../session/useSession'
 
-const STATUTS: StatutConvention[] = ['BROUILLON', 'EN_VALIDATION', 'ACTIVE', 'A_RENOUVELER', 'EXPIREE', 'RESILIEE']
+const STATUTS: StatutConvention[] = [
+  'BROUILLON',
+  'EN_VALIDATION',
+  'ACTIVE',
+  'A_RENOUVELER',
+  'EXPIREE',
+  'RESILIEE',
+]
 
 export function ListeConventions() {
+  const { utilisateur } = useSession()
   const [q, setQ] = useState('')
   const [statut, setStatut] = useState<StatutConvention | ''>('')
   const [conventions, setConventions] = useState<Convention[]>([])
@@ -38,7 +48,11 @@ export function ListeConventions() {
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
-        <select aria-label="Statut" value={statut} onChange={(e) => setStatut(e.target.value as StatutConvention | '')}>
+        <select
+          aria-label="Statut"
+          value={statut}
+          onChange={(e) => setStatut(e.target.value as StatutConvention | '')}
+        >
           <option value="">Tous les statuts</option>
           {STATUTS.map((s) => (
             <option key={s} value={s}>
@@ -46,9 +60,11 @@ export function ListeConventions() {
             </option>
           ))}
         </select>
-        <Link to="/conventions/nouvelle" className="bouton">
-          Nouvelle convention
-        </Link>
+        {utilisateur && peutCreerConvention(utilisateur.profil) && (
+          <Link to="/conventions/nouvelle" className="bouton">
+            Nouvelle convention
+          </Link>
+        )}
       </div>
       {erreur && <p role="alert">{erreur}</p>}
       <p>{total} convention(s)</p>
