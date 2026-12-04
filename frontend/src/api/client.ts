@@ -4,22 +4,30 @@
  * Les écrans n'appellent que ces fonctions : passer aux vraies données ne change pas les écrans.
  */
 import type {
+  Activite,
   Convention,
+  ConventionSuivie,
   Echeances,
+  Engagement,
   ErreurApi,
   FichePartenaire,
   MetadonneesProposees,
   NouveauPartenaire,
+  NouvelEngagement,
+  NouvelleActivite,
   NouvelleConvention,
   PageResultats,
   Partenaire,
   StatutConvention,
+  SuiviConvention,
   Utilisateur,
   VersionDocument,
 } from './types'
 import {
+  ACTIVITES_FICTIVES,
   COMPTES_FICTIFS,
   CONVENTIONS_FICTIVES,
+  ENGAGEMENTS_FICTIFS,
   MOT_DE_PASSE_DEMO,
   PARAMETRES_FICTIFS,
   PARTENAIRES_FICTIFS,
@@ -28,7 +36,7 @@ import {
   VERSIONS_FICTIVES,
 } from '../donnees/fictives'
 import { aujourdhui } from '../outils/dates'
-import { mettreAJourStatuts } from '../outils/echeances'
+import { mettreAJourEngagements, mettreAJourStatuts } from '../outils/echeances'
 
 const FICTIF = import.meta.env.VITE_DONNEES_FICTIVES !== 'false'
 const TAILLE_PAGE = 20 // ENF-03
@@ -470,4 +478,145 @@ export async function enregistrerRenouvellement(
     throw new ErreurAppel(reponse.status, detail)
   }
   return (await reponse.json()) as Convention
+}
+
+/** Statuts des conventions dont on suit les engagements : signées et en cours. */
+const STATUTS_SUIVIS: StatutConvention[] = ['ACTIVE', 'A_RENOUVELER']
+
+/**
+ * Mode fictif : la convention si l'utilisateur peut la suivre ; 404 sinon, ou 403 si
+ * un responsable de suivi demande la convention d'un autre (RG-09).
+ */
+function conventionSuivie(id: number, u: Utilisateur): Convention {
+  const c = CONVENTIONS_FICTIVES.find((x) => x.id === id)
+  if (!c) throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Convention introuvable' })
+  if (!visiblePar(c, u)) {
+    throw new ErreurAppel(403, {
+      code: 'RG-09',
+      message: "Cette convention n'est pas sous votre suivi.",
+    })
+  }
+  return c
+}
+
+/**
+ * « Mes conventions » (M4, US-12) : conventions suivies, avec leurs engagements en retard.
+ * Un responsable de suivi ne voit que les siennes (RG-09).
+ * Point d'API à ajouter au contrat du L2 : GET /api/suivi (une seule requête, page légère en 3G).
+ */
+export async function listerSuivi(utilisateur: Utilisateur): Promise<ConventionSuivie[]> {
+  if (FICTIF) {
+    mettreAJourEngagements(ENGAGEMENTS_FICTIFS, aujourdhui())
+    return CONVENTIONS_FICTIVES.filter(
+      (c) => STATUTS_SUIVIS.includes(c.statut) && visiblePar(c, utilisateur),
+    )
+      .map((convention) => {
+        const siens = ENGAGEMENTS_FICTIFS.filter((e) => e.conventionId === convention.id)
+        return {
+          convention,
+          nbEngagements: siens.length,
+          nbEnRetard: siens.filter((e) => e.statut === 'EN_RETARD').length,
+        }
+      })
+      .sort(
+        (a, b) =>
+          b.nbEnRetard - a.nbEnRetard ||
+          a.convention.reference.localeCompare(b.convention.reference),
+      )
+  }
+  return appeler('/api/suivi')
+}
+
+/**
+ * Suivi d'une convention (M4) : GET /api/conventions/{id}/engagements (US-12) et
+ * GET /api/conventions/{id}/activites (US-14 ; le L2 ne prévoit que le POST : GET à ajouter).
+ * L'API met les retards à jour avant de répondre (RG-10) ; 403 si RG-09 n'est pas respectée.
+ */
+export async function lireSuivi(id: number, utilisateur: Utilisateur): Promise<SuiviConvention> {
+  if (FICTIF) {
+    const convention = conventionSuivie(id, utilisateur)
+    mettreAJourEngagements(ENGAGEMENTS_FICTIFS, aujourdhui())
+    return {
+      convention: { ...convention },
+      engagements: ENGAGEMENTS_FICTIFS.filter((e) => e.conventionId === id)
+        .map((e) => ({ ...e }))
+        .sort((a, b) => a.echeance.localeCompare(b.echeance)),
+      activites: ACTIVITES_FICTIVES.filter((a) => a.conventionId === id)
+        .map((a) => ({ ...a }))
+        .sort((a, b) => b.dateActivite.localeCompare(a.dateActivite)),
+    }
+  }
+  const [convention, engagements, activites] = await Promise.all([
+    lireConvention(id),
+    appeler<Engagement[]>(`/api/conventions/${id}/engagements`),
+    appeler<Activite[]>(`/api/conventions/${id}/activites`),
+  ])
+  return { convention, engagements, activites }
+}
+
+/** POST /api/conventions/{id}/engagements (US-12) : 201 au statut « À réaliser » (ou « En retard »). */
+export async function ajouterEngagement(
+  conventionId: number,
+  d: NouvelEngagement,
+  utilisateur: Utilisateur,
+): Promise<Engagement> {
+  if (FICTIF) {
+    conventionSuivie(conventionId, utilisateur)
+    const engagement: Engagement = {
+      id: Math.max(0, ...ENGAGEMENTS_FICTIFS.map((e) => e.id)) + 1,
+      conventionId,
+      ...d,
+      statut: 'A_REALISER',
+    }
+    mettreAJourEngagements([engagement], aujourdhui())
+    ENGAGEMENTS_FICTIFS.push(engagement)
+    return { ...engagement }
+  }
+  return appeler(`/api/conventions/${conventionId}/engagements`, {
+    method: 'POST',
+    body: JSON.stringify(d),
+  })
+}
+
+/** PATCH /api/conventions/{id}/engagements : l'engagement passe « Réalisé » (US-12). */
+export async function marquerRealise(
+  conventionId: number,
+  engagementId: number,
+  utilisateur: Utilisateur,
+): Promise<Engagement> {
+  if (FICTIF) {
+    conventionSuivie(conventionId, utilisateur)
+    const e = ENGAGEMENTS_FICTIFS.find(
+      (x) => x.id === engagementId && x.conventionId === conventionId,
+    )
+    if (!e) throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Engagement introuvable' })
+    e.statut = 'REALISE'
+    return { ...e }
+  }
+  return appeler(`/api/conventions/${conventionId}/engagements`, {
+    method: 'PATCH',
+    body: JSON.stringify({ id: engagementId, statut: 'REALISE' }),
+  })
+}
+
+/** POST /api/conventions/{id}/activites (US-14) : 201 ; 403 si RG-09 n'est pas respectée. */
+export async function ajouterActivite(
+  conventionId: number,
+  d: NouvelleActivite,
+  utilisateur: Utilisateur,
+): Promise<Activite> {
+  if (FICTIF) {
+    conventionSuivie(conventionId, utilisateur)
+    const activite: Activite = {
+      id: Math.max(0, ...ACTIVITES_FICTIVES.map((a) => a.id)) + 1,
+      conventionId,
+      ...d,
+    }
+    ACTIVITES_FICTIVES.push(activite)
+    return { ...activite }
+  }
+  return appeler(`/api/conventions/${conventionId}/activites`, {
+    method: 'POST',
+    body: JSON.stringify(d),
+  })
 }

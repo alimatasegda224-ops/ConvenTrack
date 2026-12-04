@@ -1,15 +1,16 @@
 /**
- * Mes engagements
- * Maquette M4 (US-12, US-14) : écran téléphone 360 px du responsable de suivi.
+ * Maquette M4 : engagements sur téléphone (US-12, US-14), écran d'Issouf, responsable de suivi.
+ * /engagements liste ses conventions ; /engagements/{id} ouvre leur suivi.
+ * Une colonne, gros boutons, pages légères pour la 3G/4G (ENF-05, 360 px).
  */
+import { useParams } from 'react-router'
+import { ListeSuivi } from './engagements/ListeSuivi'
+import { SuiviConvention } from './engagements/SuiviConvention'
+
 export function EngagementsMobile() {
-  return (
-    <section>
-      <h1>Mes engagements</h1>
-      <p>
-        Écran à construire. Maquette M4 (US-12, US-14) : écran téléphone 360 px du responsable de
-        suivi.
-      </p>
-    </section>
-  )
+  const { id } = useParams()
+  if (id === undefined) return <ListeSuivi />
+  const numero = Number(id)
+  if (!Number.isInteger(numero)) return <p role="alert">Adresse de convention invalide.</p>
+  return <SuiviConvention key={numero} id={numero} />
 }

@@ -509,3 +509,87 @@ h2 {
   border-left: 4px solid #2e6da4;
   background: #eff6ff;
 }
+
+/* Maquette M4 : engagements sur téléphone (ENF-05) ; une colonne, gros boutons. */
+.page-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-width: 480px;
+}
+.fil-ariane {
+  margin: 0;
+  font-size: 0.85rem;
+}
+.tuiles {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.tuile {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.3rem;
+  padding: 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #fff;
+  color: inherit;
+  text-decoration: none;
+}
+a.tuile:hover {
+  border-color: #2e6da4;
+}
+.pastille-statut {
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+.statut-a_realiser {
+  background: #dae8fc;
+  color: #1e3a8a;
+}
+.statut-en_retard {
+  background: #f8cecc;
+  color: #991b1b;
+}
+.statut-realise {
+  background: #d5e8d4;
+  color: #166534;
+}
+.message-retard {
+  padding: 0.6rem;
+  border-radius: 4px;
+  background: #f8cecc;
+  color: #991b1b;
+  font-weight: 600;
+}
+.bouton-large {
+  width: 100%;
+  min-height: 44px;
+  text-align: center;
+}
+.formulaire-mobile {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  padding: 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  background: #f9fafb;
+}
+.formulaire-mobile h2 {
+  margin: 0 0 0.4rem;
+  font-size: 1.1rem;
+}
+.formulaire-mobile input,
+.formulaire-mobile select {
+  min-height: 40px;
+  padding: 0.4rem;
+  font-size: 1rem;
+}

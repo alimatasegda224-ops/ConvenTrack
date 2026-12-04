@@ -124,6 +124,58 @@ export interface Echeances {
   derniereMiseAJour: string
 }
 
+/** Engagement pris dans une convention (table engagement, US-12). */
+export interface Engagement {
+  id: number
+  conventionId: number
+  /** Partie qui s'engage : 2iE ou un partenaire. */
+  partieConcernee: string
+  description: string
+  echeance: string // AAAA-MM-JJ
+  statut: StatutEngagement
+}
+
+/** Données envoyées par POST /api/conventions/{id}/engagements ; le statut A_REALISER est posé par l'API. */
+export interface NouvelEngagement {
+  partieConcernee: string
+  description: string
+  echeance: string
+}
+
+export type TypeActivite = 'MOBILITE' | 'STAGE' | 'PROJET' | 'EVENEMENT'
+
+/** Activité réalisée (table activite_suivi, US-14) : un nombre de bénéficiaires, jamais de noms. */
+export interface Activite {
+  id: number
+  conventionId: number
+  type: TypeActivite
+  dateActivite: string
+  description?: string
+  nbBeneficiaires: number
+}
+
+/** Données envoyées par POST /api/conventions/{id}/activites. */
+export interface NouvelleActivite {
+  type: TypeActivite
+  dateActivite: string
+  description?: string
+  nbBeneficiaires: number
+}
+
+/** Une ligne de « Mes conventions » (M4) : la convention et le compte de ses engagements. */
+export interface ConventionSuivie {
+  convention: Convention
+  nbEngagements: number
+  nbEnRetard: number
+}
+
+/** Suivi d'une convention (M4) : ses engagements et ses activités réalisées. */
+export interface SuiviConvention {
+  convention: Convention
+  engagements: Engagement[]
+  activites: Activite[]
+}
+
 /** Format commun des erreurs de l'API (L2 partie 4.1). */
 export interface ErreurApi {
   code: string

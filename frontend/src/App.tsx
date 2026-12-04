@@ -33,6 +33,7 @@ export default function App() {
           <Route path="/partenaires" element={<ListePartenaires />} />
           <Route path="/partenaires/:id" element={<FichePartenaire />} />
           <Route path="/engagements" element={<EngagementsMobile />} />
+          <Route path="/engagements/:id" element={<EngagementsMobile />} />
           <Route path="/indicateurs" element={<TableauDeBordDirection />} />
           <Route path="/administration" element={<Administration />} />
         </Route>

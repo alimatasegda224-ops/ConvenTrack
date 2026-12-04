@@ -69,7 +69,7 @@ describe('Connexion (US-01)', () => {
   it('responsable de suivi : ni Administration ni création de convention (US-02)', async () => {
     ouvrir()
     await seConnecter('issouf', MOT_DE_PASSE_DEMO)
-    await screen.findByRole('heading', { name: 'Mes engagements' })
+    await screen.findByRole('heading', { name: 'Engagements' })
     expect(menus()).not.toContain('Administration')
     await userEvent.setup().click(screen.getByRole('link', { name: 'Conventions' }))
     await screen.findByRole('heading', { name: 'Conventions' })

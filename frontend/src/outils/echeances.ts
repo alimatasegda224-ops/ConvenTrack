@@ -3,7 +3,7 @@
  * ServiceEcheances côté API à l'ouverture des échéances et chaque nuit par cron.
  * La règle de référence reste celle du backend : ce fichier sert à développer l'écran M3 sans lui.
  */
-import type { Convention } from '../api/types'
+import type { Convention, Engagement } from '../api/types'
 import { ajouterMois, joursEntre, moisEntre } from './dates'
 
 /**
@@ -29,5 +29,13 @@ export function mettreAJourStatuts(
       while (c.dateFin < jour) c.dateFin = ajouterMois(c.dateFin, duree)
     }
     c.statut = joursEntre(jour, c.dateFin) <= delaiAlerteJours ? 'A_RENOUVELER' : 'ACTIVE'
+  }
+}
+
+/** RG-10 : un engagement non réalisé dont l'échéance est passée est « En retard ». */
+export function mettreAJourEngagements(engagements: Engagement[], jour: string): void {
+  for (const e of engagements) {
+    if (e.statut === 'REALISE') continue
+    e.statut = e.echeance < jour ? 'EN_RETARD' : 'A_REALISER'
   }
 }

@@ -5,7 +5,9 @@
  * du Burkina Faso : c'est le scénario d'acceptation d'US-06 (L1 v2).
  */
 import type {
+  Activite,
   Convention,
+  Engagement,
   MetadonneesProposees,
   Partenaire,
   StatutConvention,
@@ -558,3 +560,87 @@ export const PROPOSITION_IA_DEMO: MetadonneesProposees = {
 
 /** Paramètres de l'administrateur (table parametre) : délai d'alerte des échéances (RG-05, H-05). */
 export const PARAMETRES_FICTIFS = { delaiAlerteJours: 60 }
+
+/**
+ * Engagements fictifs (US-12) : ceux de la maquette M4 (CONV-2023-007, responsable Fatou)
+ * et deux conventions d'Issouf. Un engagement non réalisé dont l'échéance est passée
+ * devient « En retard » à la lecture (RG-10), comme le fait l'API.
+ */
+export const ENGAGEMENTS_FICTIFS: Engagement[] = [
+  {
+    id: 1,
+    conventionId: 10,
+    partieConcernee: '2iE',
+    description: 'Accueillir 2 doctorants',
+    echeance: '2027-03-30',
+    statut: 'A_REALISER',
+  },
+  {
+    id: 2,
+    conventionId: 10,
+    partieConcernee: 'Institut Gamma (fictif)',
+    description: 'Remettre le rapport annuel',
+    echeance: '2026-11-15',
+    statut: 'EN_RETARD',
+  },
+  {
+    id: 3,
+    conventionId: 10,
+    partieConcernee: '2iE',
+    description: 'Organiser le séminaire',
+    echeance: '2026-10-10',
+    statut: 'REALISE',
+  },
+  {
+    id: 4,
+    conventionId: 2,
+    partieConcernee: '2iE',
+    description: 'Accueillir 3 enseignants en mobilité',
+    echeance: '2027-02-15',
+    statut: 'A_REALISER',
+  },
+  {
+    id: 5,
+    conventionId: 2,
+    partieConcernee: 'Institut Polytechnique Atlantique (fictif)',
+    description: 'Envoyer la liste des enseignants retenus',
+    echeance: '2026-11-20',
+    statut: 'A_REALISER',
+  },
+  {
+    id: 6,
+    conventionId: 1,
+    partieConcernee: 'Faso Énergie SA (fictif)',
+    description: 'Accueillir 5 stagiaires ingénieurs',
+    echeance: '2026-07-01',
+    statut: 'REALISE',
+  },
+]
+
+/** Activités réalisées fictives (US-14) : des nombres de bénéficiaires, jamais de noms. */
+export const ACTIVITES_FICTIVES: Activite[] = [
+  {
+    id: 1,
+    conventionId: 10,
+    type: 'PROJET',
+    dateActivite: '2026-06-12',
+    description: 'Atelier commun de recherche',
+    nbBeneficiaires: 12,
+  },
+  {
+    id: 2,
+    conventionId: 10,
+    type: 'EVENEMENT',
+    dateActivite: '2026-10-10',
+    description: 'Séminaire annuel',
+    nbBeneficiaires: 40,
+  },
+  {
+    id: 3,
+    conventionId: 1,
+    type: 'STAGE',
+    dateActivite: '2026-07-01',
+    description: "Stages d'été",
+    nbBeneficiaires: 5,
+  },
+]
