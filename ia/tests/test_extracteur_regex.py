@@ -76,6 +76,16 @@ def test_partenaire_cite_en_premier_ou_en_second():
     assert premier.partenaire.valeur == "Eau Pour Tous (fictif)"
 
 
+def test_retour_a_la_ligne_entre_deux_mots_du_pdf():
+    # cas réel de pdf_03 : pdfplumber coupe « d'une\npart » et « prend\neffet »
+    m = extraire(
+        "Entre 2iE, d'une\npart,\net l'association Eau Pour Tous (fictif), dont le siège est "
+        "à Lyon, d'autre\npart.\nL'accord prend\neffet le 1er mars 2025."
+    )
+    assert m.partenaire.valeur == "Eau Pour Tous (fictif)"
+    assert m.date_effet.valeur == date(2025, 3, 1)
+
+
 def test_objet_sous_la_rubrique_ou_sur_la_meme_ligne():
     sous = extraire("Article premier - Objet\nLe présent accord a pour objet un projet commun.\n")
     assert sous.objet.valeur == "Le présent accord a pour objet un projet commun."

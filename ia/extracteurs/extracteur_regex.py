@@ -27,7 +27,8 @@ INDICES = {
         r"\bfait\b",
         r"\bsign[ée]e?s?\b",
         r"date de signature",
-        r"(?:^|\n)[A-ZÀ-Ý][\w'\-]+(?: [\w'\-]+)?,?\s+le\s*$",  # « Ouagadougou, le »
+        # « Ouagadougou, le » ; (?-i:…) : la ville commence par une majuscule, pas « effet le »
+        r"(?:^|\n)(?-i:[A-ZÀ-Ý])[\w'\-]+(?: [\w'\-]+)?,?\s+le\s*$",
     ],
     "date_effet": [
         r"prend(?:ra)? effet",
@@ -74,8 +75,9 @@ RE_FIN_OBJET = re.compile(r"\.(?=\s|$)")
 
 # Partenaire (étape 5) : bloc « Entre … d'une part, et … d'autre part ».
 RE_DEBUT_PARTIES = re.compile(r"\bentre\b|les soussign[ée]s", re.IGNORECASE)
-RE_UNE_PART = re.compile(r"d'une part", re.IGNORECASE)
-RE_AUTRE_PART = re.compile(r"d'autre part", re.IGNORECASE)
+# \s+ : un retour à la ligne du PDF peut tomber entre deux mots (« d'une », puis « part »).
+RE_UNE_PART = re.compile(r"d'une\s+part", re.IGNORECASE)
+RE_AUTRE_PART = re.compile(r"d'autre\s+part", re.IGNORECASE)
 RE_AVANT_NOM = re.compile(r"^[\s,;:\-•]*(?:et\b)?[\s,;:\-•]*", re.IGNORECASE)
 RE_APRES_NOM = re.compile(
     r",|;| ci-apr[eè]s| repr[ée]sent| dont | sise? | d'une part| d'autre part", re.IGNORECASE
@@ -114,7 +116,9 @@ def _champ_de_date(contexte: str) -> tuple[str, int] | None:
     meilleur: tuple[int, str, int] | None = None
     for champ, motifs in INDICES.items():
         for motif in motifs:
-            for m in re.finditer(motif, contexte, re.IGNORECASE | re.MULTILINE):
+            # une espace du motif accepte aussi un retour à la ligne entre « prend » et « effet »
+            souple = motif.replace(" ", r"\s+")
+            for m in re.finditer(souple, contexte, re.IGNORECASE | re.MULTILINE):
                 if len(contexte) - m.end() <= ECART_MAX and (
                     meilleur is None or m.end() > meilleur[0]
                 ):
