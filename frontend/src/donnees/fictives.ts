@@ -15,6 +15,9 @@ import type {
 
 export const TYPES_CONVENTION = ['Académique', 'Formation', 'Mobilité', 'Recherche', 'Stage']
 
+/** Types d'organisation partenaire (colonne partenaire.type_organisation, L2 5.2). */
+export const TYPES_ORGANISATION = ['Université', 'Entreprise', 'ONG', 'Administration', 'Autre']
+
 export const PARTENAIRES_FICTIFS: Partenaire[] = [
   {
     id: 1,

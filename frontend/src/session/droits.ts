@@ -45,10 +45,11 @@ export function pageAccueil(profil: Profil): string {
 export function peutOuvrir(profil: Profil, chemin: string): boolean {
   // Le formulaire de création est réservé au gestionnaire, même par adresse directe (US-02).
   if (chemin === '/conventions/nouvelle' && !peutCreerConvention(profil)) return false
+  if (chemin === '/partenaires/nouveau' && !peutCreerConvention(profil)) return false
   return MENUS[profil].some((m) => chemin === m.chemin || chemin.startsWith(`${m.chemin}/`))
 }
 
-/** Seul le gestionnaire crée ou modifie une convention (contrat d'API, L2 partie 4.1). */
+/** Seul le gestionnaire crée ou modifie une convention ou un partenaire (contrat d'API, L2 4.1). */
 export function peutCreerConvention(profil: Profil): boolean {
   return profil === 'GESTIONNAIRE'
 }

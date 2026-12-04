@@ -451,3 +451,27 @@ h2 {
     grid-template-columns: 1fr;
   }
 }
+
+/* Partenaires (US-03, US-16) */
+.formulaire-simple {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+  max-width: 640px;
+  margin-top: 1rem;
+}
+.message-doublon {
+  margin: 1rem 0;
+  padding: 0.8rem;
+  border: 1px solid #e2b93b;
+  border-radius: 4px;
+  background: #fff7d6;
+}
+.actions-doublon {
+  display: flex;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+}
+.texte-multiligne {
+  white-space: pre-line;
+}

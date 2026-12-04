@@ -26,6 +26,28 @@ export interface Partenaire {
   typeOrganisation: string
   pays: string
   ville?: string
+  siteWeb?: string
+  /** Contact(s) chez le partenaire : nom, fonction, courriel (données personnelles, L2 5.3). */
+  contacts?: string
+}
+
+/** Données envoyées par POST /api/partenaires (US-03). */
+export interface NouveauPartenaire {
+  nom: string
+  sigle?: string
+  typeOrganisation: string
+  pays: string
+  ville?: string
+  siteWeb?: string
+  contacts?: string
+  /** Vrai seulement après l'avertissement de doublon, si l'utilisateur confirme (critère d'US-03). */
+  confirmerDoublon?: boolean
+}
+
+/** Fiche partenaire (US-16) : le partenaire et les conventions visibles par l'utilisateur. */
+export interface FichePartenaire {
+  partenaire: Partenaire
+  conventions: Convention[]
 }
 
 export interface Convention {
@@ -94,6 +116,8 @@ export interface ErreurApi {
   code: string
   message: string
   champs?: string[]
+  /** Pour un doublon (409) : identifiant de la fiche existante, pour y renvoyer l'utilisateur. */
+  idExistant?: number
 }
 
 export interface PageResultats<T> {

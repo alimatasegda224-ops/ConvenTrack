@@ -7,6 +7,7 @@ import { EngagementsMobile } from './pages/EngagementsMobile'
 import { FicheConvention } from './pages/FicheConvention'
 import { FichePartenaire } from './pages/FichePartenaire'
 import { ListeConventions } from './pages/ListeConventions'
+import { ListePartenaires } from './pages/partenaires/ListePartenaires'
 import { TableauDeBordDirection } from './pages/TableauDeBordDirection'
 import { pageAccueil } from './session/droits'
 import { RouteProtegee } from './session/RouteProtegee'
@@ -29,7 +30,8 @@ export default function App() {
           <Route path="/conventions" element={<ListeConventions />} />
           <Route path="/conventions/:id" element={<FicheConvention />} />
           <Route path="/echeances" element={<Echeances />} />
-          <Route path="/partenaires" element={<FichePartenaire />} />
+          <Route path="/partenaires" element={<ListePartenaires />} />
+          <Route path="/partenaires/:id" element={<FichePartenaire />} />
           <Route path="/engagements" element={<EngagementsMobile />} />
           <Route path="/indicateurs" element={<TableauDeBordDirection />} />
           <Route path="/administration" element={<Administration />} />

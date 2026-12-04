@@ -6,7 +6,9 @@
 import type {
   Convention,
   ErreurApi,
+  FichePartenaire,
   MetadonneesProposees,
+  NouveauPartenaire,
   NouvelleConvention,
   PageResultats,
   Partenaire,
@@ -304,9 +306,98 @@ export async function listerResponsables(): Promise<Utilisateur[]> {
   return appeler('/api/utilisateurs?profil=RESPONSABLE_SUIVI')
 }
 
-/** GET /api/partenaires (US-03). */
+/** GET /api/partenaires : tous les partenaires, pour les listes de choix des formulaires. */
 export async function listerPartenaires(): Promise<Partenaire[]> {
-  if (FICTIF) return PARTENAIRES_FICTIFS
-  const page = await appeler<PageResultats<Partenaire>>('/api/partenaires')
+  if (FICTIF) return [...PARTENAIRES_FICTIFS]
+  const page = await appeler<PageResultats<Partenaire>>('/api/partenaires?tous=true')
   return page.elements
+}
+
+/** Comparaison sans casse, sans accents et sans espaces superflus (« Université » = « universite »). */
+export function normaliser(texte: string): string {
+  return texte
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/\s+/g, ' ')
+    .trim()
+}
+
+/** Doublon (US-03) : même nom, ou même sigle, dans le même pays. */
+export function trouverDoublon(
+  d: Pick<NouveauPartenaire, 'nom' | 'sigle' | 'pays'>,
+  existants: Partenaire[],
+): Partenaire | undefined {
+  return existants.find(
+    (p) =>
+      normaliser(p.pays) === normaliser(d.pays) &&
+      (normaliser(p.nom) === normaliser(d.nom) ||
+        (Boolean(d.sigle?.trim()) && normaliser(p.sigle ?? '') === normaliser(d.sigle ?? ''))),
+  )
+}
+
+export const MESSAGE_PARTENAIRE_EXISTANT = 'Partenaire déjà existant'
+
+/** GET /api/partenaires?q=&pays= (US-03) : recherche sur le nom, le sigle et la ville. */
+export async function rechercherPartenaires(
+  f: { q?: string; pays?: string } = {},
+): Promise<Partenaire[]> {
+  if (FICTIF) {
+    const q = normaliser(f.q ?? '')
+    return PARTENAIRES_FICTIFS.filter(
+      (p) =>
+        (!f.pays || p.pays === f.pays) &&
+        (!q || normaliser(`${p.nom} ${p.sigle ?? ''} ${p.ville ?? ''}`).includes(q)),
+    ).sort((a, b) => a.nom.localeCompare(b.nom, 'fr'))
+  }
+  const page = await appeler<PageResultats<Partenaire>>(`/api/partenaires?${enParametres(f)}`)
+  return page.elements
+}
+
+/**
+ * POST /api/partenaires (US-03) : 201 partenaire créé ; 409 doublon (avec l'identifiant de la
+ * fiche existante), sauf si confirmerDoublon est vrai ; 422 champ manquant.
+ */
+export async function creerPartenaire(d: NouveauPartenaire): Promise<Partenaire> {
+  if (FICTIF) {
+    const doublon = trouverDoublon(d, PARTENAIRES_FICTIFS)
+    if (doublon && !d.confirmerDoublon) {
+      throw new ErreurAppel(409, {
+        code: 'DOUBLON',
+        message: MESSAGE_PARTENAIRE_EXISTANT,
+        idExistant: doublon.id,
+      })
+    }
+    const partenaire: Partenaire = {
+      id: Math.max(...PARTENAIRES_FICTIFS.map((p) => p.id)) + 1,
+      nom: d.nom,
+      sigle: d.sigle,
+      typeOrganisation: d.typeOrganisation,
+      pays: d.pays,
+      ville: d.ville,
+      siteWeb: d.siteWeb,
+      contacts: d.contacts,
+    }
+    PARTENAIRES_FICTIFS.push(partenaire)
+    return partenaire
+  }
+  return appeler('/api/partenaires', { method: 'POST', body: JSON.stringify(d) })
+}
+
+/** GET /api/partenaires/{id} (US-16) : la fiche et les conventions que l'utilisateur peut voir. */
+export async function lirePartenaire(
+  id: number,
+  utilisateur: Utilisateur,
+): Promise<FichePartenaire> {
+  if (FICTIF) {
+    const partenaire = PARTENAIRES_FICTIFS.find((p) => p.id === id)
+    if (!partenaire) {
+      throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Partenaire introuvable' })
+    }
+    const conventions = CONVENTIONS_FICTIVES.filter(
+      (c) => visiblePar(c, utilisateur) && c.partenaires.some((p) => p.id === id),
+    )
+    return { partenaire, conventions }
+  }
+  return appeler(`/api/partenaires/${id}`)
 }
