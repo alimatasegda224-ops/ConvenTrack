@@ -1,0 +1,32 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# PDF réels et stockage local (jamais dans le dépôt)
+stockage_pdf/
+*.pdf
+!ia/donnees/pdf_fictifs/*.pdf
+
+# Éditeurs et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*

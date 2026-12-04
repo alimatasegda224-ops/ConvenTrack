@@ -1,0 +1,81 @@
+/**
+ * Accès à l'API ConvenTrack.
+ * Tant que le backend n'est pas prêt, VITE_DONNEES_FICTIVES=true renvoie les données de src/donnees/.
+ * Les écrans n'appellent que ces fonctions : passer aux vraies données ne change pas les écrans.
+ */
+import type { Convention, ErreurApi, PageResultats, Partenaire, StatutConvention } from './types'
+import { CONVENTIONS_FICTIVES, PARTENAIRES_FICTIFS } from '../donnees/fictives'
+
+const FICTIF = import.meta.env.VITE_DONNEES_FICTIVES !== 'false'
+const TAILLE_PAGE = 20 // ENF-03
+
+export class ErreurAppel extends Error {
+  readonly statut: number
+  readonly detail: ErreurApi | null
+
+  constructor(statut: number, detail: ErreurApi | null) {
+    super(detail?.message ?? `Erreur ${statut}`)
+    this.statut = statut
+    this.detail = detail
+  }
+}
+
+/** Appel JSON avec le cookie de session (jeton httpOnly, ADR-01). */
+async function appeler<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const reponse = await fetch(url, {
+    credentials: 'include',
+    headers: { 'Content-Type': 'application/json', ...options.headers },
+    ...options,
+  })
+  if (!reponse.ok) {
+    const detail = (await reponse.json().catch(() => null)) as ErreurApi | null
+    throw new ErreurAppel(reponse.status, detail)
+  }
+  return (reponse.status === 204 ? undefined : await reponse.json()) as T
+}
+
+export interface FiltresConventions {
+  q?: string
+  statut?: StatutConvention
+  type?: string
+  pays?: string
+  page?: number
+}
+
+/** GET /api/conventions (US-06). */
+export async function listerConventions(f: FiltresConventions = {}): Promise<PageResultats<Convention>> {
+  const page = f.page ?? 1
+  if (FICTIF) {
+    const q = f.q?.toLowerCase() ?? ''
+    const trouvees = CONVENTIONS_FICTIVES.filter(
+      (c) =>
+        (!f.statut || c.statut === f.statut) &&
+        (!f.type || c.type === f.type) &&
+        (!f.pays || c.partenaires.some((p) => p.pays === f.pays)) &&
+        (!q || `${c.reference} ${c.intitule}`.toLowerCase().includes(q)),
+    )
+    const debut = (page - 1) * TAILLE_PAGE
+    return { elements: trouvees.slice(debut, debut + TAILLE_PAGE), total: trouvees.length, page }
+  }
+  const params = new URLSearchParams(
+    Object.entries({ ...f, page }).filter(([, v]) => v !== undefined && v !== '') as [string, string][],
+  )
+  return appeler(`/api/conventions?${params}`)
+}
+
+/** GET /api/conventions/{id}. */
+export async function lireConvention(id: number): Promise<Convention> {
+  if (FICTIF) {
+    const c = CONVENTIONS_FICTIVES.find((x) => x.id === id)
+    if (!c) throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Convention introuvable' })
+    return c
+  }
+  return appeler(`/api/conventions/${id}`)
+}
+
+/** GET /api/partenaires (US-03). */
+export async function listerPartenaires(): Promise<Partenaire[]> {
+  if (FICTIF) return PARTENAIRES_FICTIFS
+  const page = await appeler<PageResultats<Partenaire>>('/api/partenaires')
+  return page.elements
+}

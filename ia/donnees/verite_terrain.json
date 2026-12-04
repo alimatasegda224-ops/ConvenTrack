@@ -1,0 +1,11 @@
+{
+  "_description": "Valeurs attendues des 6 champs clés pour chaque PDF fictif (60 valeurs), écrites avant de coder les règles.",
+  "pdf_01.pdf": {
+    "date_signature": null,
+    "date_effet": null,
+    "date_fin": null,
+    "duree_mois": null,
+    "objet": null,
+    "partenaire": null
+  }
+}

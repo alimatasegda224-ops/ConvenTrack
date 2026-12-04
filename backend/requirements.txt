@@ -1,0 +1,15 @@
+# Versions à figer au premier pip freeze de l'équipe
+fastapi
+uvicorn[standard]
+sqlalchemy
+alembic
+pydantic
+pydantic-settings
+python-multipart
+pymysql
+bcrypt
+# Développement et tests
+pytest
+pytest-cov
+httpx
+ruff
