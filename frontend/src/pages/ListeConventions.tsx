@@ -19,16 +19,11 @@ import type { Convention, StatutConvention } from '../api/types'
 import { BadgeStatut } from '../composants/BadgeStatut'
 import { LIBELLES_STATUT } from '../composants/libelles'
 import { TYPES_CONVENTION } from '../donnees/fictives'
+import { dateFr } from '../outils/dates'
 import { peutCreerConvention } from '../session/droits'
 import { useSession } from '../session/useSession'
 
 const STATUTS = Object.keys(LIBELLES_STATUT) as StatutConvention[]
-
-/** 2027-01-14 → 14/01/2027 */
-function dateFr(iso: string): string {
-  const [a, m, j] = iso.split('-')
-  return `${j}/${m}/${a}`
-}
 
 export function ListeConventions() {
   const { utilisateur } = useSession()

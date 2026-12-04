@@ -274,3 +274,180 @@ td.vide {
   opacity: 0.6;
   cursor: default;
 }
+
+/* M2 : fiche convention et préremplissage IA */
+h2 {
+  margin: 1.2rem 0 0.6rem;
+  font-size: 1.1rem;
+}
+.lien {
+  color: #2e6da4;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.discret {
+  color: #6b7280;
+  font-size: 0.85rem;
+  font-weight: normal;
+}
+.visuellement-cache {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.bandeau-pdf {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  margin: 1rem 0;
+}
+.bandeau-pdf > div {
+  flex: 1 1 320px;
+}
+.zone-depot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.2rem;
+  padding: 1.2rem;
+  border: 2px dashed #b8c2cc;
+  border-radius: 4px;
+  background: #fafafa;
+  text-align: center;
+}
+.zone-depot.survol {
+  border-color: #2e6da4;
+  background: #eef4fa;
+}
+.message-ia {
+  padding: 0.6rem;
+  border: 1px solid #e2b93b;
+  border-radius: 4px;
+  background: #fff7d6;
+}
+.message-succes {
+  padding: 0.6rem;
+  border-radius: 4px;
+  background: #dcfce7;
+  color: #166534;
+}
+.formulaire-convention {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 0 2rem;
+}
+.formulaire-convention .colonne {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8rem;
+}
+.ligne-champ {
+  display: grid;
+  grid-template-columns: 150px 1fr;
+  gap: 0.5rem;
+  align-items: start;
+}
+.ligne-champ label {
+  padding-top: 0.5rem;
+  font-size: 0.9rem;
+}
+.ligne-champ input,
+.ligne-champ select,
+.ligne-champ textarea,
+.valeur-calculee {
+  width: 100%;
+  padding: 0.5rem;
+  border: 1px solid #c9d1d9;
+  border-radius: 4px;
+  font: inherit;
+}
+.valeur-calculee {
+  display: block;
+  background: #eeeeee;
+  color: #4b5563;
+}
+.propose-ia input,
+.propose-ia select,
+.propose-ia textarea,
+.propose-ia .partenaires-choisis {
+  border-color: #e2b93b;
+  background: #fff7d6;
+}
+.marque-ia {
+  display: block;
+  margin-top: 0.15rem;
+  color: #8a6d00;
+  font-size: 0.75rem;
+}
+.erreur-champ {
+  display: block;
+  margin-top: 0.15rem;
+  color: #b91c1c;
+  font-size: 0.8rem;
+}
+[aria-invalid='true'] {
+  border-color: #dc2626 !important;
+}
+.partenaires-choisis {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  align-items: center;
+  padding: 0.3rem;
+  border: 1px solid #c9d1d9;
+  border-radius: 4px;
+}
+.partenaires-choisis select {
+  width: auto;
+  border: 0;
+  background: transparent;
+}
+.pastille {
+  display: inline-flex;
+  gap: 0.2rem;
+  align-items: center;
+  padding: 0.1rem 0.5rem;
+  border-radius: 999px;
+  background: #e8eef3;
+  font-size: 0.85rem;
+}
+.pastille button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.case {
+  display: flex;
+  gap: 0.4rem;
+  align-items: center;
+  font-size: 0.9rem;
+}
+.pleine-largeur {
+  grid-column: 1 / -1;
+}
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.8rem;
+  margin-top: 1.5rem;
+}
+.details {
+  display: grid;
+  grid-template-columns: 180px 1fr;
+  gap: 0.4rem 1rem;
+}
+.details dt {
+  color: #4b5563;
+}
+.details dd {
+  margin: 0;
+}
+@media (max-width: 700px) {
+  .ligne-champ,
+  .details {
+    grid-template-columns: 1fr;
+  }
+}

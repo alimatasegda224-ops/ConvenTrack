@@ -1,15 +1,17 @@
 /**
- * Fiche convention
- * Maquette M2 (US-04, US-05, US-09) : dépôt du PDF, préremplissage IA, validation.
+ * Maquette M2 : /conventions/nouvelle ouvre le formulaire de création (US-04, US-09) ;
+ * /conventions/{id} ouvre la fiche et les versions du PDF (US-05).
  */
+import { useParams } from 'react-router'
+import { ConsultationConvention } from './fiche/ConsultationConvention'
+import { FormulaireConvention } from './fiche/FormulaireConvention'
+
 export function FicheConvention() {
-  return (
-    <section>
-      <h1>Fiche convention</h1>
-      <p>
-        Écran à construire. Maquette M2 (US-04, US-05, US-09) : dépôt du PDF, préremplissage IA,
-        validation.
-      </p>
-    </section>
-  )
+  const { id } = useParams()
+  if (id === 'nouvelle') return <FormulaireConvention />
+  const numero = Number(id)
+  if (!Number.isInteger(numero)) {
+    return <p role="alert">Adresse de convention invalide.</p>
+  }
+  return <ConsultationConvention key={numero} id={numero} />
 }

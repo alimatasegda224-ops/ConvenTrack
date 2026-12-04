@@ -6,16 +6,22 @@
 import type {
   Convention,
   ErreurApi,
+  MetadonneesProposees,
+  NouvelleConvention,
   PageResultats,
   Partenaire,
   StatutConvention,
   Utilisateur,
+  VersionDocument,
 } from './types'
 import {
   COMPTES_FICTIFS,
   CONVENTIONS_FICTIVES,
   MOT_DE_PASSE_DEMO,
   PARTENAIRES_FICTIFS,
+  PROPOSITION_IA_DEMO,
+  RESPONSABLES_FICTIFS,
+  VERSIONS_FICTIVES,
 } from '../donnees/fictives'
 
 const FICTIF = import.meta.env.VITE_DONNEES_FICTIVES !== 'false'
@@ -162,14 +168,140 @@ export async function exporterConventions(
   return reponse.blob()
 }
 
-/** GET /api/conventions/{id}. */
+/** GET /api/conventions/{id} : la fiche, avec ses versions du PDF. */
 export async function lireConvention(id: number): Promise<Convention> {
   if (FICTIF) {
     const c = CONVENTIONS_FICTIVES.find((x) => x.id === id)
     if (!c) throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Convention introuvable' })
-    return c
+    return { ...c, versions: [...(VERSIONS_FICTIVES[id] ?? [])] }
   }
   return appeler(`/api/conventions/${id}`)
+}
+
+/**
+ * POST /api/conventions (US-04) : 201 convention au statut BROUILLON ;
+ * 422 si une règle n'est pas respectée (RG-01, RG-02), avec les champs en erreur.
+ */
+export async function creerConvention(d: NouvelleConvention): Promise<Convention> {
+  if (FICTIF) {
+    if (CONVENTIONS_FICTIVES.some((c) => c.reference === d.reference)) {
+      throw new ErreurAppel(422, {
+        code: 'REFERENCE_EXISTANTE',
+        message: 'Cette référence existe déjà.',
+        champs: ['reference'],
+      })
+    }
+    const convention: Convention = {
+      id: Math.max(...CONVENTIONS_FICTIVES.map((c) => c.id)) + 1,
+      reference: d.reference,
+      intitule: d.intitule,
+      objet: d.objet,
+      type: d.type,
+      dateSignature: d.dateSignature,
+      dateEffet: d.dateEffet,
+      dureeMois: d.dureeMois,
+      dateFin: d.dateFin,
+      taciteReconduction: d.taciteReconduction,
+      statut: 'BROUILLON',
+      confidentielle: d.confidentielle,
+      partenaires: PARTENAIRES_FICTIFS.filter((p) => d.partenaireIds.includes(p.id)),
+      responsableSuiviId: d.responsableSuiviId,
+    }
+    CONVENTIONS_FICTIVES.push(convention)
+    return convention
+  }
+  return appeler('/api/conventions', { method: 'POST', body: JSON.stringify(d) })
+}
+
+/** Envoi d'un fichier en multipart (le navigateur pose lui-même l'en-tête Content-Type). */
+async function envoyerFichier<T>(url: string, pdf: File): Promise<T> {
+  const corps = new FormData()
+  corps.append('pdf', pdf)
+  const reponse = await fetch(url, { method: 'POST', credentials: 'include', body: corps })
+  if (!reponse.ok) {
+    const detail = (await reponse.json().catch(() => null)) as ErreurApi | null
+    throw new ErreurAppel(reponse.status, detail)
+  }
+  return (await reponse.json()) as T
+}
+
+/** Message du critère d'US-09 pour un PDF scanné (réponse 422 TEXTE_NON_LISIBLE). */
+export const MESSAGE_TEXTE_NON_LISIBLE = 'Texte non lisible : saisie manuelle'
+
+/**
+ * POST /api/conventions/extraction (US-09, SEQ-2) : propositions du composant IA.
+ * Rien n'est enregistré par cet appel (RG-11).
+ * En mode fictif, un fichier dont le nom contient « scan » simule un PDF scanné.
+ */
+export async function extraireMetadonnees(pdf: File): Promise<MetadonneesProposees> {
+  if (FICTIF) {
+    if (pdf.name.toLowerCase().includes('scan')) {
+      throw new ErreurAppel(422, { code: 'TEXTE_NON_LISIBLE', message: MESSAGE_TEXTE_NON_LISIBLE })
+    }
+    return structuredClone(PROPOSITION_IA_DEMO)
+  }
+  try {
+    return await envoyerFichier<MetadonneesProposees>('/api/conventions/extraction', pdf)
+  } catch (e) {
+    if (e instanceof ErreurAppel && e.detail?.code === 'TEXTE_NON_LISIBLE') {
+      throw new ErreurAppel(422, { code: 'TEXTE_NON_LISIBLE', message: MESSAGE_TEXTE_NON_LISIBLE })
+    }
+    throw e
+  }
+}
+
+/** POST /api/conventions/{id}/documents (US-05) : 201 avec le numéro de la nouvelle version. */
+export async function deposerVersion(conventionId: number, pdf: File): Promise<VersionDocument> {
+  if (FICTIF) {
+    const versions = (VERSIONS_FICTIVES[conventionId] ??= [])
+    const version: VersionDocument = {
+      numero: versions.length + 1,
+      nomFichier: pdf.name,
+      dateDepot: new Date().toISOString().slice(0, 10),
+      estReference: versions.length === 0, // la première version devient la référence
+    }
+    versions.push(version)
+    return version
+  }
+  return envoyerFichier(`/api/conventions/${conventionId}/documents`, pdf)
+}
+
+/**
+ * Désigne la version de référence (US-05, RG-08 : une seule par convention).
+ * Point d'API à ajouter au contrat du L2 : PATCH /api/conventions/{id}/documents/{n}.
+ */
+export async function designerReference(conventionId: number, numero: number): Promise<void> {
+  if (FICTIF) {
+    for (const v of VERSIONS_FICTIVES[conventionId] ?? []) v.estReference = v.numero === numero
+    return
+  }
+  await appeler(`/api/conventions/${conventionId}/documents/${numero}`, {
+    method: 'PATCH',
+    body: JSON.stringify({ estReference: true }),
+  })
+}
+
+/** Adresse de téléchargement d'une version : GET /api/conventions/{id}/documents/{n}. */
+export function adresseVersion(conventionId: number, numero: number): string {
+  return `/api/conventions/${conventionId}/documents/${numero}`
+}
+
+/**
+ * Responsables de suivi proposés dans le formulaire.
+ * Point d'API à ajouter au contrat du L2 : GET /api/utilisateurs?profil=RESPONSABLE_SUIVI,
+ * ouvert au gestionnaire (aujourd'hui /api/utilisateurs est réservé à l'administrateur).
+ */
+export async function listerResponsables(): Promise<Utilisateur[]> {
+  if (FICTIF) {
+    return RESPONSABLES_FICTIFS.map(({ id, identifiant, nom, prenom, profil }) => ({
+      id,
+      identifiant,
+      nom,
+      prenom,
+      profil,
+    }))
+  }
+  return appeler('/api/utilisateurs?profil=RESPONSABLE_SUIVI')
 }
 
 /** GET /api/partenaires (US-03). */

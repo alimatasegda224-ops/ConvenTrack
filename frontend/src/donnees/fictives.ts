@@ -4,7 +4,14 @@
  * Le jeu contient 30 conventions, dont exactement 4 conventions de stage avec un partenaire
  * du Burkina Faso : c'est le scénario d'acceptation d'US-06 (L1 v2).
  */
-import type { Convention, Partenaire, StatutConvention, Utilisateur } from '../api/types'
+import type {
+  Convention,
+  MetadonneesProposees,
+  Partenaire,
+  StatutConvention,
+  Utilisateur,
+  VersionDocument,
+} from '../api/types'
 
 export const TYPES_CONVENTION = ['Académique', 'Formation', 'Mobilité', 'Recherche', 'Stage']
 
@@ -494,4 +501,51 @@ export const COMPTES_FICTIFS: (Utilisateur & { actif: boolean })[] = [
     profil: 'GESTIONNAIRE',
     actif: false,
   },
+  {
+    id: 7,
+    identifiant: 'fatou',
+    nom: 'Zongo (fictif)',
+    prenom: 'Fatou',
+    profil: 'RESPONSABLE_SUIVI',
+    actif: true,
+  },
 ]
+
+/** Responsables de suivi proposés dans le formulaire (profil RESPONSABLE_SUIVI actif). */
+export const RESPONSABLES_FICTIFS = COMPTES_FICTIFS.filter(
+  (c) => c.profil === 'RESPONSABLE_SUIVI' && c.actif,
+)
+
+/** Versions du PDF par convention (US-05) ; la convention n°1 a déjà sa version 1 de référence. */
+export const VERSIONS_FICTIVES: Record<number, VersionDocument[]> = {
+  1: [
+    {
+      numero: 1,
+      nomFichier: 'CONV-2024-001_signee.pdf',
+      dateDepot: '2024-01-10',
+      estReference: true,
+    },
+  ],
+}
+
+/**
+ * Proposition simulée du composant IA (US-09), en attendant le vrai module ia/ :
+ * c'est le résultat attendu sur le PDF fictif CONV-07 du scénario d'acceptation
+ * (« fait le 12 mars 2026 », « prend effet le 1er avril 2026 », « durée de trois (3) ans »).
+ */
+export const PROPOSITION_IA_DEMO: MetadonneesProposees = {
+  reference: { valeur: 'CONV-2026-007', extrait: 'Convention n° CONV-2026-007' },
+  dateSignature: { valeur: '2026-03-12', extrait: 'Fait à Ouagadougou, le 12 mars 2026' },
+  dateEffet: { valeur: '2026-04-01', extrait: 'prend effet le 1er avril 2026' },
+  dureeMois: { valeur: 36, extrait: 'pour une durée de trois (3) ans' },
+  dateFin: { valeur: '2029-04-01', extrait: null },
+  objet: {
+    valeur: "Échange d'étudiants de master pendant un semestre",
+    extrait: "Article 1 – Objet : échange d'étudiants de master pendant un semestre",
+  },
+  partenaire: {
+    valeur: 'Université Alpha (fictif)',
+    extrait: "Entre l'Institut 2iE et l'Université Alpha",
+  },
+  avertissements: [],
+}

@@ -43,6 +43,32 @@ export interface Convention {
   confidentielle: boolean
   partenaires: Partenaire[]
   responsableSuiviId: number
+  /** Versions successives du PDF (US-05) ; présentes sur la fiche, pas dans la liste. */
+  versions?: VersionDocument[]
+}
+
+/** Une version du PDF d'une convention (table version_document, RG-08). */
+export interface VersionDocument {
+  numero: number
+  nomFichier: string
+  dateDepot: string
+  estReference: boolean
+}
+
+/** Données envoyées par POST /api/conventions (US-04) ; le statut BROUILLON est posé par l'API. */
+export interface NouvelleConvention {
+  reference: string
+  intitule: string
+  objet?: string
+  type: string
+  partenaireIds: number[]
+  responsableSuiviId: number
+  dateSignature?: string
+  dateEffet: string
+  dureeMois?: number
+  dateFin: string
+  taciteReconduction: boolean
+  confidentielle: boolean
 }
 
 /** Un champ proposé par le composant IA (L2 partie 7) : valeur et extrait du PDF d'où elle vient. */
