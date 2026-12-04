@@ -4,6 +4,15 @@
  */
 import type { Profil } from '../api/types'
 
+/** Libellés affichés à côté du nom de l'utilisateur (maquette M1 : « Awa (Gestionnaire DCEFC) »). */
+export const LIBELLES_PROFIL: Record<Profil, string> = {
+  GESTIONNAIRE: 'Gestionnaire DCEFC',
+  RESPONSABLE_SUIVI: 'Responsable de suivi',
+  JURISTE: 'Juriste',
+  DIRECTION: 'Direction',
+  ADMINISTRATEUR: 'Administrateur',
+}
+
 export interface EntreeMenu {
   chemin: string
   libelle: string

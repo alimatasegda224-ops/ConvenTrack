@@ -86,30 +86,80 @@ export interface FiltresConventions {
   page?: number
 }
 
-/** GET /api/conventions (US-06). */
+/**
+ * Ce que l'utilisateur a le droit de voir dans la liste (règle de l'API, simulée en mode fictif) :
+ * les confidentielles seulement pour les gestionnaires et le responsable désigné (ENF-02, H-08),
+ * et un responsable de suivi ne voit que ses conventions.
+ */
+function visiblePar(c: Convention, u: Utilisateur): boolean {
+  if (u.profil === 'RESPONSABLE_SUIVI') return c.responsableSuiviId === u.id
+  return !c.confidentielle || u.profil === 'GESTIONNAIRE'
+}
+
+function filtrerFictif(f: FiltresConventions, u: Utilisateur): Convention[] {
+  const q = f.q?.trim().toLowerCase() ?? ''
+  return CONVENTIONS_FICTIVES.filter(
+    (c) =>
+      visiblePar(c, u) &&
+      (!f.statut || c.statut === f.statut) &&
+      (!f.type || c.type === f.type) &&
+      (!f.pays || c.partenaires.some((p) => p.pays === f.pays)) &&
+      (!q ||
+        [c.reference, c.intitule, ...c.partenaires.map((p) => p.nom)]
+          .join(' ')
+          .toLowerCase()
+          .includes(q)),
+  )
+}
+
+function enParametres(f: FiltresConventions): URLSearchParams {
+  const paires = Object.entries(f).filter(([, v]) => v !== undefined && v !== '')
+  return new URLSearchParams(paires.map(([k, v]) => [k, String(v)]))
+}
+
+/** GET /api/conventions (US-06) : 20 conventions par page (ENF-03). */
 export async function listerConventions(
-  f: FiltresConventions = {},
+  f: FiltresConventions,
+  utilisateur: Utilisateur,
 ): Promise<PageResultats<Convention>> {
   const page = f.page ?? 1
   if (FICTIF) {
-    const q = f.q?.toLowerCase() ?? ''
-    const trouvees = CONVENTIONS_FICTIVES.filter(
-      (c) =>
-        (!f.statut || c.statut === f.statut) &&
-        (!f.type || c.type === f.type) &&
-        (!f.pays || c.partenaires.some((p) => p.pays === f.pays)) &&
-        (!q || `${c.reference} ${c.intitule}`.toLowerCase().includes(q)),
-    )
+    const trouvees = filtrerFictif(f, utilisateur)
     const debut = (page - 1) * TAILLE_PAGE
     return { elements: trouvees.slice(debut, debut + TAILLE_PAGE), total: trouvees.length, page }
   }
-  const params = new URLSearchParams(
-    Object.entries({ ...f, page }).filter(([, v]) => v !== undefined && v !== '') as [
-      string,
-      string,
-    ][],
-  )
-  return appeler(`/api/conventions?${params}`)
+  return appeler(`/api/conventions?${enParametres({ ...f, page })}`)
+}
+
+/** Nombre de conventions par page, partagé avec l'écran pour la pagination. */
+export const CONVENTIONS_PAR_PAGE = TAILLE_PAGE
+
+/** GET /api/conventions/export (US-13) : la liste filtrée en CSV, toutes pages confondues. */
+export async function exporterConventions(
+  f: FiltresConventions,
+  utilisateur: Utilisateur,
+): Promise<Blob> {
+  if (FICTIF) {
+    const entete = ['Référence', 'Intitulé', 'Partenaire(s)', 'Type', 'Statut', 'Date de fin']
+    const lignes = filtrerFictif(f, utilisateur).map((c) => [
+      c.reference,
+      c.intitule,
+      c.partenaires.map((p) => p.nom).join(' / '),
+      c.type,
+      c.statut,
+      c.dateFin,
+    ])
+    // Point-virgule et BOM : Excel en français ouvre le fichier avec les bons accents et colonnes.
+    const csv = [entete, ...lignes]
+      .map((l) => l.map((v) => `"${v.replaceAll('"', '""')}"`).join(';'))
+      .join('\r\n')
+    return new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8' })
+  }
+  const reponse = await fetch(`/api/conventions/export?${enParametres(f)}`, {
+    credentials: 'include',
+  })
+  if (!reponse.ok) throw new ErreurAppel(reponse.status, null)
+  return reponse.blob()
 }
 
 /** GET /api/conventions/{id}. */
