@@ -1,2 +1,3 @@
 pdfplumber
+# Outil de l'équipe pour régénérer les PDF fictifs (ia/donnees/generer_pdf_fictifs.py) : fpdf2
 # Option (version 2) : spacy

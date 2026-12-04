@@ -3,6 +3,7 @@
 Les services métier ne connaissent que cette interface : ExtracteurRegex (v1)
 peut être remplacé par ExtracteurSpacy sans modifier ServiceExtraction.
 """
+
 from typing import Protocol
 
 from ia.metadonnees_proposees import MetadonneesProposees
