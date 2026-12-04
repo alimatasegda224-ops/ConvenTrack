@@ -1,4 +1,5 @@
-"""Routes : /api/auth/connexion, /api/auth/deconnexion, /api/utilisateurs, /api/conventions/{id}/historique.
+"""Routes : /api/auth/connexion, /api/auth/deconnexion, /api/utilisateurs,
+/api/conventions/{id}/historique.
 
 Module comptes (US-01, US-02, US-19) · responsable : PODA S. R. Jordy.
 """

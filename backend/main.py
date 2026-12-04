@@ -6,12 +6,12 @@ Lancement en développement, depuis la racine du dépôt :
 from fastapi import FastAPI
 
 from backend.comptes.controleurs.routes_comptes import router as router_comptes
-from backend.partenaires.controleurs.routes_partenaires import router as router_partenaires
 from backend.conventions.controleurs.routes_conventions import router as router_conventions
 from backend.documents.controleurs.routes_documents import router as router_documents
 from backend.echeances.controleurs.routes_echeances import router as router_echeances
-from backend.suivi.controleurs.routes_suivi import router as router_suivi
 from backend.indicateurs.controleurs.routes_indicateurs import router as router_indicateurs
+from backend.partenaires.controleurs.routes_partenaires import router as router_partenaires
+from backend.suivi.controleurs.routes_suivi import router as router_suivi
 
 app = FastAPI(title="ConvenTrack API", version="0.1.0")
 
