@@ -31,6 +31,7 @@ export function SuiviConvention({ id }: { id: number }) {
   const [message, setMessage] = useState<string | null>(null)
   const [ajout, setAjout] = useState(false)
   const [activitesOuvertes, setActivitesOuvertes] = useState(false)
+  const [saisieActivite, setSaisieActivite] = useState(false)
 
   useEffect(() => {
     if (!utilisateur) return
@@ -147,6 +148,31 @@ export function SuiviConvention({ id }: { id: number }) {
         </button>
       )}
 
+      {saisieActivite ? (
+        <FormulaireActivite
+          conventionId={c.id}
+          utilisateur={utilisateur}
+          onAnnuler={() => setSaisieActivite(false)}
+          onAjoutee={(a) => {
+            setSuivi((s) => s && { ...s, activites: [a, ...s.activites] })
+            setSaisieActivite(false)
+            setActivitesOuvertes(true)
+            setMessage('Activité enregistrée.')
+          }}
+        />
+      ) : (
+        <button
+          type="button"
+          className="bouton bouton-large"
+          onClick={() => {
+            setMessage(null)
+            setSaisieActivite(true)
+          }}
+        >
+          + Enregistrer une activité réalisée
+        </button>
+      )}
+
       <button
         type="button"
         className="bouton-secondaire bouton-large"
@@ -155,17 +181,7 @@ export function SuiviConvention({ id }: { id: number }) {
       >
         Activités réalisées ({activites.length}) {activitesOuvertes ? '▾' : '▸'}
       </button>
-      {activitesOuvertes && (
-        <Activites
-          activites={activites}
-          conventionId={c.id}
-          utilisateur={utilisateur}
-          onAjoutee={(a) => {
-            setSuivi((s) => s && { ...s, activites: [a, ...s.activites] })
-            setMessage('Activité enregistrée.')
-          }}
-        />
-      )}
+      {activitesOuvertes && <ListeActivites activites={activites} />}
     </section>
   )
 }
@@ -251,32 +267,63 @@ function FormulaireEngagement({
   )
 }
 
-interface PropsActivites {
-  activites: Activite[]
+const TYPES_ACTIVITE = Object.keys(LIBELLES_TYPE_ACTIVITE) as TypeActivite[]
+
+/** Liste des activités déjà réalisées (US-14), la plus récente d'abord. */
+function ListeActivites({ activites }: { activites: Activite[] }) {
+  if (activites.length === 0) return <p>Aucune activité enregistrée.</p>
+  return (
+    <ul className="tuiles">
+      {activites.map((a) => (
+        <li key={a.id} className="tuile">
+          <strong>
+            {LIBELLES_TYPE_ACTIVITE[a.type]}
+            {a.description && ` : ${a.description}`}
+          </strong>
+          <span>
+            le {dateFr(a.dateActivite)} · {a.nbBeneficiaires} bénéficiaire
+            {a.nbBeneficiaires > 1 ? 's' : ''}
+          </span>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+interface PropsActivite {
   conventionId: number
   utilisateur: Utilisateur
+  onAnnuler: () => void
   onAjoutee: (a: Activite) => void
 }
 
-const TYPES_ACTIVITE = Object.keys(LIBELLES_TYPE_ACTIVITE) as TypeActivite[]
-
-/** Activités réalisées (US-14) et leur saisie : un nombre de bénéficiaires, jamais de noms. */
-function Activites({ activites, conventionId, utilisateur, onAjoutee }: PropsActivites) {
+/**
+ * Enregistrement d'une activité réalisée (US-14) : elle a déjà eu lieu, donc sa date ne peut pas
+ * être dans le futur ; un nombre de bénéficiaires, jamais de noms.
+ */
+function FormulaireActivite({ conventionId, utilisateur, onAnnuler, onAjoutee }: PropsActivite) {
+  const jour = aujourdhui()
   const [type, setType] = useState<TypeActivite>('MOBILITE')
-  const [date, setDate] = useState(aujourdhui())
+  const [date, setDate] = useState(jour)
   const [description, setDescription] = useState('')
-  const [beneficiaires, setBeneficiaires] = useState('0')
+  const [beneficiaires, setBeneficiaires] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
+  const [envoiEnCours, setEnvoiEnCours] = useState(false)
 
   async function soumettre(ev: FormEvent) {
     ev.preventDefault()
     const nombre = Number(beneficiaires)
-    if (!date || !Number.isInteger(nombre) || nombre < 0) {
+    if (!date || beneficiaires.trim() === '' || !Number.isInteger(nombre) || nombre < 0) {
       setErreur(
         'La date est obligatoire et le nombre de bénéficiaires doit être un entier positif.',
       )
       return
     }
+    if (date > jour) {
+      setErreur('Une activité réalisée ne peut pas avoir une date future.')
+      return
+    }
+    setEnvoiEnCours(true)
     try {
       onAjoutee(
         await ajouterActivite(
@@ -290,80 +337,62 @@ function Activites({ activites, conventionId, utilisateur, onAjoutee }: PropsAct
           utilisateur,
         ),
       )
-      setErreur(null)
-      setDescription('')
-      setBeneficiaires('0')
     } catch (err) {
       setErreur(err instanceof Error ? err.message : "L'enregistrement a échoué.")
+      setEnvoiEnCours(false)
     }
   }
 
   return (
-    <div>
-      {activites.length === 0 ? (
-        <p>Aucune activité enregistrée.</p>
-      ) : (
-        <ul className="tuiles">
-          {activites.map((a) => (
-            <li key={a.id} className="tuile">
-              <strong>
-                {LIBELLES_TYPE_ACTIVITE[a.type]}
-                {a.description && ` : ${a.description}`}
-              </strong>
-              <span>
-                le {dateFr(a.dateActivite)} · {a.nbBeneficiaires} bénéficiaire
-                {a.nbBeneficiaires > 1 ? 's' : ''}
-              </span>
-            </li>
-          ))}
-        </ul>
+    <form className="formulaire-mobile" onSubmit={soumettre} noValidate>
+      <h2>Enregistrer une activité réalisée</h2>
+      <label htmlFor="activite-type">Type *</label>
+      <select
+        id="activite-type"
+        value={type}
+        onChange={(e) => setType(e.target.value as TypeActivite)}
+      >
+        {TYPES_ACTIVITE.map((t) => (
+          <option key={t} value={t}>
+            {LIBELLES_TYPE_ACTIVITE[t]}
+          </option>
+        ))}
+      </select>
+      <label htmlFor="activite-date">Date de réalisation *</label>
+      <input
+        id="activite-date"
+        type="date"
+        max={jour}
+        value={date}
+        onChange={(e) => setDate(e.target.value)}
+      />
+      <label htmlFor="activite-description">Description</label>
+      <input
+        id="activite-description"
+        value={description}
+        placeholder="Ex. : stage de terrain"
+        onChange={(e) => setDescription(e.target.value)}
+      />
+      <label htmlFor="activite-beneficiaires">Nombre de bénéficiaires *</label>
+      <input
+        id="activite-beneficiaires"
+        type="number"
+        min={0}
+        inputMode="numeric"
+        value={beneficiaires}
+        onChange={(e) => setBeneficiaires(e.target.value)}
+      />
+      {erreur && (
+        <p className="message-erreur" role="alert">
+          {erreur}
+        </p>
       )}
-
-      <form className="formulaire-mobile" onSubmit={soumettre} noValidate>
-        <h2>Nouvelle activité</h2>
-        <label htmlFor="activite-type">Type *</label>
-        <select
-          id="activite-type"
-          value={type}
-          onChange={(e) => setType(e.target.value as TypeActivite)}
-        >
-          {TYPES_ACTIVITE.map((t) => (
-            <option key={t} value={t}>
-              {LIBELLES_TYPE_ACTIVITE[t]}
-            </option>
-          ))}
-        </select>
-        <label htmlFor="activite-date">Date *</label>
-        <input
-          id="activite-date"
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-        />
-        <label htmlFor="activite-description">Description</label>
-        <input
-          id="activite-description"
-          value={description}
-          onChange={(e) => setDescription(e.target.value)}
-        />
-        <label htmlFor="activite-beneficiaires">Nombre de bénéficiaires *</label>
-        <input
-          id="activite-beneficiaires"
-          type="number"
-          min={0}
-          inputMode="numeric"
-          value={beneficiaires}
-          onChange={(e) => setBeneficiaires(e.target.value)}
-        />
-        {erreur && (
-          <p className="message-erreur" role="alert">
-            {erreur}
-          </p>
-        )}
-        <button type="submit" className="bouton bouton-large">
-          Enregistrer l'activité
-        </button>
-      </form>
-    </div>
+      <button type="submit" className="bouton bouton-large" disabled={envoiEnCours}>
+        Enregistrer l'activité
+      </button>
+      <button type="button" className="bouton-secondaire bouton-large" onClick={onAnnuler}>
+        Annuler
+      </button>
+    </form>
   )
 }

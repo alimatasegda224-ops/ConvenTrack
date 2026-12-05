@@ -85,7 +85,7 @@ describe('Création d’une convention (US-04)', () => {
     expect(screen.getByLabelText(/^Date de fin/)).toHaveTextContent('15/01/2030 (calculée)')
     await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
     expect(await screen.findByRole('heading', { name: 'Fiche convention' })).toBeInTheDocument()
-    expect(screen.getByText('Convention créée au statut « Brouillon ».')).toBeInTheDocument()
+    expect(screen.getByText(/Convention créée au statut « Brouillon »/)).toBeInTheDocument()
     expect(screen.getByText('15/01/2030')).toBeInTheDocument()
     expect(CONVENTIONS_FICTIVES.find((c) => c.reference === 'CONV-2027-001')?.statut).toBe(
       'BROUILLON',

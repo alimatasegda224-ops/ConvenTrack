@@ -138,15 +138,28 @@ describe('Activités réalisées (US-14)', () => {
     await u.click(await screen.findByRole('button', { name: /Activités réalisées \(2\)/ }))
     expect(screen.getByText(/Séminaire annuel/)).toBeInTheDocument()
 
+    await u.click(screen.getByRole('button', { name: '+ Enregistrer une activité réalisée' }))
     await u.selectOptions(screen.getByLabelText(/^Type/), 'Stage')
     await u.type(screen.getByLabelText(/^Description/), 'Stage de terrain')
-    const nombre = screen.getByLabelText(/^Nombre de bénéficiaires/)
-    await u.clear(nombre)
-    await u.type(nombre, '3')
+    await u.type(screen.getByLabelText(/^Nombre de bénéficiaires/), '3')
     await u.click(screen.getByRole('button', { name: "Enregistrer l'activité" }))
 
     expect(await screen.findByText('Activité enregistrée.')).toBeInTheDocument()
     expect(screen.getByRole('button', { name: /Activités réalisées \(3\)/ })).toBeTruthy()
     expect(tuile(/Stage : Stage de terrain/)).toHaveTextContent('le 04/12/2026 · 3 bénéficiaires')
+  })
+
+  it('une activité réalisée ne peut pas être datée dans le futur', async () => {
+    ouvrir('/engagements/10', 'fatou')
+    const u = userEvent.setup()
+    await u.click(
+      await screen.findByRole('button', { name: '+ Enregistrer une activité réalisée' }),
+    )
+    const date = screen.getByLabelText(/^Date de réalisation/)
+    await u.clear(date)
+    await u.type(date, '2027-01-15')
+    await u.type(screen.getByLabelText(/^Nombre de bénéficiaires/), '5')
+    await u.click(screen.getByRole('button', { name: "Enregistrer l'activité" }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('date future')
   })
 })

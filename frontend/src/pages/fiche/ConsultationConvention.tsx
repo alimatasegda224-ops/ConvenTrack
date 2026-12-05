@@ -6,15 +6,18 @@
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
+  changerStatut,
   deposerVersion,
   designerReference,
   ErreurAppel,
   lireConvention,
   listerResponsables,
 } from '../../api/client'
-import type { Convention, Utilisateur } from '../../api/types'
+import type { Convention, StatutConvention, Utilisateur } from '../../api/types'
 import { BadgeStatut } from '../../composants/BadgeStatut'
 import { ZoneDepotPdf } from '../../composants/ZoneDepotPdf'
+import { LIBELLES_STATUT } from '../../composants/libelles'
+import { ACTIONS_STATUT, TRANSITIONS } from '../../outils/circuit'
 import { dateFr } from '../../outils/dates'
 import { peutCreerConvention } from '../../session/droits'
 import { useSession } from '../../session/useSession'
@@ -26,6 +29,8 @@ export function ConsultationConvention({ id }: { id: number }) {
   const [responsables, setResponsables] = useState<Utilisateur[]>([])
   const [erreur, setErreur] = useState<string | null>(null)
   const [nouveauPdf, setNouveauPdf] = useState<File | null>(null)
+  const [messageStatut, setMessageStatut] = useState<{ ok: boolean; texte: string } | null>(null)
+  const [aConfirmer, setAConfirmer] = useState<StatutConvention | null>(null)
 
   const recharger = useCallback(() => {
     lireConvention(id)
@@ -66,8 +71,25 @@ export function ConsultationConvention({ id }: { id: number }) {
     if (!nouveauPdf) return
     await deposerVersion(id, nouveauPdf)
     setNouveauPdf(null)
+    setMessageStatut(null)
     recharger()
   }
+
+  async function passerA(statut: StatutConvention) {
+    setAConfirmer(null)
+    try {
+      const c = await changerStatut(id, statut)
+      setConvention(c)
+      setMessageStatut({ ok: true, texte: `Statut changé : « ${LIBELLES_STATUT[c.statut]} ».` })
+    } catch (e) {
+      setMessageStatut({
+        ok: false,
+        texte: e instanceof Error ? e.message : 'Le changement de statut a échoué.',
+      })
+    }
+  }
+
+  const suivants = TRANSITIONS[convention.statut]
 
   async function rendreReference(numero: number) {
     await designerReference(id, numero)
@@ -83,7 +105,8 @@ export function ConsultationConvention({ id }: { id: number }) {
       </div>
       {creee && (
         <p className="message-succes" role="status">
-          Convention créée au statut « Brouillon ».
+          Convention créée au statut « Brouillon ». Déposez le PDF signé puis soumettez-la à
+          validation.
         </p>
       )}
       <h2>
@@ -115,6 +138,55 @@ export function ConsultationConvention({ id }: { id: number }) {
         <dt>Tacite reconduction</dt>
         <dd>{convention.taciteReconduction ? 'Oui' : 'Non'}</dd>
       </dl>
+
+      {gestionnaire && suivants.length > 0 && (
+        <div className="encart">
+          <h2>Circuit de la convention</h2>
+          <p className="discret">
+            Brouillon → En validation → Active ; une convention active peut être résiliée (RG-04).
+            Le passage à « Active » demande le PDF signé (RG-03).
+          </p>
+          {aConfirmer ? (
+            <div className="actions">
+              <span>
+                Confirmer : {ACTIONS_STATUT[aConfirmer]?.toLowerCase()} ? Ce changement est
+                définitif.
+              </span>
+              <button
+                type="button"
+                className="bouton-secondaire"
+                onClick={() => setAConfirmer(null)}
+              >
+                Annuler
+              </button>
+              <button type="button" className="bouton" onClick={() => void passerA(aConfirmer)}>
+                Confirmer
+              </button>
+            </div>
+          ) : (
+            <div className="actions">
+              {suivants.map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={s === 'RESILIEE' ? 'bouton-secondaire' : 'bouton'}
+                  onClick={() => (s === 'RESILIEE' ? setAConfirmer(s) : void passerA(s))}
+                >
+                  {ACTIONS_STATUT[s]}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+      {messageStatut && (
+        <p
+          className={messageStatut.ok ? 'message-succes' : 'message-erreur'}
+          role={messageStatut.ok ? 'status' : 'alert'}
+        >
+          {messageStatut.texte}
+        </p>
+      )}
 
       <h2>Documents</h2>
       {versions.length === 0 ? (

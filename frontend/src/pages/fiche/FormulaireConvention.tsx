@@ -118,12 +118,14 @@ export function FormulaireConvention() {
     setValeurs((v) => ({ ...v, [champ]: valeur }))
     setProposes((p) => sans(p, champ))
     setErreurs((e) => sans(e, champ))
+    setMessageGlobal(null)
   }
 
   function changerPartenaires(ids: number[]) {
     setPartenaires(ids)
     setProposes((p) => sans(p, 'partenaires'))
     setErreurs((e) => sans(e, 'partenaires'))
+    setMessageGlobal(null)
   }
 
   /** Applique les propositions de l'IA : seuls les champs trouvés sont remplis. */

@@ -39,6 +39,7 @@ import {
   RESPONSABLES_FICTIFS,
   VERSIONS_FICTIVES,
 } from '../donnees/fictives'
+import { transitionAutorisee } from '../outils/circuit'
 import { aujourdhui } from '../outils/dates'
 import { mettreAJourEngagements, mettreAJourStatuts } from '../outils/echeances'
 import { calculerIndicateurs } from '../outils/indicateurs'
@@ -298,6 +299,43 @@ export async function designerReference(conventionId: number, numero: number): P
   await appeler(`/api/conventions/${conventionId}/documents/${numero}`, {
     method: 'PATCH',
     body: JSON.stringify({ estReference: true }),
+  })
+}
+
+/** Message du critère d'US-07 quand le PDF signé manque (RG-03). */
+export const MESSAGE_DOCUMENT_SIGNE = "Déposer d'abord le document signé"
+
+/**
+ * PUT /api/conventions/{id}/statut (US-07) : 200 avec la convention modifiée ;
+ * 422 TRANSITION_INTERDITE hors du circuit (RG-04) ;
+ * 422 DOCUMENT_SIGNE_MANQUANT vers « Active » sans PDF de référence (RG-03).
+ */
+export async function changerStatut(
+  conventionId: number,
+  statut: StatutConvention,
+): Promise<Convention> {
+  if (FICTIF) {
+    const c = CONVENTIONS_FICTIVES.find((x) => x.id === conventionId)
+    if (!c) throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Convention introuvable' })
+    if (!transitionAutorisee(c.statut, statut)) {
+      throw new ErreurAppel(422, {
+        code: 'TRANSITION_INTERDITE',
+        message: 'Ce changement de statut ne fait pas partie du circuit (RG-04).',
+      })
+    }
+    const signe = (VERSIONS_FICTIVES[conventionId] ?? []).some((v) => v.estReference)
+    if (statut === 'ACTIVE' && !signe) {
+      throw new ErreurAppel(422, {
+        code: 'DOCUMENT_SIGNE_MANQUANT',
+        message: MESSAGE_DOCUMENT_SIGNE,
+      })
+    }
+    c.statut = statut
+    return { ...c, versions: [...(VERSIONS_FICTIVES[conventionId] ?? [])] }
+  }
+  return appeler(`/api/conventions/${conventionId}/statut`, {
+    method: 'PUT',
+    body: JSON.stringify({ statut }),
   })
 }
 

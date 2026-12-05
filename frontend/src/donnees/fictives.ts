@@ -535,16 +535,27 @@ export const RESPONSABLES_FICTIFS = COMPTES_FICTIFS.filter(
 )
 
 /** Versions du PDF par convention (US-05) ; la convention n°1 a déjà sa version 1 de référence. */
-export const VERSIONS_FICTIVES: Record<number, VersionDocument[]> = {
-  1: [
-    {
-      numero: 1,
-      nomFichier: 'CONV-2024-001_signee.pdf',
-      dateDepot: '2024-01-10',
-      estReference: true,
-    },
-  ],
-}
+/** Statuts atteints seulement après la signature : la convention a donc son PDF signé (RG-03). */
+const STATUTS_SIGNES: StatutConvention[] = ['ACTIVE', 'A_RENOUVELER', 'EXPIREE', 'RESILIEE']
+
+/**
+ * Versions du PDF par convention (US-05). Chaque convention signée a sa version de référence ;
+ * brouillons et conventions en validation n'en ont pas encore. CONV-2024-001 garde son fichier
+ * du scénario d'US-05.
+ */
+export const VERSIONS_FICTIVES: Record<number, VersionDocument[]> = Object.fromEntries(
+  CONVENTIONS_FICTIVES.filter((c) => STATUTS_SIGNES.includes(c.statut)).map((c) => [
+    c.id,
+    [
+      {
+        numero: 1,
+        nomFichier: `${c.reference}_signee.pdf`,
+        dateDepot: c.id === 1 ? '2024-01-10' : c.dateEffet,
+        estReference: true,
+      },
+    ],
+  ]),
+)
 
 /**
  * Proposition simulée du composant IA (US-09), en attendant le vrai module ia/ :

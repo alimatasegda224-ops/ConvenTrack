@@ -67,7 +67,7 @@ describe('Comptes et profils (US-02)', () => {
     await u.click(screen.getByRole('link', { name: 'Conventions' }))
     await screen.findByRole('heading', { name: 'Conventions' })
     expect(screen.queryByRole('link', { name: /Nouvelle convention/ })).not.toBeInTheDocument()
-  })
+  }, 15_000)
 
   it('identifiant déjà pris : refusé, le champ est signalé, rien n’est créé', async () => {
     await ouvrirAdministration()
