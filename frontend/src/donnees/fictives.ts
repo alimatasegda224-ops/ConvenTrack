@@ -6,12 +6,12 @@
  */
 import type {
   Activite,
+  Compte,
   Convention,
   Engagement,
   MetadonneesProposees,
   Partenaire,
   StatutConvention,
-  Utilisateur,
   VersionDocument,
 } from '../api/types'
 
@@ -460,10 +460,14 @@ export const CONVENTIONS_FICTIVES: Convention[] = LIGNES.map(
  */
 export const MOT_DE_PASSE_DEMO = 'demo2026'
 
-export const COMPTES_FICTIFS: (Utilisateur & { actif: boolean })[] = [
+/** Mots de passe provisoires des comptes créés pendant la démonstration (US-02), par identifiant. */
+export const MOTS_DE_PASSE_FICTIFS: Record<string, string> = {}
+
+export const COMPTES_FICTIFS: Compte[] = [
   {
     id: 1,
     identifiant: 'awa',
+    courriel: 'awa@fictif.2ie.test',
     nom: 'Ouattara (fictif)',
     prenom: 'Awa',
     profil: 'GESTIONNAIRE',
@@ -472,6 +476,7 @@ export const COMPTES_FICTIFS: (Utilisateur & { actif: boolean })[] = [
   {
     id: 2,
     identifiant: 'issouf',
+    courriel: 'issouf@fictif.2ie.test',
     nom: 'Sawadogo (fictif)',
     prenom: 'Issouf',
     profil: 'RESPONSABLE_SUIVI',
@@ -480,6 +485,7 @@ export const COMPTES_FICTIFS: (Utilisateur & { actif: boolean })[] = [
   {
     id: 3,
     identifiant: 'mariam',
+    courriel: 'mariam@fictif.2ie.test',
     nom: 'Kaboré (fictif)',
     prenom: 'Mariam',
     profil: 'DIRECTION',
@@ -488,6 +494,7 @@ export const COMPTES_FICTIFS: (Utilisateur & { actif: boolean })[] = [
   {
     id: 4,
     identifiant: 'juriste',
+    courriel: 'juriste@fictif.2ie.test',
     nom: 'Traoré (fictif)',
     prenom: 'Paul',
     profil: 'JURISTE',
@@ -496,6 +503,7 @@ export const COMPTES_FICTIFS: (Utilisateur & { actif: boolean })[] = [
   {
     id: 5,
     identifiant: 'admin',
+    courriel: 'admin@fictif.2ie.test',
     nom: 'Admin (fictif)',
     prenom: 'Compte',
     profil: 'ADMINISTRATEUR',
@@ -504,6 +512,7 @@ export const COMPTES_FICTIFS: (Utilisateur & { actif: boolean })[] = [
   {
     id: 6,
     identifiant: 'ancien',
+    courriel: 'ancien@fictif.2ie.test',
     nom: 'Désactivé (fictif)',
     prenom: 'Compte',
     profil: 'GESTIONNAIRE',
@@ -512,6 +521,7 @@ export const COMPTES_FICTIFS: (Utilisateur & { actif: boolean })[] = [
   {
     id: 7,
     identifiant: 'fatou',
+    courriel: 'fatou@fictif.2ie.test',
     nom: 'Zongo (fictif)',
     prenom: 'Fatou',
     profil: 'RESPONSABLE_SUIVI',

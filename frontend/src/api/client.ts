@@ -5,6 +5,7 @@
  */
 import type {
   Activite,
+  Compte,
   Convention,
   ConventionSuivie,
   Echeances,
@@ -14,6 +15,7 @@ import type {
   FichePartenaire,
   MetadonneesProposees,
   NouveauPartenaire,
+  NouveauCompte,
   NouvelEngagement,
   NouvelleActivite,
   NouvelleConvention,
@@ -30,6 +32,7 @@ import {
   CONVENTIONS_FICTIVES,
   ENGAGEMENTS_FICTIFS,
   MOT_DE_PASSE_DEMO,
+  MOTS_DE_PASSE_FICTIFS,
   PARAMETRES_FICTIFS,
   PARTENAIRES_FICTIFS,
   PROPOSITION_IA_DEMO,
@@ -75,7 +78,8 @@ export const MESSAGE_IDENTIFIANTS_INVALIDES = 'Identifiant ou mot de passe incor
 export async function connecter(identifiant: string, motDePasse: string): Promise<Utilisateur> {
   if (FICTIF) {
     const compte = COMPTES_FICTIFS.find((c) => c.identifiant === identifiant.trim().toLowerCase())
-    if (!compte || !compte.actif || motDePasse !== MOT_DE_PASSE_DEMO) {
+    const attendu = compte && (MOTS_DE_PASSE_FICTIFS[compte.identifiant] ?? MOT_DE_PASSE_DEMO)
+    if (!compte || !compte.actif || motDePasse !== attendu) {
       throw new ErreurAppel(401, { code: 'AUTH', message: MESSAGE_IDENTIFIANTS_INVALIDES })
     }
     const { id, nom, prenom, profil } = compte
@@ -634,4 +638,111 @@ export async function lireIndicateurs(): Promise<Indicateurs> {
     return calculerIndicateurs(CONVENTIONS_FICTIVES, PARTENAIRES_FICTIFS.length, jour)
   }
   return appeler('/api/indicateurs')
+}
+
+/** Un compte sans ses données internes (le mot de passe n'est jamais renvoyé, ENF-01). */
+const copieCompte = (c: Compte): Compte => ({ ...c })
+
+/** GET /api/utilisateurs (US-02) : réservé à l'administrateur. */
+export async function listerComptes(): Promise<Compte[]> {
+  if (FICTIF) {
+    return COMPTES_FICTIFS.map(copieCompte).sort((a, b) =>
+      a.identifiant.localeCompare(b.identifiant),
+    )
+  }
+  return appeler('/api/utilisateurs')
+}
+
+/**
+ * POST /api/utilisateurs (US-02) : 201 compte créé et actif ;
+ * 409 si l'identifiant ou le courriel existe déjà (colonnes uniques de la table utilisateur).
+ * Le contrat du L2 ne cite pas le mot de passe provisoire : champ à ajouter côté API.
+ */
+export async function creerCompte(d: NouveauCompte): Promise<Compte> {
+  if (FICTIF) {
+    const identifiant = d.identifiant.trim().toLowerCase()
+    const courriel = d.courriel.trim().toLowerCase()
+    if (COMPTES_FICTIFS.some((c) => c.identifiant === identifiant)) {
+      throw new ErreurAppel(409, {
+        code: 'IDENTIFIANT_EXISTANT',
+        message: 'Cet identifiant est déjà utilisé.',
+        champs: ['identifiant'],
+      })
+    }
+    if (COMPTES_FICTIFS.some((c) => c.courriel === courriel)) {
+      throw new ErreurAppel(409, {
+        code: 'COURRIEL_EXISTANT',
+        message: 'Ce courriel est déjà utilisé.',
+        champs: ['courriel'],
+      })
+    }
+    const compte: Compte = {
+      id: Math.max(...COMPTES_FICTIFS.map((c) => c.id)) + 1,
+      identifiant,
+      prenom: d.prenom.trim(),
+      nom: d.nom.trim(),
+      courriel,
+      profil: d.profil,
+      actif: true,
+    }
+    COMPTES_FICTIFS.push(compte)
+    MOTS_DE_PASSE_FICTIFS[identifiant] = d.motDePasseProvisoire
+    return copieCompte(compte)
+  }
+  return appeler('/api/utilisateurs', { method: 'POST', body: JSON.stringify(d) })
+}
+
+/**
+ * PATCH /api/utilisateurs/{id} : désactive ou réactive un compte (US-02). Un compte désactivé
+ * ne peut plus se connecter (critère d'US-01) ; l'administrateur ne peut pas se désactiver.
+ */
+export async function changerActivation(
+  id: number,
+  actif: boolean,
+  administrateur: Utilisateur,
+): Promise<Compte> {
+  if (FICTIF) {
+    if (id === administrateur.id && !actif) {
+      throw new ErreurAppel(422, {
+        code: 'AUTO_DESACTIVATION',
+        message: 'Vous ne pouvez pas désactiver votre propre compte.',
+      })
+    }
+    const compte = COMPTES_FICTIFS.find((c) => c.id === id)
+    if (!compte) throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Compte introuvable' })
+    compte.actif = actif
+    return copieCompte(compte)
+  }
+  return appeler(`/api/utilisateurs/${id}`, { method: 'PATCH', body: JSON.stringify({ actif }) })
+}
+
+/** Bornes du délai d'alerte acceptées (RG-05) ; l'API renvoie 422 en dehors. */
+export const DELAI_ALERTE_MIN = 1
+export const DELAI_ALERTE_MAX = 365
+
+/** GET /api/parametres/delai_alerte_jours (RG-05, H-05). */
+export async function lireDelaiAlerte(): Promise<number> {
+  if (FICTIF) return PARAMETRES_FICTIFS.delaiAlerteJours
+  const { valeur } = await appeler<{ valeur: string }>('/api/parametres/delai_alerte_jours')
+  return Number(valeur)
+}
+
+/** PUT /api/parametres/delai_alerte_jours : 200 ; 422 valeur invalide. */
+export async function modifierDelaiAlerte(jours: number): Promise<number> {
+  if (!Number.isInteger(jours) || jours < DELAI_ALERTE_MIN || jours > DELAI_ALERTE_MAX) {
+    throw new ErreurAppel(422, {
+      code: 'VALEUR_INVALIDE',
+      message: `Le délai doit être un nombre entier de jours entre ${DELAI_ALERTE_MIN} et ${DELAI_ALERTE_MAX}.`,
+      champs: ['valeur'],
+    })
+  }
+  if (FICTIF) {
+    PARAMETRES_FICTIFS.delaiAlerteJours = jours
+    return jours
+  }
+  await appeler('/api/parametres/delai_alerte_jours', {
+    method: 'PUT',
+    body: JSON.stringify({ valeur: String(jours) }),
+  })
+  return jours
 }

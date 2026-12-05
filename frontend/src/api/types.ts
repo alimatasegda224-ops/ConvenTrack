@@ -19,6 +19,23 @@ export interface Utilisateur {
   profil: Profil
 }
 
+/** Compte vu par l'administrateur (table utilisateur, US-02) ; le mot de passe n'en sort jamais. */
+export interface Compte extends Utilisateur {
+  courriel: string
+  actif: boolean
+}
+
+/** Données envoyées par POST /api/utilisateurs (US-02). */
+export interface NouveauCompte {
+  identifiant: string
+  prenom: string
+  nom: string
+  courriel: string
+  profil: Profil
+  /** Mot de passe provisoire, haché par l'API (bcrypt, ENF-01) ; à changer à la première connexion. */
+  motDePasseProvisoire: string
+}
+
 export interface Partenaire {
   id: number
   nom: string
