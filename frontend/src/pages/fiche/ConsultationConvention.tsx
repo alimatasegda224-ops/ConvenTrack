@@ -12,6 +12,7 @@ import {
   ErreurAppel,
   lireConvention,
   listerResponsables,
+  modifierConfidentialite,
 } from '../../api/client'
 import type { Convention, StatutConvention, Utilisateur } from '../../api/types'
 import { BadgeStatut } from '../../composants/BadgeStatut'
@@ -40,6 +41,7 @@ export function ConsultationConvention({ id }: { id: number }) {
   const [nouveauPdf, setNouveauPdf] = useState<File | null>(null)
   const [messageStatut, setMessageStatut] = useState<{ ok: boolean; texte: string } | null>(null)
   const [aConfirmer, setAConfirmer] = useState<StatutConvention | null>(null)
+  const [confidentialiteAConfirmer, setConfidentialiteAConfirmer] = useState(false)
 
   const recharger = useCallback(() => {
     lireConvention(id)
@@ -100,6 +102,26 @@ export function ConsultationConvention({ id }: { id: number }) {
 
   const suivants = TRANSITIONS[convention.statut]
 
+  async function basculerConfidentialite() {
+    if (!convention) return
+    setConfidentialiteAConfirmer(false)
+    try {
+      const c = await modifierConfidentialite(id, !convention.confidentielle)
+      setConvention(c)
+      setMessageStatut({
+        ok: true,
+        texte: c.confidentielle
+          ? 'Convention marquée confidentielle.'
+          : 'La convention n’est plus confidentielle.',
+      })
+    } catch (e) {
+      setMessageStatut({
+        ok: false,
+        texte: e instanceof Error ? e.message : 'Le changement de confidentialité a échoué.',
+      })
+    }
+  }
+
   async function rendreReference(numero: number) {
     await designerReference(id, numero)
     recharger()
@@ -143,6 +165,16 @@ export function ConsultationConvention({ id }: { id: number }) {
             <Link className="bouton-tertiaire" to={`/conventions/${id}/modifier`}>
               Modifier la fiche
             </Link>
+            <button
+              type="button"
+              className="bouton-tertiaire"
+              onClick={() => {
+                setAConfirmer(null)
+                setConfidentialiteAConfirmer(true)
+              }}
+            >
+              {convention.confidentielle ? 'Lever la confidentialité' : 'Rendre confidentielle'}
+            </button>
             {suivants.length > 0 && (
               <h2 id="titre-circuit" className="visuellement-cache">
                 Circuit de la convention
@@ -155,7 +187,10 @@ export function ConsultationConvention({ id }: { id: number }) {
                   key={s}
                   type="button"
                   className="bouton-secondaire"
-                  onClick={() => setAConfirmer(s)}
+                  onClick={() => {
+                    setConfidentialiteAConfirmer(false)
+                    setAConfirmer(s)
+                  }}
                 >
                   {ACTIONS_STATUT[s]}
                 </button>
@@ -195,6 +230,25 @@ export function ConsultationConvention({ id }: { id: number }) {
         </p>
       )}
 
+      {confidentialiteAConfirmer && (
+        <div className="confirmation">
+          <span>
+            {convention.confidentielle
+              ? 'Lever la confidentialité ? Les juristes pourront de nouveau la consulter.'
+              : 'Rendre la convention confidentielle ? Elle restera comptée dans les indicateurs, mais ne sera plus détaillée : seuls les gestionnaires et son responsable de suivi la verront.'}
+          </span>
+          <button
+            type="button"
+            className="bouton-tertiaire"
+            onClick={() => setConfidentialiteAConfirmer(false)}
+          >
+            Annuler
+          </button>
+          <button type="button" className="bouton" onClick={() => void basculerConfidentialite()}>
+            Confirmer
+          </button>
+        </div>
+      )}
       {aConfirmer && (
         <div className="confirmation">
           <span>

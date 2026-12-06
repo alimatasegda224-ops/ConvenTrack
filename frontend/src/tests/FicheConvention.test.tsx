@@ -127,6 +127,18 @@ describe('Préremplissage par l’IA (US-09)', () => {
     expect(screen.getByLabelText(/^Date de fin/)).toHaveTextContent('01/04/2028 (calculée)')
   })
 
+  it('composant PDF arrêté (503) : message distinct du PDF illisible, saisie manuelle possible', async () => {
+    ouvrir('/conventions/nouvelle')
+    const u = userEvent.setup()
+    await u.upload(screen.getByLabelText('Fichier PDF'), pdf('convention_panne.pdf'))
+    await u.click(screen.getByRole('button', { name: 'Préremplir depuis le PDF' }))
+    const message = await screen.findByText(/Le composant PDF local est indisponible\./)
+    expect(message).toHaveTextContent('Saisissez les champs vous-même, ou réessayez plus tard.')
+    expect(screen.queryByText('Texte non lisible : saisie manuelle')).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/^Intitulé/)).toBeEnabled()
+    expect(screen.queryByText(/proposé par l'IA/)).not.toBeInTheDocument()
+  })
+
   it('PDF scanné : « Texte non lisible : saisie manuelle » et formulaire vide', async () => {
     ouvrir('/conventions/nouvelle')
     const u = userEvent.setup()
@@ -164,5 +176,30 @@ describe('Documents PDF (US-05)', () => {
     expect(await within(v2).findByText('Version de référence')).toBeInTheDocument()
     expect(within(v1).getByRole('button', { name: 'Désigner comme référence (v1)' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Supprimer/ })).not.toBeInTheDocument()
+  })
+})
+
+describe('Confidentialité (gestionnaire)', () => {
+  it('rendre confidentielle demande une confirmation, puis le cadenas apparaît', async () => {
+    const c = CONVENTIONS_FICTIVES.find((x) => !x.confidentielle)!
+    ouvrir(`/conventions/${c.id}`)
+    const u = userEvent.setup()
+    await u.click(await screen.findByRole('button', { name: 'Rendre confidentielle' }))
+    expect(screen.getByText(/restera comptée dans les indicateurs/)).toBeInTheDocument()
+    expect(c.confidentielle).toBe(false) // rien n'est envoyé avant la confirmation
+
+    await u.click(screen.getByRole('button', { name: 'Confirmer' }))
+    expect(await screen.findByText('Convention marquée confidentielle.')).toBeInTheDocument()
+    expect(c.confidentielle).toBe(true)
+    expect(screen.getByRole('img', { name: 'Confidentielle' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lever la confidentialité' })).toBeInTheDocument()
+    c.confidentielle = false
+  })
+
+  it('le juriste ne voit pas le bouton', async () => {
+    const c = CONVENTIONS_FICTIVES.find((x) => !x.confidentielle)!
+    ouvrir(`/conventions/${c.id}`, 'juriste')
+    expect(await screen.findByRole('heading', { name: 'Fiche convention' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /confidential/i })).not.toBeInTheDocument()
   })
 })

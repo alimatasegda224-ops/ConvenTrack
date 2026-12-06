@@ -72,6 +72,14 @@ export async function deconnecter(): Promise<void> {
   await appeler<void>('/api/auth/deconnexion', { method: 'POST' })
 }
 
+/**
+ * GET /api/auth/session : l'utilisateur du cookie de session, ou 401 si le cookie est absent ou
+ * expiré. Appelé au démarrage pour ne pas croire connecté un utilisateur dont la session est finie.
+ */
+export async function lireSession(): Promise<Utilisateur> {
+  return appeler('/api/auth/session')
+}
+
 export interface FiltresConventions {
   q?: string
   statut?: StatutConvention
@@ -137,12 +145,23 @@ async function envoyerFichier<T>(url: string, pdf: File): Promise<T> {
 
 export const MESSAGE_TEXTE_NON_LISIBLE = 'Texte non lisible : saisie manuelle'
 
+/** Réponse 503 IA_INDISPONIBLE : le lecteur PDF local (texte ou OCR) ne répond pas. */
+export const MESSAGE_IA_INDISPONIBLE = 'Le composant PDF local est indisponible.'
+
+/**
+ * POST /api/conventions/extraction (US-09, US-20) : propositions du composant IA, rien n'est
+ * enregistré. 422 TEXTE_NON_LISIBLE : rien d'exploitable, même après OCR d'un PDF scanné ;
+ * 503 IA_INDISPONIBLE : le composant ne répond pas, la saisie manuelle reste possible.
+ */
 export async function extraireMetadonnees(pdf: File): Promise<MetadonneesProposees> {
   try {
     return await envoyerFichier<MetadonneesProposees>('/api/conventions/extraction', pdf)
   } catch (erreur) {
     if (erreur instanceof ErreurAppel && erreur.detail?.code === 'TEXTE_NON_LISIBLE') {
       throw new ErreurAppel(422, { code: 'TEXTE_NON_LISIBLE', message: MESSAGE_TEXTE_NON_LISIBLE })
+    }
+    if (erreur instanceof ErreurAppel && erreur.detail?.code === 'IA_INDISPONIBLE') {
+      throw new ErreurAppel(503, { code: 'IA_INDISPONIBLE', message: MESSAGE_IA_INDISPONIBLE })
     }
     throw erreur
   }
@@ -182,6 +201,17 @@ export async function changerStatut(
   return appeler(`/api/conventions/${conventionId}/statut`, {
     method: 'PATCH',
     body: JSON.stringify({ statut }),
+  })
+}
+
+/** PATCH /api/conventions/{id}/confidentialite (gestionnaire) : la convention modifiée. */
+export async function modifierConfidentialite(
+  conventionId: number,
+  confidentielle: boolean,
+): Promise<Convention> {
+  return appeler(`/api/conventions/${conventionId}/confidentialite`, {
+    method: 'PATCH',
+    body: JSON.stringify({ confidentielle }),
   })
 }
 
@@ -226,6 +256,18 @@ export async function modifierActivationUtilisateur(
 
 export async function listerHistorique(entite?: string): Promise<EntreeHistorique[]> {
   return appeler(`/api/historique?${enParametres({ entite, limite: 100 })}`)
+}
+
+/**
+ * GET /api/conventions/{id}/historique (US-19) : le journal d'une convention, du plus récent au
+ * plus ancien. Réservé à l'administrateur côté API. La réponse ne porte ni l'entité ni son id :
+ * on les ajoute pour l'afficher comme l'historique général.
+ */
+export async function lireHistoriqueConvention(conventionId: number): Promise<EntreeHistorique[]> {
+  const lignes = await appeler<Omit<EntreeHistorique, 'entite' | 'entiteId'>[]>(
+    `/api/conventions/${conventionId}/historique`,
+  )
+  return lignes.map((l) => ({ ...l, entite: 'convention', entiteId: conventionId }))
 }
 
 export async function lireParametre(cle: string): Promise<{ cle: string; valeur: string }> {

@@ -5,6 +5,7 @@ import { MemoryRouter } from 'react-router'
 import App from '../App'
 import { MOT_DE_PASSE_DEMO } from './fixtures/fictives'
 import { FournisseurSession } from '../session/FournisseurSession'
+import { simulerSessionExpiree } from './fixtures/clientMock'
 
 function ouvrir(chemin = '/connexion') {
   render(
@@ -97,5 +98,42 @@ describe('Connexion (US-01)', () => {
     await seConnecter('awa', MOT_DE_PASSE_DEMO)
     await userEvent.setup().click(await screen.findByRole('button', { name: 'Se déconnecter' }))
     expect(await screen.findByLabelText('Identifiant')).toBeInTheDocument()
+  })
+
+  it('session vérifiée au démarrage : un cookie expiré renvoie à la connexion', async () => {
+    sessionStorage.setItem(
+      'conventrack.utilisateur',
+      JSON.stringify({
+        id: 1,
+        identifiant: 'awa',
+        nom: 'X',
+        prenom: 'Awa',
+        profil: 'GESTIONNAIRE',
+      }),
+    )
+    simulerSessionExpiree(true)
+    try {
+      ouvrir('/conventions')
+      expect(await screen.findByLabelText('Identifiant')).toBeInTheDocument()
+      expect(sessionStorage.getItem('conventrack.utilisateur')).toBeNull()
+    } finally {
+      simulerSessionExpiree(false)
+    }
+  })
+
+  it('session encore valide au démarrage : l’utilisateur reste connecté', async () => {
+    sessionStorage.setItem(
+      'conventrack.utilisateur',
+      JSON.stringify({
+        id: 1,
+        identifiant: 'awa',
+        nom: 'X',
+        prenom: 'Awa',
+        profil: 'GESTIONNAIRE',
+      }),
+    )
+    ouvrir('/conventions')
+    expect(await screen.findByRole('heading', { name: 'Conventions' })).toBeInTheDocument()
+    expect(sessionStorage.getItem('conventrack.utilisateur')).not.toBeNull()
   })
 })

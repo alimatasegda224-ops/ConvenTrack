@@ -2,6 +2,8 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react'
 import {
   creerUtilisateur,
+  ErreurAppel,
+  lireHistoriqueConvention,
   listerHistorique,
   listerProfils,
   listerUtilisateurs,
@@ -45,6 +47,9 @@ export function Administration() {
   const [profils, setProfils] = useState<Profil[]>([])
   const [historique, setHistorique] = useState<EntreeHistorique[]>([])
   const [entite, setEntite] = useState('')
+  // US-19 : historique d'une seule convention, par son numéro (réservé à l'administrateur).
+  const [numeroConvention, setNumeroConvention] = useState('')
+  const [erreurHistorique, setErreurHistorique] = useState<string | null>(null)
   const [delaiAlerte, setDelaiAlerte] = useState('60')
   const [smtpConfigure, setSmtpConfigure] = useState<boolean | null>(null)
   const [destinataireTestActif, setDestinataireTestActif] = useState(false)
@@ -63,8 +68,20 @@ export function Administration() {
   }, [])
 
   const rechargerHistorique = useCallback(async () => {
-    setHistorique(await listerHistorique(entite || undefined))
-  }, [entite])
+    setErreurHistorique(null)
+    const numero = Number(numeroConvention)
+    if (entite !== 'convention' || !numeroConvention || !Number.isInteger(numero) || numero < 1) {
+      setHistorique(await listerHistorique(entite || undefined))
+      return
+    }
+    try {
+      setHistorique(await lireHistoriqueConvention(numero))
+    } catch (e) {
+      if (!(e instanceof ErreurAppel && e.statut === 404)) throw e
+      setHistorique([])
+      setErreurHistorique(`Aucune convention n° ${numero}.`)
+    }
+  }, [entite, numeroConvention])
 
   const rechargerParametre = useCallback(async () => {
     const [parametre, statutCourriel] = await Promise.all([
@@ -427,6 +444,24 @@ export function Administration() {
                 <option value="version_document">Documents</option>
               </select>
             </label>
+            {entite === 'convention' && (
+              <label className="filtre-historique">
+                N° de la convention (vide : toutes)
+                <input
+                  type="number"
+                  min={1}
+                  inputMode="numeric"
+                  value={numeroConvention}
+                  onChange={(e) => setNumeroConvention(e.target.value)}
+                />
+              </label>
+            )}
+            {erreurHistorique && (
+              <p className="message-erreur" role="alert">
+                <Alerte />
+                {erreurHistorique}
+              </p>
+            )}
             <div className="tableau-defilant">
               <table>
                 <thead>
@@ -460,7 +495,11 @@ export function Administration() {
               </table>
               {historique.length === 0 && <p>Aucune modification dans cette sélection.</p>}
             </div>
-            <p className="discret">Les 100 entrées les plus récentes sont affichées.</p>
+            <p className="discret">
+              {entite === 'convention' && numeroConvention
+                ? 'Tout le journal de cette convention est affiché.'
+                : 'Les 100 entrées les plus récentes sont affichées.'}
+            </p>
           </section>
         </>
       )}

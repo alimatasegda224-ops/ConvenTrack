@@ -4,7 +4,8 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import { FournisseurSession } from '../session/FournisseurSession'
-import { MOT_DE_PASSE_DEMO, PARAMETRES_FICTIFS } from './fixtures/fictives'
+import { modifierConfidentialite } from '../api/client'
+import { CONVENTIONS_FICTIVES, MOT_DE_PASSE_DEMO, PARAMETRES_FICTIFS } from './fixtures/fictives'
 
 function ouvrir(chemin: string) {
   render(
@@ -117,5 +118,32 @@ describe('Délai d’alerte (RG-05)', () => {
     await u.click(screen.getByRole('button', { name: 'Enregistrer le délai' }))
     expect(await screen.findByText('Le délai de rappel a été enregistré.')).toBeInTheDocument()
     expect(PARAMETRES_FICTIFS.delaiAlerteJours).toBe(90)
+  })
+})
+
+describe('Historique d’une convention (US-19)', () => {
+  it('l’administrateur lit le journal d’une seule convention par son numéro', async () => {
+    const c = CONVENTIONS_FICTIVES.find((x) => !x.confidentielle)!
+    await modifierConfidentialite(c.id, true)
+    await modifierConfidentialite(c.id, false)
+    await ouvrirAdministration()
+    const u = userEvent.setup()
+    await u.selectOptions(screen.getByLabelText('Entité'), 'convention')
+    await u.type(screen.getByLabelText('N° de la convention (vide : toutes)'), String(c.id))
+    expect(
+      await screen.findByText('Tout le journal de cette convention est affiché.'),
+    ).toBeInTheDocument()
+    const lignes = await screen.findAllByRole('cell', { name: 'CONFIDENTIALITE_MODIFIEE' })
+    expect(lignes).toHaveLength(2)
+    expect(screen.getAllByRole('cell', { name: `convention #${c.id}` })).toHaveLength(2)
+  })
+
+  it('numéro inconnu : message, aucune ligne', async () => {
+    await ouvrirAdministration()
+    const u = userEvent.setup()
+    await u.selectOptions(screen.getByLabelText('Entité'), 'convention')
+    await u.type(screen.getByLabelText('N° de la convention (vide : toutes)'), '99999')
+    expect(await screen.findByText('Aucune convention n° 99999.')).toBeInTheDocument()
+    expect(screen.getByText('Aucune modification dans cette sélection.')).toBeInTheDocument()
   })
 })

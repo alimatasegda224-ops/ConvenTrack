@@ -221,6 +221,15 @@ export function FormulaireConvention({ id }: { id?: number } = {}) {
     )
   }
 
+  /** Message après un échec : PDF illisible (422) et IA arrêtée (503) ne se disent pas pareil. */
+  function messageExtraction(e: unknown): string {
+    if (e instanceof ErreurAppel && e.detail?.code === 'IA_INDISPONIBLE') {
+      return `${e.message} Saisissez les champs vous-même, ou réessayez plus tard.`
+    }
+    if (e instanceof ErreurAppel && e.statut === 422) return e.message
+    return 'Le préremplissage a échoué. Vous pouvez saisir les champs vous-même.'
+  }
+
   async function preremplir() {
     if (!pdf) return
     setExtractionEnCours(true)
@@ -229,11 +238,7 @@ export function FormulaireConvention({ id }: { id?: number } = {}) {
       appliquer(await extraireMetadonnees(pdf))
     } catch (e) {
       setProposes({})
-      setMessageIa(
-        e instanceof ErreurAppel && e.statut === 422
-          ? e.message
-          : 'Le préremplissage a échoué. Vous pouvez saisir les champs vous-même.',
-      )
+      setMessageIa(messageExtraction(e))
     } finally {
       setExtractionEnCours(false)
     }
@@ -283,7 +288,9 @@ export function FormulaireConvention({ id }: { id?: number } = {}) {
 
   const dateFin = dateFinDe(valeurs, finAutomatique)
   const finCalculee = Boolean(valeurs.dureeMois && finAutomatique)
-  const scanne = messageIa?.startsWith('Texte non lisible')
+  // Échec de l'extraction (PDF illisible ou composant arrêté) : affiché comme une erreur.
+  const scanne =
+    messageIa?.startsWith('Texte non lisible') || messageIa?.startsWith('Le composant PDF')
 
   if (chargementEdition) return <p>Chargement de la convention…</p>
   if (id && !conventionChargee) {

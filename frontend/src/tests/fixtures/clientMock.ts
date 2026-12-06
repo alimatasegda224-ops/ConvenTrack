@@ -111,6 +111,21 @@ export async function deconnecter(): Promise<void> {
   await appeler<void>('/api/auth/deconnexion', { method: 'POST' })
 }
 
+/** Simule un cookie expiré côté API : lireSession répond 401. */
+let SESSION_EXPIREE = false
+export function simulerSessionExpiree(expiree: boolean) {
+  SESSION_EXPIREE = expiree
+}
+
+/** GET /api/auth/session : ici, le cookie « vit » tant que l'utilisateur est mémorisé. */
+export async function lireSession(): Promise<Utilisateur> {
+  const brut = sessionStorage.getItem('conventrack.utilisateur')
+  if (SESSION_EXPIREE || !brut) {
+    throw new ErreurAppel(401, { code: 'NON_AUTHENTIFIE', message: 'Session expirée.' })
+  }
+  return JSON.parse(brut) as Utilisateur
+}
+
 export interface FiltresConventions {
   q?: string
   statut?: StatutConvention
@@ -274,8 +289,14 @@ export const MESSAGE_TEXTE_NON_LISIBLE = 'Texte non lisible : saisie manuelle'
  * Rien n'est enregistré par cet appel (RG-11).
  * En mode fictif, un fichier dont le nom contient « scan » simule un PDF scanné.
  */
+export const MESSAGE_IA_INDISPONIBLE = 'Le composant PDF local est indisponible.'
+
 export async function extraireMetadonnees(pdf: File): Promise<MetadonneesProposees> {
   if (FICTIF) {
+    // Un nom contenant « panne » simule le composant PDF arrêté (503).
+    if (pdf.name.toLowerCase().includes('panne')) {
+      throw new ErreurAppel(503, { code: 'IA_INDISPONIBLE', message: MESSAGE_IA_INDISPONIBLE })
+    }
     if (pdf.name.toLowerCase().includes('scan')) {
       throw new ErreurAppel(422, { code: 'TEXTE_NON_LISIBLE', message: MESSAGE_TEXTE_NON_LISIBLE })
     }
@@ -341,6 +362,24 @@ export async function changerStatut(
     throw new ErreurAppel(422, { code: 'DOCUMENT_SIGNE_MANQUANT', message: MESSAGE_DOCUMENT_SIGNE })
   }
   c.statut = statut
+  return { ...c, versions: VERSIONS_FICTIVES[conventionId] ?? [] }
+}
+
+/** PATCH /api/conventions/{id}/confidentialite : modifie la convention et l'inscrit au journal. */
+export async function modifierConfidentialite(
+  conventionId: number,
+  confidentielle: boolean,
+): Promise<Convention> {
+  const c = CONVENTIONS_FICTIVES.find((x) => x.id === conventionId)
+  if (!c) throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Convention introuvable.' })
+  const ancienne = c.confidentielle
+  c.confidentielle = confidentielle
+  ajouterHistoriqueFictif(
+    'convention',
+    conventionId,
+    'CONFIDENTIALITE_MODIFIEE',
+    JSON.stringify({ ancienneValeur: ancienne, nouvelleValeur: confidentielle }),
+  )
   return { ...c, versions: VERSIONS_FICTIVES[conventionId] ?? [] }
 }
 
@@ -458,6 +497,14 @@ export async function listerHistorique(entite?: string): Promise<EntreeHistoriqu
   const p = new URLSearchParams({ limite: '100' })
   if (entite) p.set('entite', entite)
   return appeler(`/api/historique?${p}`)
+}
+
+/** GET /api/conventions/{id}/historique (US-19) : 404 si la convention n'existe pas. */
+export async function lireHistoriqueConvention(conventionId: number): Promise<EntreeHistorique[]> {
+  if (!CONVENTIONS_FICTIVES.some((c) => c.id === conventionId)) {
+    throw new ErreurAppel(404, { code: 'INTROUVABLE', message: 'Convention introuvable.' })
+  }
+  return HISTORIQUE_FICTIF.filter((e) => e.entite === 'convention' && e.entiteId === conventionId)
 }
 
 export async function lireParametre(cle: string): Promise<{ cle: string; valeur: string }> {
