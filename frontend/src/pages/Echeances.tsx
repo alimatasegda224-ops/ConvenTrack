@@ -8,7 +8,7 @@
  * Critère d'US-08 : une convention active qui finit le 31/01/2027 apparaît le 02/12/2026
  * dans « À renouveler » avec « 60 jours restants ».
  */
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { Fragment, useCallback, useEffect, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { enregistrerRenouvellement, listerEcheances, listerResponsables } from '../api/client'
 import type { Convention, Echeances as ListeEcheances, Utilisateur } from '../api/types'
@@ -487,6 +487,13 @@ interface PropsFrise {
 function Frise({ lignes, jour, etendue, choisie, onChoisir }: PropsFrise) {
   const position = (n: number) => `${(Math.min(Math.max(n, 0), etendue) / etendue) * 100}%`
   const ecartChoisie = choisie ? joursEntre(jour, choisie.dateFin) : 0
+  // Conventions regroupées par jour de fin, pour ne pas superposer leurs losanges.
+  const parJour = new Map<number, Convention[]>()
+  for (const c of lignes) {
+    const ecart = joursEntre(jour, c.dateFin)
+    parJour.set(ecart, [...(parJour.get(ecart) ?? []), c])
+  }
+  const groupes = [...parJour]
   return (
     <div className="frise" aria-hidden="true">
       <div className="legende">
@@ -502,21 +509,33 @@ function Frise({ lignes, jour, etendue, choisie, onChoisir }: PropsFrise) {
             <span>{r.libelle}</span>
           </div>
         ))}
-        {lignes.map((c) => {
-          const ecart = joursEntre(jour, c.dateFin)
+        {groupes.map(([ecart, membres]) => {
+          const choisiIci = membres.some((c) => c.id === choisie?.id)
           const classes = ['losange']
-          if (c.id === choisie?.id) classes.push('choisi')
+          if (choisiIci) classes.push('choisi')
           else if (ecart < URGENT) classes.push('proche')
+          // Plusieurs conventions le même jour : un seul losange, leur nombre à côté ;
+          // chaque clic passe à la suivante.
+          const suivante = () => {
+            const rang = membres.findIndex((c) => c.id === choisie?.id)
+            onChoisir(membres[(rang + 1) % membres.length])
+          }
           return (
-            <button
-              key={c.id}
-              type="button"
-              tabIndex={-1}
-              title={`${c.reference} · ${ecart} j`}
-              className={classes.join(' ')}
-              style={{ left: position(ecart) }}
-              onClick={() => onChoisir(c)}
-            />
+            <Fragment key={ecart}>
+              <button
+                type="button"
+                tabIndex={-1}
+                title={`${membres.map((c) => c.reference).join(', ')} · ${ecart} j`}
+                className={classes.join(' ')}
+                style={{ left: position(ecart) }}
+                onClick={suivante}
+              />
+              {membres.length > 1 && (
+                <span className="nombre-losange" style={{ left: position(ecart) }}>
+                  ×{membres.length}
+                </span>
+              )}
+            </Fragment>
           )
         })}
         {choisie && (

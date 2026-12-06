@@ -923,43 +923,39 @@ td.vide {
   opacity: 0.07;
   pointer-events: none;
 }
-.panneau-identite .surtitre {
-  color: var(--accent-menu);
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
+.panneau-identite .identite {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  margin: auto 0;
 }
-.panneau-identite .accroche {
-  margin-top: 16px;
+.nom-application {
+  margin-top: 8px;
   font-family: var(--police-titre);
-  font-size: 34px;
+  font-size: 40px;
   font-weight: 500;
   line-height: 1.1;
 }
-.panneau-identite .presentation {
-  max-width: 440px;
-  margin-top: 20px;
+.role-application {
   color: rgb(247 244 238 / 0.75);
+  font-size: 16px;
+}
+.etablissement {
+  padding-top: 20px;
+  border-top: 1px solid rgb(247 244 238 / 0.15);
+  color: rgb(247 244 238 / 0.8);
+  font-size: 14px;
   line-height: 1.6;
 }
-.chiffres-identite {
-  display: none;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 24px;
-  margin: 0;
-  padding-top: 24px;
-  border-top: 1px solid rgb(247 244 238 / 0.15);
+.etablissement .sigle {
+  color: var(--accent-menu);
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
 }
-.chiffres-identite dt {
+.etablissement .lieu {
   color: rgb(247 244 238 / 0.6);
-  font-size: 12px;
-}
-.chiffres-identite dd {
-  margin: 4px 0 0;
-  font-family: var(--police-titre);
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
 }
 .volet-connexion {
   display: flex;
@@ -1028,11 +1024,8 @@ td.vide {
   .panneau-identite {
     padding: 40px;
   }
-  .panneau-identite .accroche {
-    font-size: 44px;
-  }
-  .chiffres-identite {
-    display: grid;
+  .nom-application {
+    font-size: 52px;
   }
 }
 @media (min-width: 1024px) {
@@ -1353,6 +1346,18 @@ td.vide {
 .frise .losange.choisi {
   border-color: var(--laterite);
   background: var(--laterite);
+}
+.frise .losange.choisi {
+  z-index: 1;
+}
+.frise .nombre-losange {
+  position: absolute;
+  top: -8px;
+  margin-left: 12px;
+  color: var(--encre);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
 }
 .frise .etiquette {
   position: absolute;

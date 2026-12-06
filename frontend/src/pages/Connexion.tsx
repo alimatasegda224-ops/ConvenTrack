@@ -46,36 +46,16 @@ export function Connexion() {
     <div className="page-connexion">
       <aside className="panneau-identite">
         <Tissage />
-        <div className="marque">
-          <Logo taille={32} />
-          ConvenTrack
+        <div className="identite">
+          <Logo taille={72} />
+          <p className="nom-application">ConvenTrack</p>
+          <p className="role-application">Suivi des conventions et des partenariats</p>
         </div>
-        <div>
-          <p className="surtitre">DCEFC · 2iE Ouagadougou</p>
-          <h1 className="accroche">
-            Chaque convention,
-            <br />
-            suivie jusqu'à son terme.
-          </h1>
-          <p className="presentation">
-            Échéances, renouvellements et engagements des partenariats de l'Institut, réunis au même
-            endroit.
-          </p>
+        <div className="etablissement">
+          <p className="sigle">DCEFC</p>
+          <p>2iE · Institut International d'Ingénierie de l'Eau et de l'Environnement</p>
+          <p className="lieu">Ouagadougou, Burkina Faso</p>
         </div>
-        <dl className="chiffres-identite">
-          <div>
-            <dt>Alerte</dt>
-            <dd>Échéances</dd>
-          </div>
-          <div>
-            <dt>Préremplissage</dt>
-            <dd>Par l'IA</dd>
-          </div>
-          <div>
-            <dt>Accès</dt>
-            <dd>Par profil</dd>
-          </div>
-        </dl>
       </aside>
 
       <main className="volet-connexion">
