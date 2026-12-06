@@ -15,6 +15,7 @@ import {
   listerPartenaires,
   listerResponsables,
   modifierConvention,
+  normaliser,
 } from '../../api/client'
 import type { MetadonneesProposees, Partenaire, Utilisateur } from '../../api/types'
 import { Alerte, Cadenas, Etincelle, Pdf, Rouage } from '../../composants/Icones'
@@ -50,6 +51,7 @@ const ORDRE: Champ[] = [
   'dateEffet',
   'dureeMois',
   'dateFinSaisie',
+  'taciteReconduction',
   'responsableSuiviId',
 ]
 type Erreurs = Partial<Record<Champ, string>>
@@ -193,6 +195,31 @@ export function FormulaireConvention({ id }: { id?: number } = {}) {
     poser('dateSignature', m.dateSignature.valeur, m.dateSignature.extrait)
     poser('dateEffet', m.dateEffet.valeur, m.dateEffet.extrait)
     poser('objet', m.objet.valeur, m.objet.extrait)
+    poser('intitule', m.intitule?.valeur ?? null, m.intitule?.extrait ?? null)
+    const type = TYPES_CONVENTION.find(
+      (t) => normaliser(t) === normaliser(m.typeConvention?.valeur ?? ''),
+    )
+    if (type) poser('type', type, m.typeConvention.extrait)
+    if (m.taciteReconduction && m.taciteReconduction.valeur !== null) {
+      nouvelles.taciteReconduction = m.taciteReconduction.valeur
+      marques.taciteReconduction =
+        m.taciteReconduction.extrait ?? 'Valeur déduite par le composant IA'
+    }
+    if (m.responsableSuivi?.valeur) {
+      const cite = normaliser(m.responsableSuivi.valeur)
+      const sansMention = (t: string) => normaliser(t.replace(/\(fictif\)/i, '')).trim()
+      const trouve = responsables.find((r) => {
+        const nom = sansMention(`${r.prenom} ${r.nom}`)
+        return nom === cite || nom.includes(cite) || cite.includes(nom)
+      })
+      if (trouve) {
+        poser('responsableSuiviId', String(trouve.id), m.responsableSuivi.extrait)
+      } else {
+        avertissements.push(
+          `Responsable de suivi proposé non trouvé : « ${m.responsableSuivi.valeur} ». Choisissez-le dans la liste.`,
+        )
+      }
+    }
     if (m.dureeMois.valeur !== null) {
       poser('dureeMois', String(m.dureeMois.valeur), m.dureeMois.extrait)
     } else {
@@ -591,6 +618,16 @@ export function FormulaireConvention({ id }: { id?: number } = {}) {
               />
               Tacite reconduction
             </label>
+            {proposes.taciteReconduction && (
+              <small className="marque-ia" title={proposes.taciteReconduction}>
+                <span className="numero-ia" aria-hidden="true">
+                  {numeros.get('taciteReconduction')}
+                </span>
+                <span>
+                  <strong>proposé par l'IA</strong> · « {proposes.taciteReconduction} »
+                </span>
+              </small>
+            )}
             <label className="case">
               <input
                 type="checkbox"

@@ -15,6 +15,8 @@ class Parametres(BaseSettings):
     smtp_expediteur: str = ""
     smtp_starttls: bool = True
     smtp_destinataire_test: str = ""
+    # Modèle GGUF local (US-09, ExtracteurLlm) ; vide : extraction par les seules règles.
+    chemin_modele_ia: str = ""
 
     model_config = SettingsConfigDict(env_file=".env", env_file_encoding="utf-8", extra="ignore")
 
@@ -31,3 +33,4 @@ SMTP_MOT_DE_PASSE = parametres.smtp_mot_de_passe
 SMTP_EXPEDITEUR = parametres.smtp_expediteur
 SMTP_STARTTLS = parametres.smtp_starttls
 SMTP_DESTINATAIRE_TEST = parametres.smtp_destinataire_test
+CHEMIN_MODELE_IA = parametres.chemin_modele_ia

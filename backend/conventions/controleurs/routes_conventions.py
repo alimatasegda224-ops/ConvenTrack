@@ -6,6 +6,7 @@ import json
 from datetime import date
 
 from fastapi import APIRouter, Depends, File, Form, Query, UploadFile, status
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import StreamingResponse
 from sqlalchemy.orm import Session
 
@@ -116,7 +117,8 @@ async def extraire_metadonnees(
             413, "FICHIER_TROP_VOLUMINEUX", "Le PDF dépasse la taille maximale de 10 Mo.", ["pdf"]
         )
     try:
-        return service_extraction.extraire(contenu)
+        # Le modèle local calcule une à deux minutes : hors de la boucle, l'API reste disponible.
+        return await run_in_threadpool(service_extraction.extraire, contenu)
     except service_extraction.TexteNonLisible as erreur:
         raise ErreurMetier(
             422, "TEXTE_NON_LISIBLE", "Texte non lisible : saisie manuelle"

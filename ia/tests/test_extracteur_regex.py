@@ -124,5 +124,9 @@ def test_sortie_json_en_camel_case():
         "objet",
         "partenaire",
         "reference",
+        "intitule",
+        "typeConvention",
+        "taciteReconduction",
+        "responsableSuivi",
         "avertissements",
     }

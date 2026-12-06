@@ -117,6 +117,12 @@ describe('Préremplissage par l’IA (US-09)', () => {
     expect(screen.getByLabelText(/^Date de fin/)).toHaveTextContent('01/04/2029 (calculée)')
     expect(screen.getByText('Université Alpha (fictif)', { selector: '.pastille' })).toBeTruthy()
     expect(screen.getAllByText(/proposé par l'IA/).length).toBeGreaterThanOrEqual(5)
+    // Champs que seul le modèle local propose (intitulé, type, tacite, responsable).
+    expect(screen.getByLabelText(/^Intitulé/)).toHaveValue("Convention d'échange d'étudiants")
+    expect(screen.getByLabelText(/^Type/)).toHaveValue('Mobilité')
+    expect(screen.getByRole('checkbox', { name: /Tacite reconduction/ })).toBeChecked()
+    const responsable = screen.getByLabelText(/^Responsable de suivi/) as HTMLSelectElement
+    expect(responsable.selectedOptions[0]).toHaveTextContent(/Issouf Sawadogo/)
     expect(CONVENTIONS_FICTIVES.length).toBe(avant)
 
     // Corriger un champ retire sa marque « proposé par l'IA ».
