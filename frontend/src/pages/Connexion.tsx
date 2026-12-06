@@ -9,7 +9,7 @@ import { Navigate, useNavigate } from 'react-router'
 import { ErreurAppel } from '../api/client'
 import { pageAccueil } from '../session/droits'
 import { useSession } from '../session/useSession'
-import { Alerte, Logo, Rouage } from '../composants/Icones'
+import { Alerte, Rouage } from '../composants/Icones'
 import logo2ie from '../assets/logo-2ie.png'
 
 export function Connexion() {
@@ -48,12 +48,9 @@ export function Connexion() {
       <aside className="panneau-identite">
         <Tissage />
         <div className="identite">
-          <div className="logos">
-            <Logo taille={72} />
-            <span className="tuile-2ie">
-              <img src={logo2ie} alt="Logo du 2iE" height={56} />
-            </span>
-          </div>
+          <span className="tuile-2ie">
+            <img src={logo2ie} alt="Logo du 2iE" />
+          </span>
           <p className="nom-application">ConvenTrack</p>
           <p className="role-application">Suivi des conventions et des partenariats</p>
         </div>

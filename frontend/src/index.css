@@ -930,23 +930,19 @@ td.vide {
   gap: 12px;
   margin: auto 0;
 }
-.panneau-identite .logos {
+.tuile-2ie {
   display: flex;
   align-items: center;
-  gap: 16px;
-}
-.tuile-2ie {
-  display: inline-flex;
-  align-items: center;
-  height: 72px;
-  padding: 8px 12px;
-  border-radius: 12px;
+  justify-content: center;
+  width: 168px;
+  height: 120px;
+  border-radius: 16px;
   background: #fff;
 }
 .tuile-2ie img {
   display: block;
-  height: 56px;
-  width: auto;
+  max-width: 132px;
+  max-height: 92px;
 }
 .nom-application {
   margin-top: 8px;
@@ -1367,12 +1363,6 @@ td.vide {
 }
 .frise .losange.choisi {
   z-index: 1;
-}
-.frise .tige {
-  position: absolute;
-  bottom: 0;
-  width: 1px;
-  background: rgb(22 32 46 / 0.35);
 }
 .selection-frise {
   display: flex;

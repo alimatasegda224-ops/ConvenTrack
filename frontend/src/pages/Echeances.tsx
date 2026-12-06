@@ -8,7 +8,7 @@
  * Critère d'US-08 : une convention active qui finit le 31/01/2027 apparaît le 02/12/2026
  * dans « À renouveler » avec « 60 jours restants ».
  */
-import { Fragment, useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import { Link, useLocation } from 'react-router'
 import { enregistrerRenouvellement, listerEcheances, listerResponsables } from '../api/client'
 import type { Convention, Echeances as ListeEcheances, Utilisateur } from '../api/types'
@@ -19,8 +19,8 @@ import { useSession } from '../session/useSession'
 
 type Onglet = 'aRenouveler' | 'expirees'
 
-/** Écart vertical entre deux losanges empilés sur la frise (px). */
-const ETAGE = 20
+/** Écart minimal entre deux losanges de la frise (px) : ils ne se touchent jamais. */
+const ECART_LOSANGES = 22
 
 /** Seuil d'urgence : moins de 30 jours, marqué par ▲ et le gras. */
 const URGENT = 30
@@ -489,22 +489,49 @@ interface PropsFrise {
  */
 function Frise({ lignes, jour, etendue, choisie, onChoisir }: PropsFrise) {
   const position = (n: number) => `${(Math.min(Math.max(n, 0), etendue) / etendue) * 100}%`
-  // Chaque convention a son propre losange. Celles qui finissent le même jour sont empilées
-  // au-dessus de l'axe, reliées par un trait, pour rester distinctes.
+  // Largeur de l'axe en pixels, pour écarter les losanges trop proches.
+  const [largeur, setLargeur] = useState(0)
+  const axe = useRef<HTMLDivElement>(null)
+  useEffect(() => {
+    const element = axe.current
+    if (!element) return
+    const mesurer = () => setLargeur(element.clientWidth)
+    mesurer()
+    if (typeof ResizeObserver === 'undefined') return
+    const observateur = new ResizeObserver(mesurer)
+    observateur.observe(element)
+    return () => observateur.disconnect()
+  }, [])
+
+  // Un seul losange par date de fin ; un clic passe d'une convention à l'autre de cette date.
   const parJour = new Map<number, Convention[]>()
   for (const c of lignes) {
     const ecart = joursEntre(jour, c.dateFin)
     parJour.set(ecart, [...(parJour.get(ecart) ?? []), c])
   }
-  const pile = Math.max(1, ...[...parJour.values()].map((m) => m.length))
+  const groupes = [...parJour].sort(([a], [b]) => a - b)
+
+  // Dates différentes : tous sur la même ligne, décalés juste assez pour ne pas se toucher.
+  const abscisses = groupes.map(
+    ([ecart]) => (Math.min(Math.max(ecart, 0), etendue) / etendue) * largeur,
+  )
+  for (let i = 1; i < abscisses.length; i++) {
+    abscisses[i] = Math.max(abscisses[i], abscisses[i - 1] + ECART_LOSANGES)
+  }
+  for (let i = abscisses.length - 1; i >= 0; i--) {
+    const borne = i === abscisses.length - 1 ? largeur : abscisses[i + 1] - ECART_LOSANGES
+    abscisses[i] = Math.max(0, Math.min(abscisses[i], borne))
+  }
+
   const ecartChoisie = choisie ? joursEntre(jour, choisie.dateFin) : 0
+  const memeJour = choisie ? (parJour.get(ecartChoisie) ?? []) : []
   return (
     <div className="frise" aria-hidden="true">
       <div className="legende">
         <strong>Les {etendue} prochains jours</strong>
         <span className="discret">hachuré : moins de 30 jours</span>
       </div>
-      <div className="axe" style={{ marginTop: 20 + ETAGE * (pile - 1) }}>
+      <div className="axe" ref={axe}>
         <div className="zone-proche" style={{ width: position(URGENT) }} />
         <div className="origine" />
         <span className="auj">Auj.</span>
@@ -513,37 +540,32 @@ function Frise({ lignes, jour, etendue, choisie, onChoisir }: PropsFrise) {
             <span>{r.libelle}</span>
           </div>
         ))}
-        {[...parJour].map(([ecart, membres]) => (
-          <Fragment key={ecart}>
-            {membres.length > 1 && (
-              <span
-                className="tige"
-                style={{ left: position(ecart), height: ETAGE * (membres.length - 1) }}
-              />
-            )}
-            {membres.map((c, etage) => {
-              const classes = ['losange']
-              if (c.id === choisie?.id) classes.push('choisi')
-              else if (ecart < URGENT) classes.push('proche')
-              return (
-                <button
-                  key={c.id}
-                  type="button"
-                  tabIndex={-1}
-                  title={`${c.reference} · ${c.intitule} · ${ecart} j`}
-                  className={classes.join(' ')}
-                  style={{ left: position(ecart), top: -6 - ETAGE * etage }}
-                  onClick={() => onChoisir(c)}
-                />
-              )
-            })}
-          </Fragment>
-        ))}
+        {groupes.map(([ecart, membres], i) => {
+          const rang = membres.findIndex((c) => c.id === choisie?.id)
+          const classes = ['losange']
+          if (rang >= 0) classes.push('choisi')
+          else if (ecart < URGENT) classes.push('proche')
+          return (
+            <button
+              key={ecart}
+              type="button"
+              tabIndex={-1}
+              title={
+                membres.map((c) => `${c.reference} · ${c.intitule}`).join(' ; ') + ` · ${ecart} j`
+              }
+              className={classes.join(' ')}
+              style={{ left: largeur > 0 ? abscisses[i] : position(ecart) }}
+              onClick={() => onChoisir(membres[(rang + 1) % membres.length])}
+            />
+          )
+        })}
       </div>
       {choisie && (
         <p className="selection-frise">
           <span className="losange-legende" />
           {choisie.reference} · {choisie.partenaires[0]?.nom ?? choisie.intitule} · {ecartChoisie} j
+          {memeJour.length > 1 &&
+            ` (${memeJour.findIndex((c) => c.id === choisie.id) + 1}/${memeJour.length} ce jour-là, cliquer le losange pour la suivante)`}
         </p>
       )}
     </div>
