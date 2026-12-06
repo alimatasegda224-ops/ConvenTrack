@@ -22,9 +22,9 @@
   --accent-menu: #e9b99d;
   --blanc: #fff;
 
-  /* Fraunces et Inter si elles sont installées ; sinon des polices proches du système. */
-  --police: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --police-titre: 'Fraunces', Georgia, 'Times New Roman', serif;
+  /* Fraunces et Inter (paquets @fontsource-variable, importés dans main.tsx). */
+  --police: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --police-titre: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
   --police-code: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --rayon: 6px;
@@ -54,6 +54,7 @@ h2,
 h3 {
   margin: 0;
   font-family: var(--police-titre);
+  font-optical-sizing: auto;
   font-weight: 500;
   line-height: 1.2;
 }
