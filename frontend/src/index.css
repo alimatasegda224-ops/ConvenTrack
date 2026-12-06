@@ -1075,7 +1075,7 @@ td.vide {
   margin: 0 auto;
   padding: 32px 40px 48px;
 }
-.vue-partagee .message-succes {
+.volet-liste > .message-succes {
   margin: 16px 24px 0;
 }
 @media (min-width: 1024px) {
@@ -1189,6 +1189,29 @@ td.vide {
   min-height: 32px;
   padding: 0 10px;
   font-size: 13px;
+}
+.lien-ligne {
+  overflow: hidden;
+  color: var(--encre);
+  text-decoration: none;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.lien-ligne:hover,
+.lien-ligne[aria-current='page'] {
+  color: var(--laterite);
+  text-decoration: underline;
+}
+.tete-volet .filtres {
+  margin-bottom: 16px;
+}
+.tete-volet .filtres .recherche {
+  flex-basis: 100%;
+  max-width: none;
+}
+.tete-volet .titre-page {
+  align-items: center;
+  margin-bottom: 16px;
 }
 .vide-liste {
   padding: 32px 24px;

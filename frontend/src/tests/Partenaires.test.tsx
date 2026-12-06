@@ -106,7 +106,7 @@ describe('Liste et fiche partenaire (US-03, US-16)', () => {
     ouvrir('/partenaires')
     const u = userEvent.setup()
     await screen.findByRole('link', { name: 'Institut Gamma (fictif)' })
-    await u.selectOptions(screen.getByLabelText('Pays'), 'Burkina Faso')
+    await u.selectOptions(screen.getByLabelText('Filtrer par pays'), 'Burkina Faso')
     const auBurkina = PARTENAIRES_FICTIFS.filter((p) => p.pays === 'Burkina Faso').length
     await screen.findByText(`${auBurkina} partenaires`)
     await u.type(screen.getByLabelText('Recherche'), 'usn')

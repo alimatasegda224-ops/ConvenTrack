@@ -161,7 +161,7 @@ export function FormulairePartenaire() {
         </div>
       )}
 
-      <form className="formulaire-simple carte" onSubmit={soumettre} noValidate>
+      <form className="formulaire-simple" onSubmit={soumettre} noValidate>
         {ligne('nom', 'Nom', true, <input {...attributs('nom')} />)}
         {ligne('sigle', 'Sigle', false, <input {...attributs('sigle')} />)}
         {ligne(

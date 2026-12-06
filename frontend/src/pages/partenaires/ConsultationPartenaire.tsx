@@ -65,7 +65,7 @@ export function ConsultationPartenaire({ id }: { id: number }) {
         </p>
       )}
 
-      <div className="deux-colonnes">
+      <div className="pile">
         <div className="carte">
           <h2>Conventions ({conventions.length})</h2>
           {conventions.length === 0 ? (
