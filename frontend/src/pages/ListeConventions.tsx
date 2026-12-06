@@ -21,7 +21,7 @@ import { Cadenas, IconeStatut, Triangle } from '../composants/Icones'
 import { LIBELLES_STATUT } from '../composants/libelles'
 import { TYPES_CONVENTION } from '../api/catalogues'
 import { aujourdhui, dateFr, joursEntre } from '../outils/dates'
-import { peutCreerConvention } from '../session/droits'
+import { peutCreerConvention, peutExporterConventions } from '../session/droits'
 import { useSession } from '../session/useSession'
 
 const STATUTS = Object.keys(LIBELLES_STATUT) as StatutConvention[]
@@ -162,7 +162,7 @@ export function ListeConventions() {
         <span>
           {total} convention{total > 1 ? 's' : ''} trouvée{total > 1 ? 's' : ''}
         </span>
-        {gestionnaire && (
+        {peutExporterConventions(utilisateur.profil) && (
           <button type="button" className="bouton-secondaire" onClick={exporter}>
             Exporter (CSV)
           </button>

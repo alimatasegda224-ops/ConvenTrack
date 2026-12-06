@@ -4,6 +4,7 @@
  * ne le lit jamais. On ne garde ici que le profil, pour afficher les bons menus.
  * Au démarrage, GET /api/auth/session confirme ce profil auprès de l'API : un cookie expiré
  * (401) renvoie à la connexion au lieu de laisser l'écran croire l'utilisateur connecté.
+ * Ensuite, tout 401 reçu par le client HTTP (session expirée en cours de navigation) fait de même.
  */
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import * as api from '../api/client'
@@ -19,6 +20,7 @@ function lireUtilisateurMemorise(): Utilisateur | null {
 
 export function FournisseurSession({ children }: { children: ReactNode }) {
   const [utilisateur, setUtilisateur] = useState<Utilisateur | null>(lireUtilisateurMemorise)
+  const [sessionExpiree, setSessionExpiree] = useState(false)
 
   // Une connexion faite pendant la vérification l'emporte sur sa réponse.
   const connexionPendantVerification = useRef(false)
@@ -44,9 +46,19 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
     }
   }, [])
 
+  useEffect(() => {
+    api.surSessionExpiree(() => {
+      sessionStorage.removeItem(CLE)
+      setUtilisateur(null)
+      setSessionExpiree(true)
+    })
+    return () => api.surSessionExpiree(null)
+  }, [])
+
   async function connecter(identifiant: string, motDePasse: string) {
     const u = await api.connecter(identifiant, motDePasse)
     connexionPendantVerification.current = true
+    setSessionExpiree(false)
     sessionStorage.setItem(CLE, JSON.stringify(u))
     setUtilisateur(u)
     return u
@@ -59,7 +71,7 @@ export function FournisseurSession({ children }: { children: ReactNode }) {
   }
 
   return (
-    <ContexteSession.Provider value={{ utilisateur, connecter, deconnecter }}>
+    <ContexteSession.Provider value={{ utilisateur, sessionExpiree, connecter, deconnecter }}>
       {children}
     </ContexteSession.Provider>
   )

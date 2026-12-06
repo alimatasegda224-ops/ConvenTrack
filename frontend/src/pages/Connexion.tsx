@@ -13,7 +13,7 @@ import { Alerte, Rouage } from '../composants/Icones'
 import logo2ie from '../assets/logo-2ie-clair.png'
 
 export function Connexion() {
-  const { utilisateur, connecter } = useSession()
+  const { utilisateur, sessionExpiree, connecter } = useSession()
   const naviguer = useNavigate()
   const [identifiant, setIdentifiant] = useState('')
   const [motDePasse, setMotDePasse] = useState('')
@@ -65,6 +65,12 @@ export function Connexion() {
             <h2>Connexion</h2>
             <p className="discret">Accédez à votre espace de travail.</p>
           </div>
+
+          {sessionExpiree && !erreur && (
+            <p className="bandeau-info" role="status">
+              Votre session a expiré. Reconnectez-vous pour continuer.
+            </p>
+          )}
 
           {erreur && (
             <p className="message-erreur" role="alert">

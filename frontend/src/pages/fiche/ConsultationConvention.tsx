@@ -6,6 +6,7 @@
 import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
+  adresseVersion,
   changerStatut,
   deposerVersion,
   designerReference,
@@ -31,8 +32,11 @@ export function ConsultationConvention({ id }: { id: number }) {
     modifiee?: boolean
     retour?: { chemin: string; libelle: string }
   } | null
-  const creee = Boolean(etat?.creee)
-  const modifiee = Boolean(etat?.modifiee)
+  // Bandeau d'arrivée (création, modification) : retiré dès la première action sur la fiche,
+  // sinon il resterait au-dessus du message de cette action.
+  const [arrivee, setArrivee] = useState(true)
+  const creee = arrivee && Boolean(etat?.creee)
+  const modifiee = arrivee && Boolean(etat?.modifiee)
   // Ouverte depuis une fiche partenaire : on propose d'y revenir, avec ses filtres.
   const retour = etat?.retour
   const [convention, setConvention] = useState<Convention | null>(null)
@@ -83,11 +87,13 @@ export function ConsultationConvention({ id }: { id: number }) {
     await deposerVersion(id, nouveauPdf)
     setNouveauPdf(null)
     setMessageStatut(null)
+    setArrivee(false)
     recharger()
   }
 
   async function passerA(statut: StatutConvention) {
     setAConfirmer(null)
+    setArrivee(false)
     try {
       const c = await changerStatut(id, statut)
       setConvention(c)
@@ -105,6 +111,7 @@ export function ConsultationConvention({ id }: { id: number }) {
   async function basculerConfidentialite() {
     if (!convention) return
     setConfidentialiteAConfirmer(false)
+    setArrivee(false)
     try {
       const c = await modifierConfidentialite(id, !convention.confidentielle)
       setConvention(c)
@@ -124,6 +131,7 @@ export function ConsultationConvention({ id }: { id: number }) {
 
   async function rendreReference(numero: number) {
     await designerReference(id, numero)
+    setArrivee(false)
     recharger()
   }
 
@@ -343,10 +351,15 @@ export function ConsultationConvention({ id }: { id: number }) {
                 {versions.map((v) => (
                   <tr key={v.numero} className={v.estReference ? 'reference' : undefined}>
                     <td>
-                      <span className="nom-fichier">
+                      <a
+                        className="nom-fichier"
+                        href={adresseVersion(id, v.numero)}
+                        download={v.nomFichier}
+                        title={`Télécharger ${v.nomFichier} (version ${v.numero})`}
+                      >
                         <Pdf />
                         <span>{v.nomFichier}</span>
-                      </span>
+                      </a>
                       <span className="discret">
                         v{v.numero} · déposée le {dateFr(v.dateDepot)}
                       </span>

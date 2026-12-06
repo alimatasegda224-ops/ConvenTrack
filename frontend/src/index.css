@@ -1531,6 +1531,14 @@ td.vide {
 .documents .nom-fichier .icone {
   color: var(--laterite);
 }
+a.nom-fichier {
+  color: inherit;
+  text-decoration: none;
+}
+a.nom-fichier:hover span,
+a.nom-fichier:focus-visible span {
+  text-decoration: underline;
+}
 .documents .bouton-secondaire {
   min-height: 34px;
   padding: 0 10px;

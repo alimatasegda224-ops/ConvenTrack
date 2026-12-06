@@ -183,6 +183,25 @@ describe('Documents PDF (US-05)', () => {
     expect(within(v1).getByRole('button', { name: 'Désigner comme référence (v1)' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Supprimer/ })).not.toBeInTheDocument()
   })
+
+  it('chaque version déposée s’ouvre par un lien de téléchargement', async () => {
+    ouvrir('/conventions/1', 'juriste')
+    const lien = await screen.findByRole('link', { name: /CONV-2024-001_signee\.pdf/ })
+    expect(lien).toHaveAttribute('href', '/api/conventions/1/documents/1')
+    expect(lien).toHaveAttribute('download', 'CONV-2024-001_signee.pdf')
+  })
+
+  it('le bandeau « Convention créée » disparaît après la première action sur la fiche', async () => {
+    ouvrir('/conventions/nouvelle')
+    const u = await remplir(['reference'])
+    await u.type(screen.getByLabelText(/^Référence/), 'CONV-2027-002')
+    await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
+    expect(await screen.findByText(/Convention créée au statut « Brouillon »/)).toBeInTheDocument()
+    await u.upload(screen.getByLabelText('Fichier PDF'), pdf('CONV-2027-002_signee.pdf'))
+    await u.click(screen.getByRole('button', { name: 'Déposer la version' }))
+    expect(await screen.findByText('CONV-2027-002_signee.pdf')).toBeInTheDocument()
+    expect(screen.queryByText(/Convention créée au statut « Brouillon »/)).not.toBeInTheDocument()
+  })
 })
 
 describe('Confidentialité (gestionnaire)', () => {

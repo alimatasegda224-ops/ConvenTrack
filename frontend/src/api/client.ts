@@ -39,9 +39,27 @@ export class ErreurAppel extends Error {
   }
 }
 
+/**
+ * Session expirée en cours de navigation : un 401 reçu ailleurs qu'à la connexion ou à la
+ * vérification du démarrage prévient le fournisseur de session, qui renvoie à la connexion.
+ */
+let siSessionExpiree: (() => void) | null = null
+
+export function surSessionExpiree(action: (() => void) | null): void {
+  siSessionExpiree = action
+}
+
+const SANS_ALERTE_401 = ['/api/auth/connexion', '/api/auth/session', '/api/auth/deconnexion']
+
+/** fetch avec le cookie de session ; signale un 401 inattendu (session expirée). */
+async function envoyer(url: string, options: RequestInit = {}): Promise<Response> {
+  const reponse = await fetch(url, { credentials: 'include', ...options })
+  if (reponse.status === 401 && !SANS_ALERTE_401.includes(url)) siSessionExpiree?.()
+  return reponse
+}
+
 async function appeler<T>(url: string, options: RequestInit = {}): Promise<T> {
-  const reponse = await fetch(url, {
-    credentials: 'include',
+  const reponse = await envoyer(url, {
     headers: { 'Content-Type': 'application/json', ...options.headers },
     ...options,
   })
@@ -110,9 +128,7 @@ export async function exporterConventions(
   _utilisateur: Utilisateur,
 ): Promise<Blob> {
   void _utilisateur // Le backend identifie l’acteur depuis le cookie HTTP-only.
-  const reponse = await fetch(`/api/conventions/export?${enParametres(filtres)}`, {
-    credentials: 'include',
-  })
+  const reponse = await envoyer(`/api/conventions/export?${enParametres(filtres)}`)
   if (!reponse.ok) throw new ErreurAppel(reponse.status, null)
   return reponse.blob()
 }
@@ -135,7 +151,7 @@ export async function modifierConvention(
 async function envoyerFichier<T>(url: string, pdf: File): Promise<T> {
   const corps = new FormData()
   corps.append('pdf', pdf)
-  const reponse = await fetch(url, { method: 'POST', credentials: 'include', body: corps })
+  const reponse = await envoyer(url, { method: 'POST', body: corps })
   if (!reponse.ok) {
     const detail = (await reponse.json().catch(() => null)) as ErreurApi | null
     throw new ErreurAppel(reponse.status, detail)
@@ -349,9 +365,8 @@ export async function enregistrerRenouvellement(
   const corps = new FormData()
   corps.append('nouvelleDateFin', nouvelleDateFin)
   corps.append('pdf', pdf)
-  const reponse = await fetch(`/api/conventions/${conventionId}/avenants`, {
+  const reponse = await envoyer(`/api/conventions/${conventionId}/avenants`, {
     method: 'POST',
-    credentials: 'include',
     body: corps,
   })
   if (!reponse.ok) {

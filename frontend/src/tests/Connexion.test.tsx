@@ -1,11 +1,11 @@
 /** Critères d'acceptation d'US-01 (et droits d'US-02, US-10) vérifiés sur l'interface. */
-import { render, screen } from '@testing-library/react'
+import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import { MOT_DE_PASSE_DEMO } from './fixtures/fictives'
 import { FournisseurSession } from '../session/FournisseurSession'
-import { simulerSessionExpiree } from './fixtures/clientMock'
+import { declencherSessionExpiree, simulerSessionExpiree } from './fixtures/clientMock'
 
 function ouvrir(chemin = '/connexion') {
   render(
@@ -135,5 +135,14 @@ describe('Connexion (US-01)', () => {
     ouvrir('/conventions')
     expect(await screen.findByRole('heading', { name: 'Conventions' })).toBeInTheDocument()
     expect(sessionStorage.getItem('conventrack.utilisateur')).not.toBeNull()
+  })
+  it('session expirée en cours de navigation (401) : retour à la connexion avec un message', async () => {
+    ouvrir()
+    await seConnecter('awa', MOT_DE_PASSE_DEMO)
+    await screen.findByRole('button', { name: 'Se déconnecter' })
+    act(() => declencherSessionExpiree())
+    expect(await screen.findByLabelText('Identifiant')).toBeInTheDocument()
+    expect(screen.getByRole('status')).toHaveTextContent('Votre session a expiré')
+    expect(sessionStorage.getItem('conventrack.utilisateur')).toBeNull()
   })
 })

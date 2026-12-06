@@ -117,6 +117,16 @@ export function simulerSessionExpiree(expiree: boolean) {
   SESSION_EXPIREE = expiree
 }
 
+/** Abonnement du fournisseur de session aux 401 reçus en cours de navigation. */
+let siSessionExpiree: (() => void) | null = null
+export function surSessionExpiree(action: (() => void) | null): void {
+  siSessionExpiree = action
+}
+/** Simule un 401 reçu par un appel quelconque, session expirée pendant la navigation. */
+export function declencherSessionExpiree(): void {
+  siSessionExpiree?.()
+}
+
 /** GET /api/auth/session : ici, le cookie « vit » tant que l'utilisateur est mémorisé. */
 export async function lireSession(): Promise<Utilisateur> {
   const brut = sessionStorage.getItem('conventrack.utilisateur')
