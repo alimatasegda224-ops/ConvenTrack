@@ -3,7 +3,7 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
-import { MOT_DE_PASSE_DEMO } from '../donnees/fictives'
+import { MOT_DE_PASSE_DEMO } from './fixtures/fictives'
 import { FournisseurSession } from '../session/FournisseurSession'
 
 function ouvrir(chemin = '/connexion') {

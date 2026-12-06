@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import type { Utilisateur } from '../api/types'
-import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES } from '../donnees/fictives'
+import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES } from './fixtures/fictives'
 import { FournisseurSession } from '../session/FournisseurSession'
 
 function ouvrir(reference: string, identifiant = 'awa') {

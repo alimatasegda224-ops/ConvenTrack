@@ -6,8 +6,13 @@ import { useParams } from 'react-router'
 import { ConsultationConvention } from './fiche/ConsultationConvention'
 import { FormulaireConvention } from './fiche/FormulaireConvention'
 
-export function FicheConvention() {
+export function FicheConvention({ mode }: { mode?: 'modifier' } = {}) {
   const { id } = useParams()
+  if (mode === 'modifier') {
+    const numero = Number(id)
+    if (!Number.isInteger(numero)) return <p role="alert">Adresse de convention invalide.</p>
+    return <FormulaireConvention key={numero} id={numero} />
+  }
   if (id === 'nouvelle') return <FormulaireConvention />
   const numero = Number(id)
   if (!Number.isInteger(numero)) {

@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import App from '../App'
 import { trouverDoublon } from '../api/client'
 import type { Utilisateur } from '../api/types'
-import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES, PARTENAIRES_FICTIFS } from '../donnees/fictives'
+import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES, PARTENAIRES_FICTIFS } from './fixtures/fictives'
 import { FournisseurSession } from '../session/FournisseurSession'
 
 function ouvrir(chemin: string, identifiant = 'awa') {

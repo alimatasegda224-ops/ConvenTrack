@@ -83,6 +83,10 @@ export function Echeances() {
         Statuts mis à jour le {horodatage(liste.derniereMiseAJour)} · délai d'alerte :{' '}
         {liste.delaiAlerteJours} jours (paramètre administrateur)
       </p>
+      <p className="discret">
+        Lors de l’exécution de la tâche quotidienne, des rappels par courriel sont envoyés aux
+        responsables des conventions concernées, selon ce délai.
+      </p>
 
       {succes && (
         <p className="message-succes" role="status">

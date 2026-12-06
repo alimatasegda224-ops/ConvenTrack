@@ -3,7 +3,7 @@ import { render, screen, within } from '@testing-library/react'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import type { Convention, Utilisateur } from '../api/types'
-import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES, PARTENAIRES_FICTIFS } from '../donnees/fictives'
+import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES, PARTENAIRES_FICTIFS } from './fixtures/fictives'
 import { calculerIndicateurs } from '../outils/indicateurs'
 import { FournisseurSession } from '../session/FournisseurSession'
 

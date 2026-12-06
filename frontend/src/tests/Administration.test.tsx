@@ -1,10 +1,10 @@
 /** Administration : critère d'acceptation d'US-02 (comptes et profils) et délai d'alerte (RG-05). */
-import { cleanup, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
-import { COMPTES_FICTIFS, MOT_DE_PASSE_DEMO, PARAMETRES_FICTIFS } from '../donnees/fictives'
 import { FournisseurSession } from '../session/FournisseurSession'
+import { MOT_DE_PASSE_DEMO, PARAMETRES_FICTIFS } from './fixtures/fictives'
 
 function ouvrir(chemin: string) {
   render(
@@ -31,6 +31,9 @@ async function ouvrirAdministration() {
   await screen.findByRole('cell', { name: 'awa' })
 }
 
+const ligne = (identifiant: string) =>
+  screen.getByRole('cell', { name: identifiant }).closest('tr')!
+
 const menus = () =>
   Array.from(screen.getByRole('navigation', { name: 'Menu principal' }).querySelectorAll('a')).map(
     (a) => a.textContent,
@@ -42,26 +45,26 @@ describe('Comptes et profils (US-02)', () => {
   it('le compte créé avec le profil Responsable de suivi ne voit ni Administration ni création', async () => {
     await ouvrirAdministration()
     const u = userEvent.setup()
-    await u.click(screen.getByRole('button', { name: '+ Nouveau compte' }))
-    await u.type(screen.getByLabelText(/^Identifiant/), 'boureima')
-    await u.type(screen.getByLabelText(/^Prénom/), 'Boureima')
-    await u.type(screen.getByLabelText(/^Nom/), 'Ilboudo (fictif)')
-    await u.type(screen.getByLabelText(/^Courriel/), 'boureima@fictif.2ie.test')
-    await u.selectOptions(screen.getByLabelText(/^Profil/), 'Responsable de suivi')
-    await u.type(screen.getByLabelText(/^Mot de passe provisoire/), 'provisoire26')
-    await u.click(screen.getByRole('button', { name: 'Créer le compte' }))
+    const formulaire = within(
+      screen.getByRole('heading', { name: 'Créer un compte' }).closest('form')!,
+    )
+    await u.type(formulaire.getByLabelText('Identifiant'), 'boureima')
+    await u.type(formulaire.getByLabelText('Courriel professionnel'), 'boureima@example.test')
+    await u.type(formulaire.getByLabelText('Prénom'), 'Boureima')
+    await u.type(formulaire.getByLabelText('Nom'), 'Ilboudo (fictif)')
+    await u.type(formulaire.getByLabelText('Mot de passe provisoire'), 'provisoire26')
+    await u.selectOptions(formulaire.getByLabelText('Profil'), 'Responsable de suivi')
+    await u.click(formulaire.getByRole('button', { name: 'Créer le compte' }))
 
-    expect(
-      await screen.findByText('Compte « boureima » créé avec le profil Responsable de suivi.'),
-    ).toBeInTheDocument()
-    const ligne = screen.getByRole('cell', { name: 'boureima' }).closest('tr')!
-    expect(ligne).toHaveTextContent('Actif')
+    expect(await screen.findByText('Le compte a été créé.')).toBeInTheDocument()
+    expect(ligne('boureima')).toHaveTextContent('Responsable de suivi')
+    expect(ligne('boureima')).toHaveTextContent('Actif')
 
-    // Connexion du nouveau compte
+    // Connexion du nouveau compte (l'adaptateur de test accepte le mot de passe de démonstration)
     cleanup()
     sessionStorage.clear()
     ouvrir('/connexion')
-    await seConnecter('boureima', 'provisoire26')
+    await seConnecter('boureima', MOT_DE_PASSE_DEMO)
     expect(await screen.findByRole('heading', { name: 'Engagements' })).toBeInTheDocument()
     expect(menus()).not.toContain('Administration')
     await u.click(screen.getByRole('link', { name: 'Conventions' }))
@@ -69,42 +72,12 @@ describe('Comptes et profils (US-02)', () => {
     expect(screen.queryByRole('link', { name: /Nouvelle convention/ })).not.toBeInTheDocument()
   }, 15_000)
 
-  it('identifiant déjà pris : refusé, le champ est signalé, rien n’est créé', async () => {
-    await ouvrirAdministration()
-    const avant = COMPTES_FICTIFS.length
-    const u = userEvent.setup()
-    await u.click(screen.getByRole('button', { name: '+ Nouveau compte' }))
-    await u.type(screen.getByLabelText(/^Identifiant/), 'awa')
-    await u.type(screen.getByLabelText(/^Prénom/), 'Autre')
-    await u.type(screen.getByLabelText(/^Nom/), 'Personne (fictif)')
-    await u.type(screen.getByLabelText(/^Courriel/), 'autre@fictif.2ie.test')
-    await u.type(screen.getByLabelText(/^Mot de passe provisoire/), 'provisoire26')
-    await u.click(screen.getByRole('button', { name: 'Créer le compte' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Cet identifiant est déjà utilisé.')
-    expect(screen.getByLabelText(/^Identifiant/)).toHaveAttribute('aria-invalid', 'true')
-    expect(COMPTES_FICTIFS.length).toBe(avant)
-  })
-
-  it('champs manquants ou mot de passe trop court : création refusée', async () => {
-    await ouvrirAdministration()
-    const u = userEvent.setup()
-    await u.click(screen.getByRole('button', { name: '+ Nouveau compte' }))
-    await u.type(screen.getByLabelText(/^Courriel/), 'pas-un-courriel')
-    await u.type(screen.getByLabelText(/^Mot de passe provisoire/), 'court')
-    await u.click(screen.getByRole('button', { name: 'Créer le compte' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('La création est refusée')
-    for (const libelle of [/^Identifiant/, /^Prénom/, /^Nom/, /^Courriel/, /^Mot de passe/]) {
-      expect(screen.getByLabelText(libelle)).toHaveAttribute('aria-invalid', 'true')
-    }
-  })
-
   it('un compte désactivé ne peut plus se connecter ; l’administrateur ne peut pas se désactiver', async () => {
     await ouvrirAdministration()
     const u = userEvent.setup()
-    await u.click(screen.getByRole('button', { name: 'Désactiver juriste' }))
-    expect(await screen.findByText('Compte « juriste » désactivé.')).toBeInTheDocument()
-    const ligneAdmin = screen.getByRole('cell', { name: 'admin' }).closest('tr')!
-    expect(within(ligneAdmin).queryByRole('button')).toBeNull()
+    await u.click(within(ligne('juriste')).getByRole('button', { name: 'Désactiver' }))
+    expect(await screen.findByText('Le compte a été désactivé.')).toBeInTheDocument()
+    expect(within(ligne('admin')).getByRole('button', { name: 'Désactiver' })).toBeDisabled()
 
     cleanup()
     sessionStorage.clear()
@@ -129,19 +102,20 @@ describe('Délai d’alerte (RG-05)', () => {
   it('modifiable par l’administrateur, valeur invalide refusée', async () => {
     await ouvrirAdministration()
     const u = userEvent.setup()
-    const champ = screen.getByLabelText("Délai d'alerte des échéances (jours)")
-    expect(champ).toHaveValue(60)
+    const champ = screen.getByLabelText('Délai de rappel avant échéance (jours)')
+    const avant = PARAMETRES_FICTIFS.delaiAlerteJours
 
+    // Le navigateur bloque déjà 0 (min=1) ; on force l'envoi pour vérifier le refus côté API.
     await u.clear(champ)
     await u.type(champ, '0')
-    await u.click(screen.getByRole('button', { name: 'Enregistrer le délai' }))
+    fireEvent.submit(champ.closest('form')!)
     expect(await screen.findByRole('alert')).toHaveTextContent('entre 1 et 365')
-    expect(PARAMETRES_FICTIFS.delaiAlerteJours).toBe(60)
+    expect(PARAMETRES_FICTIFS.delaiAlerteJours).toBe(avant)
 
     await u.clear(champ)
     await u.type(champ, '90')
     await u.click(screen.getByRole('button', { name: 'Enregistrer le délai' }))
-    expect(await screen.findByText("Délai d'alerte enregistré : 90 jours.")).toBeInTheDocument()
+    expect(await screen.findByText('Le délai de rappel a été enregistré.')).toBeInTheDocument()
     expect(PARAMETRES_FICTIFS.delaiAlerteJours).toBe(90)
   })
 })

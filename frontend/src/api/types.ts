@@ -19,22 +19,31 @@ export interface Utilisateur {
   profil: Profil
 }
 
-/** Compte vu par l'administrateur (table utilisateur, US-02) ; le mot de passe n'en sort jamais. */
-export interface Compte extends Utilisateur {
+export interface UtilisateurAdministration extends Utilisateur {
   courriel: string
   actif: boolean
 }
 
-/** Données envoyées par POST /api/utilisateurs (US-02). */
-export interface NouveauCompte {
-  identifiant: string
-  prenom: string
-  nom: string
-  courriel: string
-  profil: Profil
-  /** Mot de passe provisoire, haché par l'API (bcrypt, ENF-01) ; à changer à la première connexion. */
-  motDePasseProvisoire: string
+export interface EntreeHistorique {
+  id: number
+  entite: string
+  entiteId: number
+  action: string
+  details: string | null
+  creeLe: string
+  utilisateur: { id: number; nom: string; prenom: string } | null
 }
+
+export interface NouvelUtilisateur {
+  identifiant: string
+  courriel: string
+  nom: string
+  prenom: string
+  motDePasse: string
+  profil: Profil
+}
+
+export type ModificationUtilisateur = Omit<NouvelUtilisateur, 'identifiant' | 'motDePasse'>
 
 export interface Partenaire {
   id: number
@@ -139,6 +148,11 @@ export interface Echeances {
   delaiAlerteJours: number
   /** Date et heure de la dernière mise à jour des statuts (AAAA-MM-JJTHH:MM). */
   derniereMiseAJour: string
+}
+
+export interface StatutNotificationsCourriel {
+  smtpConfigure: boolean
+  destinataireTestActif: boolean
 }
 
 /** Engagement pris dans une convention (table engagement, US-12). */

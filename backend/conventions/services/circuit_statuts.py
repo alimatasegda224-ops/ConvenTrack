@@ -1,4 +1,19 @@
-"""CircuitStatuts : transitions de statut autorisées (RG-03, RG-04, figure 5).
+"""Transitions autorisées du cycle de vie d’une convention (RG-04)."""
 
-Module conventions (US-04, US-06, US-07, US-11, US-13, US-15) · responsable : NIKIEMA K. S. Aaron.
-"""
+from backend.commun.erreurs import ErreurMetier
+
+TRANSITIONS = {
+    "BROUILLON": {"EN_VALIDATION"},
+    "EN_VALIDATION": {"BROUILLON", "ACTIVE"},
+    "ACTIVE": {"RESILIEE"},
+    "A_RENOUVELER": {"RESILIEE"},
+    "EXPIREE": set(),
+    "RESILIEE": set(),
+}
+
+
+def verifier_transition(actuel: str, prochain: str) -> None:
+    if prochain not in TRANSITIONS.get(actuel, set()):
+        raise ErreurMetier(
+            422, "RG-04", f"Transition de statut interdite : {actuel} → {prochain}.", ["statut"]
+        )

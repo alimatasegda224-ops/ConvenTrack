@@ -5,7 +5,7 @@ import { MemoryRouter } from 'react-router'
 import App from '../App'
 import { exporterConventions } from '../api/client'
 import type { Utilisateur } from '../api/types'
-import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES } from '../donnees/fictives'
+import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES } from './fixtures/fictives'
 import { FournisseurSession } from '../session/FournisseurSession'
 
 function compte(identifiant: string): Utilisateur {

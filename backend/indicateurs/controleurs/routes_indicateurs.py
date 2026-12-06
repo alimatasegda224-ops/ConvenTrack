@@ -1,9 +1,19 @@
-"""Route : GET /api/indicateurs.
+"""Indicateurs direction et gestionnaire."""
 
-Module indicateurs (US-10) · responsable : SEGDA R. A. Saadia.
-"""
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
+from sqlalchemy.orm import Session
+
+from backend.commun.base_de_donnees import obtenir_session
+from backend.commun.securite import autoriser
+from backend.comptes.modeles.utilisateur import Utilisateur
+from backend.indicateurs.services.service_indicateurs import lire
 
 router = APIRouter(prefix="/api/indicateurs", tags=["indicateurs"])
 
-# Les routes seront ajoutées story par story (voir le contrat d'API, L2 partie 4.1).
+
+@router.get("")
+def indicateurs(
+    session: Session = Depends(obtenir_session),
+    utilisateur: Utilisateur = Depends(autoriser("GESTIONNAIRE", "DIRECTION")),
+) -> dict:
+    return lire(session)

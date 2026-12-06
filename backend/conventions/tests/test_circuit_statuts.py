@@ -1,10 +1,24 @@
-"""Tests de RG-03 et RG-04.
+"""Transitions du cycle de vie des conventions (RG-03, RG-04)."""
 
-Module conventions (US-04, US-06, US-07, US-11, US-13, US-15) · responsable : NIKIEMA K. S. Aaron.
-"""
 import pytest
 
+from backend.commun.erreurs import ErreurMetier
+from backend.conventions.services.circuit_statuts import verifier_transition
 
-@pytest.mark.skip(reason="À écrire avec la story correspondante")
-def test_a_ecrire():
-    pass
+
+@pytest.mark.parametrize(
+    ("actuel", "prochain"),
+    [("BROUILLON", "EN_VALIDATION"), ("EN_VALIDATION", "ACTIVE"), ("ACTIVE", "RESILIEE")],
+)
+def test_transitions_autorisees(actuel, prochain):
+    verifier_transition(actuel, prochain)
+
+
+@pytest.mark.parametrize(
+    ("actuel", "prochain"),
+    [("BROUILLON", "ACTIVE"), ("EXPIREE", "ACTIVE"), ("RESILIEE", "BROUILLON")],
+)
+def test_transitions_interdites(actuel, prochain):
+    with pytest.raises(ErreurMetier) as erreur:
+        verifier_transition(actuel, prochain)
+    assert erreur.value.code == "RG-04"

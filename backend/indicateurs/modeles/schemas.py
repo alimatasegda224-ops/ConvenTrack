@@ -1,4 +1,17 @@
-"""Formats de sortie (pas de table propre).
+from datetime import date
 
-Module indicateurs (US-10) · responsable : SEGDA R. A. Saadia.
-"""
+from backend.commun.schemas import SchemaAPI
+
+
+class ComptageSortie(SchemaAPI):
+    libelle: str
+    nombre: int
+
+
+class IndicateursSortie(SchemaAPI):
+    date_donnees: date
+    par_statut: dict[str, int]
+    par_type: list[ComptageSortie]
+    par_pays: list[ComptageSortie]
+    nb_partenaires: int
+    nb_confidentielles: int

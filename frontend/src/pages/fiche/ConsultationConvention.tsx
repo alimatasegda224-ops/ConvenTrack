@@ -25,6 +25,7 @@ import { useSession } from '../../session/useSession'
 export function ConsultationConvention({ id }: { id: number }) {
   const { utilisateur } = useSession()
   const creee = Boolean((useLocation().state as { creee?: boolean } | null)?.creee)
+  const modifiee = Boolean((useLocation().state as { modifiee?: boolean } | null)?.modifiee)
   const [convention, setConvention] = useState<Convention | null>(null)
   const [responsables, setResponsables] = useState<Utilisateur[]>([])
   const [erreur, setErreur] = useState<string | null>(null)
@@ -109,6 +110,11 @@ export function ConsultationConvention({ id }: { id: number }) {
           validation.
         </p>
       )}
+      {modifiee && (
+        <p className="message-succes" role="status">
+          Les modifications de la convention ont été enregistrées.
+        </p>
+      )}
       <h2>
         {convention.confidentielle && (
           <span role="img" aria-label="Confidentielle" title="Confidentielle">
@@ -117,6 +123,13 @@ export function ConsultationConvention({ id }: { id: number }) {
         )}
         {convention.reference} · {convention.intitule}
       </h2>
+      {gestionnaire && (
+        <p>
+          <Link className="bouton-secondaire" to={`/conventions/${id}/modifier`}>
+            Modifier la fiche
+          </Link>
+        </p>
+      )}
 
       <dl className="details">
         <dt>Partenaire(s)</dt>

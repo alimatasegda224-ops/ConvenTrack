@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import type { Utilisateur } from '../api/types'
-import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES } from '../donnees/fictives'
+import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES } from './fixtures/fictives'
 import { ajouterMois } from '../outils/dates'
 import { FournisseurSession } from '../session/FournisseurSession'
 
@@ -66,7 +66,7 @@ describe('Création d’une convention (US-04)', () => {
     ouvrir('/conventions/nouvelle')
     const u = await remplir(['responsable'])
     await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('La création est refusée')
+    expect(screen.getByRole('alert')).toHaveTextContent("L'enregistrement est refusé")
     expect(screen.getByLabelText(/^Responsable de suivi/)).toHaveAttribute('aria-invalid', 'true')
     expect(screen.getByText(/responsable de suivi est obligatoire/)).toBeInTheDocument()
   })
