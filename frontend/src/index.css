@@ -930,19 +930,11 @@ td.vide {
   gap: 12px;
   margin: auto 0;
 }
-.tuile-2ie {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 168px;
-  height: 120px;
-  border-radius: 16px;
-  background: #fff;
-}
-.tuile-2ie img {
+/* Version claire du logo 2iE (texte et carte en papier, carrés d'origine), posée sur l'encre. */
+.logo-2ie {
   display: block;
-  max-width: 132px;
-  max-height: 92px;
+  width: auto;
+  height: 120px;
 }
 .nom-application {
   margin-top: 8px;
