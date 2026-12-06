@@ -10,6 +10,7 @@ import { ErreurAppel } from '../api/client'
 import { pageAccueil } from '../session/droits'
 import { useSession } from '../session/useSession'
 import { Alerte, Logo, Rouage } from '../composants/Icones'
+import logo2ie from '../assets/logo-2ie.png'
 
 export function Connexion() {
   const { utilisateur, connecter } = useSession()
@@ -47,7 +48,12 @@ export function Connexion() {
       <aside className="panneau-identite">
         <Tissage />
         <div className="identite">
-          <Logo taille={72} />
+          <div className="logos">
+            <Logo taille={72} />
+            <span className="tuile-2ie">
+              <img src={logo2ie} alt="Logo du 2iE" height={56} />
+            </span>
+          </div>
           <p className="nom-application">ConvenTrack</p>
           <p className="role-application">Suivi des conventions et des partenariats</p>
         </div>

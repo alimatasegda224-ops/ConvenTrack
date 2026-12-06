@@ -19,6 +19,9 @@ import { useSession } from '../session/useSession'
 
 type Onglet = 'aRenouveler' | 'expirees'
 
+/** Écart vertical entre deux losanges empilés sur la frise (px). */
+const ETAGE = 20
+
 /** Seuil d'urgence : moins de 30 jours, marqué par ▲ et le gras. */
 const URGENT = 30
 
@@ -486,21 +489,22 @@ interface PropsFrise {
  */
 function Frise({ lignes, jour, etendue, choisie, onChoisir }: PropsFrise) {
   const position = (n: number) => `${(Math.min(Math.max(n, 0), etendue) / etendue) * 100}%`
-  const ecartChoisie = choisie ? joursEntre(jour, choisie.dateFin) : 0
-  // Conventions regroupées par jour de fin, pour ne pas superposer leurs losanges.
+  // Chaque convention a son propre losange. Celles qui finissent le même jour sont empilées
+  // au-dessus de l'axe, reliées par un trait, pour rester distinctes.
   const parJour = new Map<number, Convention[]>()
   for (const c of lignes) {
     const ecart = joursEntre(jour, c.dateFin)
     parJour.set(ecart, [...(parJour.get(ecart) ?? []), c])
   }
-  const groupes = [...parJour]
+  const pile = Math.max(1, ...[...parJour.values()].map((m) => m.length))
+  const ecartChoisie = choisie ? joursEntre(jour, choisie.dateFin) : 0
   return (
     <div className="frise" aria-hidden="true">
       <div className="legende">
         <strong>Les {etendue} prochains jours</strong>
         <span className="discret">hachuré : moins de 30 jours</span>
       </div>
-      <div className="axe">
+      <div className="axe" style={{ marginTop: 20 + ETAGE * (pile - 1) }}>
         <div className="zone-proche" style={{ width: position(URGENT) }} />
         <div className="origine" />
         <span className="auj">Auj.</span>
@@ -509,41 +513,39 @@ function Frise({ lignes, jour, etendue, choisie, onChoisir }: PropsFrise) {
             <span>{r.libelle}</span>
           </div>
         ))}
-        {groupes.map(([ecart, membres]) => {
-          const choisiIci = membres.some((c) => c.id === choisie?.id)
-          const classes = ['losange']
-          if (choisiIci) classes.push('choisi')
-          else if (ecart < URGENT) classes.push('proche')
-          // Plusieurs conventions le même jour : un seul losange, leur nombre à côté ;
-          // chaque clic passe à la suivante.
-          const suivante = () => {
-            const rang = membres.findIndex((c) => c.id === choisie?.id)
-            onChoisir(membres[(rang + 1) % membres.length])
-          }
-          return (
-            <Fragment key={ecart}>
-              <button
-                type="button"
-                tabIndex={-1}
-                title={`${membres.map((c) => c.reference).join(', ')} · ${ecart} j`}
-                className={classes.join(' ')}
-                style={{ left: position(ecart) }}
-                onClick={suivante}
+        {[...parJour].map(([ecart, membres]) => (
+          <Fragment key={ecart}>
+            {membres.length > 1 && (
+              <span
+                className="tige"
+                style={{ left: position(ecart), height: ETAGE * (membres.length - 1) }}
               />
-              {membres.length > 1 && (
-                <span className="nombre-losange" style={{ left: position(ecart) }}>
-                  ×{membres.length}
-                </span>
-              )}
-            </Fragment>
-          )
-        })}
-        {choisie && (
-          <span className="etiquette" style={{ left: position(ecartChoisie) }}>
-            {choisie.partenaires[0]?.nom ?? choisie.reference} · {ecartChoisie} j
-          </span>
-        )}
+            )}
+            {membres.map((c, etage) => {
+              const classes = ['losange']
+              if (c.id === choisie?.id) classes.push('choisi')
+              else if (ecart < URGENT) classes.push('proche')
+              return (
+                <button
+                  key={c.id}
+                  type="button"
+                  tabIndex={-1}
+                  title={`${c.reference} · ${c.intitule} · ${ecart} j`}
+                  className={classes.join(' ')}
+                  style={{ left: position(ecart), top: -6 - ETAGE * etage }}
+                  onClick={() => onChoisir(c)}
+                />
+              )
+            })}
+          </Fragment>
+        ))}
       </div>
+      {choisie && (
+        <p className="selection-frise">
+          <span className="losange-legende" />
+          {choisie.reference} · {choisie.partenaires[0]?.nom ?? choisie.intitule} · {ecartChoisie} j
+        </p>
+      )}
     </div>
   )
 }

@@ -930,6 +930,24 @@ td.vide {
   gap: 12px;
   margin: auto 0;
 }
+.panneau-identite .logos {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.tuile-2ie {
+  display: inline-flex;
+  align-items: center;
+  height: 72px;
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: #fff;
+}
+.tuile-2ie img {
+  display: block;
+  height: 56px;
+  width: auto;
+}
 .nom-application {
   margin-top: 8px;
   font-family: var(--police-titre);
@@ -1283,7 +1301,7 @@ td.vide {
 .frise .axe {
   position: relative;
   height: 2px;
-  margin: 34px 8px 28px;
+  margin: 20px 8px 30px;
   background: var(--encre);
 }
 .frise .zone-proche {
@@ -1350,23 +1368,25 @@ td.vide {
 .frise .losange.choisi {
   z-index: 1;
 }
-.frise .nombre-losange {
+.frise .tige {
   position: absolute;
-  top: -8px;
-  margin-left: 12px;
-  color: var(--encre);
-  font-size: 11px;
-  font-weight: 600;
-  white-space: nowrap;
+  bottom: 0;
+  width: 1px;
+  background: rgb(22 32 46 / 0.35);
 }
-.frise .etiquette {
-  position: absolute;
-  top: -28px;
+.selection-frise {
+  display: flex;
+  align-items: center;
+  gap: 8px;
   color: var(--laterite);
-  font-size: 11px;
+  font-size: 12px;
   font-weight: 600;
-  white-space: nowrap;
-  transform: translateX(-50%);
+}
+.losange-legende {
+  width: 9px;
+  height: 9px;
+  background: var(--laterite);
+  transform: rotate(45deg);
 }
 
 /* ── Fiche convention ──────────────────────────────────────────────────── */
