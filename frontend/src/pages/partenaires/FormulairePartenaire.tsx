@@ -5,7 +5,7 @@
  * n'est créé sans confirmation.
  */
 import { useState, type FormEvent, type ReactNode } from 'react'
-import { Link, useNavigate } from 'react-router'
+import { Link, useLocation, useNavigate } from 'react-router'
 import { creerPartenaire, ErreurAppel } from '../../api/client'
 import type { NouveauPartenaire } from '../../api/types'
 import { TYPES_ORGANISATION } from '../../api/catalogues'
@@ -43,6 +43,9 @@ function valider(v: Valeurs): Erreurs {
 
 export function FormulairePartenaire() {
   const naviguer = useNavigate()
+  // Filtres de la liste (?q=…&pays=…), gardés pour le retour.
+  const { search } = useLocation()
+  const liste = { pathname: '/partenaires', search }
   const [valeurs, setValeurs] = useState<Valeurs>(VIDE)
   const [erreurs, setErreurs] = useState<Erreurs>({})
   const [doublonId, setDoublonId] = useState<number | null>(null)
@@ -76,7 +79,7 @@ export function FormulairePartenaire() {
     }
     try {
       const partenaire = await creerPartenaire(donnees)
-      naviguer(`/partenaires/${partenaire.id}`, { state: { cree: true } })
+      naviguer({ pathname: `/partenaires/${partenaire.id}`, search }, { state: { cree: true } })
     } catch (err) {
       if (err instanceof ErreurAppel && err.statut === 409 && err.detail?.idExistant) {
         setDoublonId(err.detail.idExistant)
@@ -98,7 +101,7 @@ export function FormulairePartenaire() {
       <div className="ligne-champ">
         <label htmlFor={`champ-${champ}`}>
           {libelle}
-          {obligatoire && ' *'}
+          {!obligatoire && <span className="facultatif"> (facultatif)</span>}
         </label>
         <div>
           {controle}
@@ -121,18 +124,34 @@ export function FormulairePartenaire() {
   })
 
   return (
-    <section>
-      <Link to="/partenaires">← Partenaires</Link>
-      <h1>Nouveau partenaire</h1>
+    <section className="pile">
+      <nav className="fil-ariane" aria-label="Fil d'Ariane">
+        <Link to={liste}>← Partenaires</Link>
+        <span aria-hidden="true">›</span>
+        <span>Nouveau partenaire</span>
+      </nav>
+      <div className="titre-page">
+        <div>
+          <h1>Nouveau partenaire</h1>
+          <p className="discret">
+            Avant l'enregistrement, ConvenTrack vérifie qu'il n'existe pas déjà dans ce pays.
+          </p>
+        </div>
+      </div>
 
       {doublonId !== null && (
         <div className="message-doublon" role="alert">
-          <strong>Partenaire déjà existant</strong> : un partenaire de même nom ou de même sigle
-          existe dans ce pays. <Link to={`/partenaires/${doublonId}`}>Voir sa fiche</Link>
+          <p>
+            <strong>Partenaire déjà existant</strong> : un partenaire de même nom ou de même sigle
+            existe dans ce pays. L'enregistrement est bloqué jusqu'à votre choix.
+          </p>
           <div className="actions-doublon">
-            <button type="button" className="bouton-secondaire" onClick={() => setDoublonId(null)}>
-              Modifier la saisie
-            </button>
+            <Link
+              to={{ pathname: `/partenaires/${doublonId}`, search }}
+              className="bouton-secondaire"
+            >
+              Voir sa fiche
+            </Link>
             <button
               type="button"
               className="bouton-secondaire"
@@ -140,6 +159,9 @@ export function FormulairePartenaire() {
               onClick={() => void envoyer(true)}
             >
               Créer quand même
+            </button>
+            <button type="button" className="bouton-tertiaire" onClick={() => setDoublonId(null)}>
+              Modifier la saisie
             </button>
           </div>
         </div>
@@ -170,13 +192,13 @@ export function FormulairePartenaire() {
         )}
 
         {message && (
-          <p className="message-erreur" role="alert">
+          <p className="resume-erreurs" role="alert">
             {message}
           </p>
         )}
 
         <div className="actions">
-          <Link to="/partenaires" className="bouton-secondaire">
+          <Link to={liste} className="bouton-tertiaire">
             Annuler
           </Link>
           <button type="submit" className="bouton" disabled={envoiEnCours || doublonId !== null}>

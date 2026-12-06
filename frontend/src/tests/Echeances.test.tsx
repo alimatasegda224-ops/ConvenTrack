@@ -98,7 +98,7 @@ describe('Écran des échéances (US-08), le 04/12/2026', () => {
       'aria-selected',
       'true',
     )
-    const ligne = screen.getByRole('link', { name: 'CONV-2024-031' }).closest('tr')!
+    const ligne = screen.getByRole('link', { name: 'CONV-2024-031' }).closest('li')!
     expect(within(ligne).getByText('31/01/2027')).toBeInTheDocument()
     expect(within(ligne).getByText('58 jours restants')).toBeInTheDocument()
   })
@@ -108,9 +108,16 @@ describe('Écran des échéances (US-08), le 04/12/2026', () => {
     const u = userEvent.setup()
     const expirees = CONVENTIONS_FICTIVES.filter((c) => c.statut === 'EXPIREE')
     await u.click(await screen.findByRole('tab', { name: `Expirées (${expirees.length})` }))
-    const ligne = screen.getByRole('link', { name: 'CONV-2022-019' }).closest('tr')!
+    const ligne = screen.getByRole('link', { name: 'CONV-2022-019' }).closest('li')!
     expect(within(ligne).getByText('depuis 80 jours')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /Enregistrer un renouvellement/ })).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Renouveler/ })).toBeNull()
+  })
+
+  it('un clic sur une ligne affiche son détail à droite', async () => {
+    ouvrir('/echeances')
+    const c = CONVENTIONS_FICTIVES.find((x) => x.reference === 'CONV-2024-031')!
+    await userEvent.setup().click(await screen.findByRole('button', { name: c.intitule }))
+    expect(screen.getByRole('heading', { name: 'Renouvellement de CONV-2024-031' })).toBeTruthy()
   })
 
   it('l’écran est refusé au juriste', async () => {
@@ -123,9 +130,7 @@ describe('Renouvellement depuis les échéances (US-15)', () => {
   it('refusé si la nouvelle fin n’est pas après la fin actuelle (RG-07), ou sans PDF', async () => {
     ouvrir('/echeances')
     const u = userEvent.setup()
-    await u.click(
-      await screen.findByRole('button', { name: 'Enregistrer un renouvellement (CONV-2024-001)' }),
-    )
+    await u.click(await screen.findByRole('button', { name: 'Renouveler CONV-2024-001' }))
     const date = screen.getByLabelText(/^Nouvelle date de fin/)
     await u.clear(date)
     await u.type(date, '2026-12-31')
@@ -144,9 +149,7 @@ describe('Renouvellement depuis les échéances (US-15)', () => {
   it('fin proposée à + durée initiale ; une fois enregistrée, la convention redevient active', async () => {
     ouvrir('/echeances')
     const u = userEvent.setup()
-    await u.click(
-      await screen.findByRole('button', { name: 'Enregistrer un renouvellement (CONV-2024-031)' }),
-    )
+    await u.click(await screen.findByRole('button', { name: 'Renouveler CONV-2024-031' }))
     expect(screen.getByRole('heading', { name: 'Renouvellement de CONV-2024-031' })).toBeTruthy()
     expect(screen.getByLabelText(/^Nouvelle date de fin/)).toHaveValue('2030-01-31')
     await u.upload(screen.getByLabelText('Fichier PDF'), pdf())

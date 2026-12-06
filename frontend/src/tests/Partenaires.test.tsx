@@ -106,12 +106,22 @@ describe('Liste et fiche partenaire (US-03, US-16)', () => {
     ouvrir('/partenaires')
     const u = userEvent.setup()
     await screen.findByRole('link', { name: 'Institut Gamma (fictif)' })
-    await u.selectOptions(screen.getByLabelText('Pays'), 'Burkina Faso')
+    await u.selectOptions(screen.getByLabelText('Filtrer par pays'), 'Burkina Faso')
     const auBurkina = PARTENAIRES_FICTIFS.filter((p) => p.pays === 'Burkina Faso').length
     await screen.findByText(`${auBurkina} partenaires`)
     await u.type(screen.getByLabelText('Recherche'), 'usn')
     await u.click(screen.getByRole('button', { name: 'Rechercher' }))
     expect(await screen.findByText('1 partenaire')).toBeInTheDocument()
+  })
+
+  it('le filtre de pays reste en place quand on ouvre une fiche', async () => {
+    ouvrir('/partenaires?pays=Burkina%20Faso')
+    const auBurkina = PARTENAIRES_FICTIFS.filter((p) => p.pays === 'Burkina Faso')
+    await screen.findByText(`${auBurkina.length} partenaires`)
+    await userEvent.setup().click(screen.getAllByRole('link', { name: auBurkina[0].nom })[0])
+    await screen.findByRole('heading', { name: 'Fiche partenaire' })
+    expect(screen.getByText(`${auBurkina.length} partenaires`)).toBeInTheDocument()
+    expect(screen.getByLabelText('Filtrer par pays')).toHaveValue('Burkina Faso')
   })
 
   it('la fiche liste les conventions du partenaire', async () => {

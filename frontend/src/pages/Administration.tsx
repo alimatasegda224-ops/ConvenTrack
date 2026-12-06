@@ -18,6 +18,7 @@ import type {
   Profil,
   UtilisateurAdministration,
 } from '../api/types'
+import { Alerte, Coche, IconeStatut } from '../composants/Icones'
 import { LIBELLES_PROFIL } from '../session/droits'
 import { useSession } from '../session/useSession'
 
@@ -67,7 +68,8 @@ export function Administration() {
 
   const rechargerParametre = useCallback(async () => {
     const [parametre, statutCourriel] = await Promise.all([
-      lireParametre('delaiAlerteJours'), lireStatutNotificationsCourriel(),
+      lireParametre('delaiAlerteJours'),
+      lireStatutNotificationsCourriel(),
     ])
     setDelaiAlerte(parametre.valeur)
     setSmtpConfigure(statutCourriel.smtpConfigure)
@@ -158,15 +160,30 @@ export function Administration() {
   }
 
   return (
-    <section>
-      <h1>Administration</h1>
-      {erreur && <p className="message-erreur" role="alert">{erreur}</p>}
-      {message && <p className="message-succes" role="status">{message}</p>}
+    <section className="fiche">
+      <div className="titre-page">
+        <div>
+          <h1>Administration</h1>
+          <p className="discret">Comptes, profils, paramètres et historique de ConvenTrack.</p>
+        </div>
+      </div>
+      {erreur && (
+        <p className="message-erreur" role="alert">
+          <Alerte />
+          {erreur}
+        </p>
+      )}
+      {message && (
+        <p className="message-succes" role="status">
+          <Coche />
+          {message}
+        </p>
+      )}
       {chargement ? (
-        <p>Chargement de l’administration…</p>
+        <p className="chargement">Chargement de l’administration…</p>
       ) : (
         <>
-          <section aria-labelledby="titre-comptes">
+          <section className="carte" aria-labelledby="titre-comptes">
             <h2 id="titre-comptes">Comptes et profils</h2>
             <form className="formulaire-administration" onSubmit={creerCompte}>
               <h3 className="pleine-largeur">Créer un compte</h3>
@@ -240,7 +257,9 @@ export function Administration() {
                   }
                 >
                   {profils.map((profil) => (
-                    <option key={profil} value={profil}>{LIBELLES_PROFIL[profil]}</option>
+                    <option key={profil} value={profil}>
+                      {LIBELLES_PROFIL[profil]}
+                    </option>
                   ))}
                 </select>
               </label>
@@ -267,24 +286,30 @@ export function Administration() {
                   {utilisateurs.map((utilisateur) => (
                     <tr key={utilisateur.id}>
                       <td>{utilisateur.identifiant}</td>
-                      <td>{utilisateur.prenom} {utilisateur.nom}</td>
+                      <td>
+                        {utilisateur.prenom} {utilisateur.nom}
+                      </td>
                       <td>{utilisateur.courriel}</td>
                       <td>{LIBELLES_PROFIL[utilisateur.profil]}</td>
-                      <td>{utilisateur.actif ? 'Actif' : 'Désactivé'}</td>
+                      <td>
+                        <span className={`etat-compte${utilisateur.actif ? '' : ' desactive'}`}>
+                          <IconeStatut statut={utilisateur.actif ? 'ACTIVE' : 'RESILIEE'} />
+                          {utilisateur.actif ? 'Actif' : 'Désactivé'}
+                        </span>
+                      </td>
                       <td className="actions-tableau">
                         <button
                           type="button"
-                          className="bouton-secondaire"
+                          className="bouton-tertiaire"
                           onClick={() => commencerModification(utilisateur)}
                         >
                           Modifier
                         </button>
                         <button
                           type="button"
-                          className="bouton-secondaire"
+                          className={`bouton-secondaire${utilisateur.actif ? ' bouton-desactiver' : ''}`}
                           disabled={
-                            enregistrement ||
-                            (utilisateur.id === acteur?.id && utilisateur.actif)
+                            enregistrement || (utilisateur.id === acteur?.id && utilisateur.actif)
                           }
                           onClick={() => void basculerActivation(utilisateur)}
                         >
@@ -333,7 +358,9 @@ export function Administration() {
                     onChange={(e) => setEdition({ ...edition, profil: e.target.value as Profil })}
                   >
                     {profils.map((profil) => (
-                      <option key={profil} value={profil}>{LIBELLES_PROFIL[profil]}</option>
+                      <option key={profil} value={profil}>
+                        {LIBELLES_PROFIL[profil]}
+                      </option>
                     ))}
                   </select>
                 </label>
@@ -344,7 +371,10 @@ export function Administration() {
                   <button
                     className="bouton-secondaire"
                     type="button"
-                    onClick={() => { setEditionId(null); setEdition(null) }}
+                    onClick={() => {
+                      setEditionId(null)
+                      setEdition(null)
+                    }}
                   >
                     Annuler
                   </button>
@@ -353,14 +383,16 @@ export function Administration() {
             )}
           </section>
 
-          <section aria-labelledby="titre-echeances">
+          <section className="carte" aria-labelledby="titre-echeances">
             <h2 id="titre-echeances">Paramètres des échéances</h2>
-            <p role="status">
+            <p className="discret" role="status">
               Envoi des rappels par courriel :{' '}
               {smtpConfigure === null
                 ? 'état indisponible'
-                : smtpConfigure ? 'configuré' : 'non configuré'}.
-              {destinataireTestActif && ' Le mode destinataire de test est actif.'}
+                : smtpConfigure
+                  ? 'configuré'
+                  : 'non configuré'}
+              .{destinataireTestActif && ' Le mode destinataire de test est actif.'}
             </p>
             <form className="formulaire-administration" onSubmit={enregistrerDelai}>
               <label>
@@ -374,13 +406,15 @@ export function Administration() {
                   onChange={(e) => setDelaiAlerte(e.target.value)}
                 />
               </label>
-              <button className="bouton" type="submit">Enregistrer le délai</button>
+              <button className="bouton" type="submit">
+                Enregistrer le délai
+              </button>
             </form>
           </section>
 
-          <section aria-labelledby="titre-historique">
+          <section className="carte" aria-labelledby="titre-historique">
             <h2 id="titre-historique">Historique des modifications</h2>
-            <label>
+            <label className="filtre-historique">
               Entité
               <select value={entite} onChange={(e) => setEntite(e.target.value)}>
                 <option value="">Toutes les entités</option>
@@ -408,14 +442,18 @@ export function Administration() {
                   {historique.map((ligne) => (
                     <tr key={ligne.id}>
                       <td>{dateFr(ligne.creeLe)}</td>
-                      <td>{ligne.entite} #{ligne.entiteId}</td>
+                      <td>
+                        {ligne.entite} #{ligne.entiteId}
+                      </td>
                       <td>{ligne.action}</td>
                       <td>
                         {ligne.utilisateur
                           ? `${ligne.utilisateur.prenom} ${ligne.utilisateur.nom}`
                           : 'Système'}
                       </td>
-                      <td><code>{ligne.details || '—'}</code></td>
+                      <td>
+                        <code>{ligne.details || '—'}</code>
+                      </td>
                     </tr>
                   ))}
                 </tbody>

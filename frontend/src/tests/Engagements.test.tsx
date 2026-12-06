@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event'
 import { MemoryRouter } from 'react-router'
 import App from '../App'
 import type { Engagement, Utilisateur } from '../api/types'
-import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES } from './fixtures/fictives'
+import { COMPTES_FICTIFS, CONVENTIONS_FICTIVES, ENGAGEMENTS_FICTIFS } from './fixtures/fictives'
 import { mettreAJourEngagements } from '../outils/echeances'
 import { FournisseurSession } from '../session/FournisseurSession'
 
@@ -128,6 +128,24 @@ describe('Engagements d’une convention (US-12)', () => {
     const t = tuile(/Envoyer la liste des enseignants/)
     expect(await within(t).findByText('Réalisé')).toBeTruthy()
     expect(within(t).queryByRole('button')).toBeNull()
+  })
+})
+
+describe('« Réalisé » coché par erreur', () => {
+  it('« Annuler » remet l’engagement tel quel, sans rien envoyer', async () => {
+    ouvrir('/engagements/10', 'fatou')
+    const u = userEvent.setup()
+    await u.click(
+      await screen.findByRole('button', { name: /^Marquer réalisé : Accueillir 2 doctorants/ }),
+    )
+    expect(await within(tuile(/Accueillir 2 doctorants/)).findByText('Réalisé')).toBeTruthy()
+    await u.click(screen.getByRole('button', { name: 'Annuler' }))
+
+    const t = tuile(/Accueillir 2 doctorants/)
+    expect(within(t).getByText('À réaliser')).toBeTruthy()
+    expect(within(t).getByRole('button', { name: /^Marquer réalisé/ })).toBeTruthy()
+    const e = ENGAGEMENTS_FICTIFS.find((x) => x.description.startsWith('Accueillir 2 doctorants'))
+    expect(e?.statut).toBe('A_REALISER')
   })
 })
 

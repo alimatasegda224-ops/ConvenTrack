@@ -68,7 +68,9 @@ describe('Création d’une convention (US-04)', () => {
     await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
     expect(screen.getByRole('alert')).toHaveTextContent("L'enregistrement est refusé")
     expect(screen.getByLabelText(/^Responsable de suivi/)).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByText(/responsable de suivi est obligatoire/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/responsable de suivi est obligatoire/, { selector: '.erreur-champ' }),
+    ).toBeInTheDocument()
   })
 
   it("refusée avec une date de fin antérieure à la date d'effet (RG-02)", async () => {
@@ -76,7 +78,9 @@ describe('Création d’une convention (US-04)', () => {
     const u = await remplir(['duree'])
     saisirDate(/^Date de fin/, '2026-12-31')
     await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
-    expect(screen.getByText(/date de fin doit être postérieure/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/date de fin doit être postérieure/, { selector: '.erreur-champ' }),
+    ).toBeInTheDocument()
   })
 
   it('créée au statut Brouillon avec une fin calculée au 15/01/2030', async () => {
@@ -99,7 +103,7 @@ describe('Création d’une convention (US-04)', () => {
 })
 
 describe('Préremplissage par l’IA (US-09)', () => {
-  it('propose les champs en jaune, modifiables, sans rien enregistrer (RG-11)', async () => {
+  it('propose les champs (encadrés en pointillés), modifiables, sans rien enregistrer (RG-11)', async () => {
     ouvrir('/conventions/nouvelle')
     const avant = CONVENTIONS_FICTIVES.length
     const u = userEvent.setup()

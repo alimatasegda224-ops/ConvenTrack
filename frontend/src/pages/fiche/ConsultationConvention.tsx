@@ -3,7 +3,7 @@
  * Critère d'US-05 : une nouvelle version peut devenir la référence ; l'ancienne est conservée
  * et ne peut pas être supprimée (aucun bouton de suppression) ; un fichier non PDF est refusé.
  */
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
 import { Link, useLocation } from 'react-router'
 import {
   changerStatut,
@@ -15,17 +15,25 @@ import {
 } from '../../api/client'
 import type { Convention, StatutConvention, Utilisateur } from '../../api/types'
 import { BadgeStatut } from '../../composants/BadgeStatut'
+import { Alerte, Cadenas, Coche, Pdf, Triangle } from '../../composants/Icones'
 import { ZoneDepotPdf } from '../../composants/ZoneDepotPdf'
 import { LIBELLES_STATUT } from '../../composants/libelles'
 import { ACTIONS_STATUT, TRANSITIONS } from '../../outils/circuit'
-import { dateFr } from '../../outils/dates'
+import { aujourdhui, dateFr, joursEntre } from '../../outils/dates'
 import { peutCreerConvention } from '../../session/droits'
 import { useSession } from '../../session/useSession'
 
 export function ConsultationConvention({ id }: { id: number }) {
   const { utilisateur } = useSession()
-  const creee = Boolean((useLocation().state as { creee?: boolean } | null)?.creee)
-  const modifiee = Boolean((useLocation().state as { modifiee?: boolean } | null)?.modifiee)
+  const etat = useLocation().state as {
+    creee?: boolean
+    modifiee?: boolean
+    retour?: { chemin: string; libelle: string }
+  } | null
+  const creee = Boolean(etat?.creee)
+  const modifiee = Boolean(etat?.modifiee)
+  // Ouverte depuis une fiche partenaire : on propose d'y revenir, avec ses filtres.
+  const retour = etat?.retour
   const [convention, setConvention] = useState<Convention | null>(null)
   const [responsables, setResponsables] = useState<Utilisateur[]>([])
   const [erreur, setErreur] = useState<string | null>(null)
@@ -53,7 +61,7 @@ export function ConsultationConvention({ id }: { id: number }) {
 
   if (erreur) {
     return (
-      <section>
+      <section className="pile">
         <h1>Fiche convention</h1>
         <p className="message-erreur" role="alert">
           {erreur}
@@ -62,7 +70,7 @@ export function ConsultationConvention({ id }: { id: number }) {
       </section>
     )
   }
-  if (!convention || !utilisateur) return <p>Chargement…</p>
+  if (!convention || !utilisateur) return <p className="chargement">Chargement de la fiche…</p>
 
   const gestionnaire = peutCreerConvention(utilisateur.profil)
   const responsable = responsables.find((r) => r.id === convention.responsableSuiviId)
@@ -97,99 +105,111 @@ export function ConsultationConvention({ id }: { id: number }) {
     recharger()
   }
 
+  const jour = aujourdhui()
+  const ecart = joursEntre(jour, convention.dateFin)
+  const pays = [...new Set(convention.partenaires.map((p) => p.pays))].join(', ')
+
   return (
-    <section>
-      <Link to="/conventions">← Conventions</Link>
-      <div className="titre-page">
-        <h1>Fiche convention</h1>
-        <BadgeStatut statut={convention.statut} />
+    <section className="fiche">
+      <nav className="fil-ariane" aria-label="Fil d'Ariane">
+        {retour ? (
+          <Link to={retour.chemin}>← {retour.libelle}</Link>
+        ) : (
+          <Link to="/conventions">← Conventions</Link>
+        )}
+        <span aria-hidden="true">›</span>
+        <span>{convention.reference}</span>
+      </nav>
+
+      <div className="entete-fiche">
+        <div>
+          <h1 className="surtitre-page">Fiche convention</h1>
+          <p className="reference">
+            <span className="code">{convention.reference}</span>
+            <BadgeStatut statut={convention.statut} />
+          </p>
+          <h2>
+            {convention.confidentielle && <Cadenas taille={20} />}
+            {convention.intitule}
+          </h2>
+          <p className="partenaires-fiche">
+            {convention.partenaires.map((p) => p.nom).join(', ')}
+            {pays && ` · ${pays}`}
+          </p>
+        </div>
+
+        {gestionnaire && (
+          <section className="actions-fiche" aria-labelledby="titre-circuit">
+            <Link className="bouton-tertiaire" to={`/conventions/${id}/modifier`}>
+              Modifier la fiche
+            </Link>
+            {suivants.length > 0 && (
+              <h2 id="titre-circuit" className="visuellement-cache">
+                Circuit de la convention
+              </h2>
+            )}
+            {suivants
+              .filter((s) => s === 'RESILIEE')
+              .map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className="bouton-secondaire"
+                  onClick={() => setAConfirmer(s)}
+                >
+                  {ACTIONS_STATUT[s]}
+                </button>
+              ))}
+            {convention.statut === 'A_RENOUVELER' && (
+              <Link to="/echeances" state={{ selection: convention.id }} className="bouton">
+                Renouveler par avenant
+              </Link>
+            )}
+            {suivants
+              .filter((s) => s !== 'RESILIEE')
+              .map((s) => (
+                <button
+                  key={s}
+                  type="button"
+                  className={s === 'BROUILLON' ? 'bouton-secondaire' : 'bouton'}
+                  onClick={() => void passerA(s)}
+                >
+                  {ACTIONS_STATUT[s]}
+                </button>
+              ))}
+          </section>
+        )}
       </div>
+
       {creee && (
         <p className="message-succes" role="status">
+          <Coche />
           Convention créée au statut « Brouillon ». Déposez le PDF signé puis soumettez-la à
           validation.
         </p>
       )}
       {modifiee && (
         <p className="message-succes" role="status">
+          <Coche />
           Les modifications de la convention ont été enregistrées.
         </p>
       )}
-      <h2>
-        {convention.confidentielle && (
-          <span role="img" aria-label="Confidentielle" title="Confidentielle">
-            🔒{' '}
+
+      {aConfirmer && (
+        <div className="confirmation">
+          <span>
+            Confirmer : {ACTIONS_STATUT[aConfirmer]?.toLowerCase()} ? Ce changement est définitif.
           </span>
-        )}
-        {convention.reference} · {convention.intitule}
-      </h2>
-      {gestionnaire && (
-        <p>
-          <Link className="bouton-secondaire" to={`/conventions/${id}/modifier`}>
-            Modifier la fiche
-          </Link>
-        </p>
-      )}
-
-      <dl className="details">
-        <dt>Partenaire(s)</dt>
-        <dd>{convention.partenaires.map((p) => p.nom).join(', ')}</dd>
-        <dt>Type</dt>
-        <dd>{convention.type}</dd>
-        <dt>Objet</dt>
-        <dd>{convention.objet || '—'}</dd>
-        <dt>Responsable de suivi</dt>
-        <dd>{responsable ? `${responsable.prenom} ${responsable.nom}` : '—'}</dd>
-        <dt>Date de signature</dt>
-        <dd>{dateFr(convention.dateSignature) || '—'}</dd>
-        <dt>Date d'effet</dt>
-        <dd>{dateFr(convention.dateEffet)}</dd>
-        <dt>Durée</dt>
-        <dd>{convention.dureeMois ? `${convention.dureeMois} mois` : '—'}</dd>
-        <dt>Date de fin</dt>
-        <dd>{dateFr(convention.dateFin)}</dd>
-        <dt>Tacite reconduction</dt>
-        <dd>{convention.taciteReconduction ? 'Oui' : 'Non'}</dd>
-      </dl>
-
-      {gestionnaire && suivants.length > 0 && (
-        <div className="encart">
-          <h2>Circuit de la convention</h2>
-          <p className="discret">
-            Brouillon → En validation → Active ; une convention active peut être résiliée (RG-04).
-            Le passage à « Active » demande le PDF signé (RG-03).
-          </p>
-          {aConfirmer ? (
-            <div className="actions">
-              <span>
-                Confirmer : {ACTIONS_STATUT[aConfirmer]?.toLowerCase()} ? Ce changement est
-                définitif.
-              </span>
-              <button
-                type="button"
-                className="bouton-secondaire"
-                onClick={() => setAConfirmer(null)}
-              >
-                Annuler
-              </button>
-              <button type="button" className="bouton" onClick={() => void passerA(aConfirmer)}>
-                Confirmer
-              </button>
-            </div>
-          ) : (
-            <div className="actions">
-              {suivants.map((s) => (
-                <button
-                  key={s}
-                  type="button"
-                  className={s === 'RESILIEE' ? 'bouton-secondaire' : 'bouton'}
-                  onClick={() => (s === 'RESILIEE' ? setAConfirmer(s) : void passerA(s))}
-                >
-                  {ACTIONS_STATUT[s]}
-                </button>
-              ))}
-            </div>
-          )}
+          <button type="button" className="bouton-tertiaire" onClick={() => setAConfirmer(null)}>
+            Annuler
+          </button>
+          <button
+            type="button"
+            className="bouton bouton-danger"
+            onClick={() => void passerA(aConfirmer)}
+          >
+            Confirmer
+          </button>
         </div>
       )}
       {messageStatut && (
@@ -197,65 +217,197 @@ export function ConsultationConvention({ id }: { id: number }) {
           className={messageStatut.ok ? 'message-succes' : 'message-erreur'}
           role={messageStatut.ok ? 'status' : 'alert'}
         >
+          {messageStatut.ok ? <Coche /> : <Alerte />}
           {messageStatut.texte}
         </p>
       )}
 
-      <h2>Documents</h2>
-      {versions.length === 0 ? (
-        <p>Aucun PDF déposé.</p>
-      ) : (
-        <table>
-          <thead>
-            <tr>
-              <th>Version</th>
-              <th>Fichier</th>
-              <th>Déposée le</th>
-              <th>Référence</th>
-            </tr>
-          </thead>
-          <tbody>
-            {versions.map((v) => (
-              <tr key={v.numero}>
-                <td>{v.numero}</td>
-                <td>{v.nomFichier}</td>
-                <td>{dateFr(v.dateDepot)}</td>
-                <td>
-                  {v.estReference ? (
-                    <strong>Version de référence</strong>
-                  ) : (
-                    gestionnaire && (
-                      <button
-                        type="button"
-                        className="bouton-secondaire"
-                        onClick={() => rendreReference(v.numero)}
-                      >
-                        Désigner comme référence (v{v.numero})
-                      </button>
-                    )
-                  )}
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      )}
-      <p className="discret">
-        Les versions précédentes sont conservées et ne peuvent pas être supprimées (RG-08).
-      </p>
+      <BandeauEtat convention={convention} ecart={ecart} />
 
-      {gestionnaire && (
-        <div className="bandeau-pdf">
-          <ZoneDepotPdf
-            fichier={nouveauPdf}
-            onChange={setNouveauPdf}
-            libelle="Déposer une nouvelle version ici ou"
-          />
-          <button type="button" className="bouton" disabled={!nouveauPdf} onClick={ajouterVersion}>
-            Déposer la version
-          </button>
+      <Cycle convention={convention} />
+
+      <div className="deux-colonnes">
+        <div className="carte">
+          <h2>Informations</h2>
+          <dl className="details">
+            <div>
+              <dt>Type</dt>
+              <dd>{convention.type}</dd>
+            </div>
+            <div>
+              <dt>Responsable de suivi</dt>
+              <dd>{responsable ? `${responsable.prenom} ${responsable.nom}` : '—'}</dd>
+            </div>
+            <div className="pleine-largeur">
+              <dt>Objet</dt>
+              <dd>{convention.objet || '—'}</dd>
+            </div>
+            <div className="pleine-largeur">
+              <dt>Partenaire(s)</dt>
+              <dd>{convention.partenaires.map((p) => p.nom).join(', ')}</dd>
+            </div>
+            <div>
+              <dt>Date de signature</dt>
+              <dd>{dateFr(convention.dateSignature) || 'Non fixée'}</dd>
+            </div>
+            <div>
+              <dt>Date d'effet</dt>
+              <dd>{dateFr(convention.dateEffet)}</dd>
+            </div>
+            <div>
+              <dt>Durée</dt>
+              <dd>{convention.dureeMois ? `${convention.dureeMois} mois` : '—'}</dd>
+            </div>
+            <div>
+              <dt>Date de fin</dt>
+              <dd>{dateFr(convention.dateFin) || 'Non fixée'}</dd>
+            </div>
+            <div>
+              <dt>Tacite reconduction</dt>
+              <dd>{convention.taciteReconduction ? 'Oui' : 'Non'}</dd>
+            </div>
+          </dl>
         </div>
-      )}
+
+        <div className="carte documents">
+          <h2>Documents</h2>
+          {versions.length === 0 ? (
+            <p className="discret">
+              Aucun PDF déposé.
+              {gestionnaire && ' Déposez la convention signée ci-dessous.'}
+            </p>
+          ) : (
+            <table>
+              <caption className="visuellement-cache">Versions du PDF</caption>
+              <thead>
+                <tr>
+                  <th scope="col">Fichier</th>
+                  <th scope="col">Référence</th>
+                </tr>
+              </thead>
+              <tbody>
+                {versions.map((v) => (
+                  <tr key={v.numero} className={v.estReference ? 'reference' : undefined}>
+                    <td>
+                      <span className="nom-fichier">
+                        <Pdf />
+                        <span>{v.nomFichier}</span>
+                      </span>
+                      <span className="discret">
+                        v{v.numero} · déposée le {dateFr(v.dateDepot)}
+                      </span>
+                    </td>
+                    <td>
+                      {v.estReference ? (
+                        <strong className="badge badge-fort">Version de référence</strong>
+                      ) : (
+                        gestionnaire && (
+                          <button
+                            type="button"
+                            className="bouton-secondaire"
+                            onClick={() => rendreReference(v.numero)}
+                          >
+                            Désigner comme référence (v{v.numero})
+                          </button>
+                        )
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          )}
+          <p className="discret aide-champ">
+            Les versions précédentes sont conservées et ne peuvent pas être supprimées (RG-08).
+          </p>
+
+          {gestionnaire && (
+            <div className="bandeau-pdf">
+              <ZoneDepotPdf
+                fichier={nouveauPdf}
+                onChange={setNouveauPdf}
+                libelle="Déposer une nouvelle version ici ou"
+              />
+              <button
+                type="button"
+                className="bouton-secondaire"
+                disabled={!nouveauPdf}
+                onClick={ajouterVersion}
+              >
+                Déposer la version
+              </button>
+            </div>
+          )}
+        </div>
+      </div>
     </section>
+  )
+}
+
+/** Bandeau d'état : la situation et ce qu'il faut faire. */
+function BandeauEtat({ convention: c, ecart }: { convention: Convention; ecart: number }) {
+  let texte: ReactNode = null
+  if (c.statut === 'A_RENOUVELER') {
+    texte = (
+      <>
+        <strong>
+          Fin le {dateFr(c.dateFin)}, dans {ecart} jour{ecart > 1 ? 's' : ''}.
+        </strong>{' '}
+        {c.taciteReconduction
+          ? 'Tacite reconduction : sans action, elle sera prolongée de sa durée initiale.'
+          : 'Pas de tacite reconduction : sans avenant signé, elle passera en « Expirée » le lendemain.'}
+      </>
+    )
+  } else if (c.statut === 'BROUILLON') {
+    texte = 'Brouillon : vérifiez les informations, déposez le PDF puis soumettez-la à validation.'
+  } else if (c.statut === 'EN_VALIDATION') {
+    texte =
+      'En validation : une fois la convention signée, déposez le PDF signé puis enregistrez la signature (RG-03).'
+  }
+  if (!texte) return null
+  return (
+    <p className="bandeau-etat">
+      <Triangle />
+      <span>{texte}</span>
+    </p>
+  )
+}
+
+const ETAPES: { statut: StatutConvention; libelle: string }[] = [
+  { statut: 'BROUILLON', libelle: 'Brouillon' },
+  { statut: 'EN_VALIDATION', libelle: 'En validation' },
+  { statut: 'ACTIVE', libelle: 'Active' },
+]
+
+/**
+ * Frise du cycle de vie (RG-04) : Brouillon → En validation → Active → fin de vie.
+ * La dernière étape dépend du statut : À renouveler, Expirée ou Résiliée.
+ */
+function Cycle({ convention: c }: { convention: Convention }) {
+  const fin: StatutConvention = ['A_RENOUVELER', 'EXPIREE', 'RESILIEE'].includes(c.statut)
+    ? c.statut
+    : 'EXPIREE'
+  const etapes = [...ETAPES, { statut: fin, libelle: LIBELLES_STATUT[fin] }]
+  const rang = etapes.findIndex((e) => e.statut === c.statut)
+  const precisions: Partial<Record<StatutConvention, string>> = {
+    ACTIVE: c.dateSignature
+      ? `Signée le ${dateFr(c.dateSignature)}`
+      : `Effet le ${dateFr(c.dateEffet)}`,
+    A_RENOUVELER: `Fin le ${dateFr(c.dateFin)}`,
+    EXPIREE: c.dateFin ? `Fin le ${dateFr(c.dateFin)}` : undefined,
+  }
+  return (
+    <ol className="cycle" aria-label="Cycle de vie de la convention">
+      {etapes.map((e, i) => {
+        const etat = i < rang ? 'franchie' : i === rang ? 'courante' : 'a-venir'
+        return (
+          <li key={e.statut} className={etat} aria-current={i === rang ? 'step' : undefined}>
+            <span className="jalon">{etat === 'franchie' && <Coche taille={18} />}</span>
+            <span className="nom-etape">{e.libelle}</span>
+            {precisions[e.statut] && <span>{precisions[e.statut]}</span>}
+          </li>
+        )
+      })}
+    </ol>
   )
 }
