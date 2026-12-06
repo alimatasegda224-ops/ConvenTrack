@@ -113,6 +113,13 @@ describe('Écran des échéances (US-08), le 04/12/2026', () => {
     expect(screen.queryByRole('button', { name: /^Renouveler/ })).toBeNull()
   })
 
+  it('un clic sur une ligne affiche son détail à droite', async () => {
+    ouvrir('/echeances')
+    const c = CONVENTIONS_FICTIVES.find((x) => x.reference === 'CONV-2024-031')!
+    await userEvent.setup().click(await screen.findByRole('button', { name: c.intitule }))
+    expect(screen.getByRole('heading', { name: 'Renouvellement de CONV-2024-031' })).toBeTruthy()
+  })
+
   it('l’écran est refusé au juriste', async () => {
     ouvrir('/echeances', 'juriste')
     expect(await screen.findByRole('heading', { name: 'Accès refusé' })).toBeInTheDocument()

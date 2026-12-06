@@ -25,7 +25,13 @@ import { useSession } from '../../session/useSession'
 
 export function ConsultationConvention({ id }: { id: number }) {
   const { utilisateur } = useSession()
-  const creee = Boolean((useLocation().state as { creee?: boolean } | null)?.creee)
+  const etat = useLocation().state as {
+    creee?: boolean
+    retour?: { chemin: string; libelle: string }
+  } | null
+  const creee = Boolean(etat?.creee)
+  // Ouverte depuis une fiche partenaire : on propose d'y revenir, avec ses filtres.
+  const retour = etat?.retour
   const [convention, setConvention] = useState<Convention | null>(null)
   const [responsables, setResponsables] = useState<Utilisateur[]>([])
   const [erreur, setErreur] = useState<string | null>(null)
@@ -104,7 +110,11 @@ export function ConsultationConvention({ id }: { id: number }) {
   return (
     <section className="fiche">
       <nav className="fil-ariane" aria-label="Fil d'Ariane">
-        <Link to="/conventions">← Conventions</Link>
+        {retour ? (
+          <Link to={retour.chemin}>← {retour.libelle}</Link>
+        ) : (
+          <Link to="/conventions">← Conventions</Link>
+        )}
         <span aria-hidden="true">›</span>
         <span>{convention.reference}</span>
       </nav>
@@ -376,7 +386,7 @@ function Cycle({ convention: c }: { convention: Convention }) {
         const etat = i < rang ? 'franchie' : i === rang ? 'courante' : 'a-venir'
         return (
           <li key={e.statut} className={etat} aria-current={i === rang ? 'step' : undefined}>
-            <span className="jalon">{etat === 'franchie' && <Coche taille={12} />}</span>
+            <span className="jalon">{etat === 'franchie' && <Coche taille={18} />}</span>
             <span className="nom-etape">{e.libelle}</span>
             {precisions[e.statut] && <span>{precisions[e.statut]}</span>}
           </li>

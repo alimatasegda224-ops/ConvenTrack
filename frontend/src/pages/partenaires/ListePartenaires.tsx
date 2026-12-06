@@ -3,7 +3,7 @@
  * Seul le gestionnaire peut en créer (contrat d'API, L2 partie 4.1).
  */
 import { useEffect, useState, type FormEvent, type ReactNode } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate, useSearchParams } from 'react-router'
 import { listerPartenaires, rechercherPartenaires } from '../../api/client'
 import type { Partenaire } from '../../api/types'
 import { peutCreerConvention } from '../../session/droits'
@@ -23,8 +23,14 @@ interface Props {
  */
 export function ListePartenaires({ children, choisiId }: Props) {
   const { utilisateur } = useSession()
-  const [saisie, setSaisie] = useState('')
-  const [filtres, setFiltres] = useState<{ q?: string; pays?: string }>({})
+  const naviguer = useNavigate()
+  // Les filtres vivent dans l'adresse (?q=…&pays=…) : ils restent en place quand on ouvre une
+  // fiche, une convention, puis qu'on revient.
+  const [parametres, setParametres] = useSearchParams()
+  const q = parametres.get('q') ?? ''
+  const paysFiltre = parametres.get('pays') ?? ''
+  const recherche = parametres.toString() ? `?${parametres.toString()}` : ''
+  const [saisie, setSaisie] = useState(q)
   const [partenaires, setPartenaires] = useState<Partenaire[]>([])
   const [pays, setPays] = useState<string[]>([])
   const [erreur, setErreur] = useState<string | null>(null)
@@ -36,17 +42,30 @@ export function ListePartenaires({ children, choisiId }: Props) {
   }, [])
 
   useEffect(() => {
-    rechercherPartenaires(filtres)
+    rechercherPartenaires({ q: q || undefined, pays: paysFiltre || undefined })
       .then((ps) => {
         setPartenaires(ps)
         setErreur(null)
       })
       .catch((e: Error) => setErreur(e.message))
-  }, [filtres])
+  }, [q, paysFiltre])
+
+  /** Change un filtre dans l'adresse, sans ajouter d'entrée à l'historique. */
+  function filtrer(cle: 'q' | 'pays', valeur: string) {
+    setParametres(
+      (p) => {
+        const suivants = new URLSearchParams(p)
+        if (valeur) suivants.set(cle, valeur)
+        else suivants.delete(cle)
+        return suivants
+      },
+      { replace: true },
+    )
+  }
 
   function rechercher(e: FormEvent) {
     e.preventDefault()
-    setFiltres((f) => ({ ...f, q: saisie }))
+    filtrer('q', saisie.trim())
   }
 
   const gestionnaire = utilisateur ? peutCreerConvention(utilisateur.profil) : false
@@ -58,7 +77,7 @@ export function ListePartenaires({ children, choisiId }: Props) {
           <div className="titre-page">
             <h1 id="titre-partenaires">Partenaires</h1>
             {gestionnaire && (
-              <Link to="/partenaires/nouveau" className="bouton">
+              <Link to={{ pathname: '/partenaires/nouveau', search: recherche }} className="bouton">
                 + Nouveau partenaire
               </Link>
             )}
@@ -75,8 +94,8 @@ export function ListePartenaires({ children, choisiId }: Props) {
             />
             <select
               aria-label="Filtrer par pays"
-              value={filtres.pays ?? ''}
-              onChange={(e) => setFiltres((f) => ({ ...f, pays: e.target.value || undefined }))}
+              value={paysFiltre}
+              onChange={(e) => filtrer('pays', e.target.value)}
             >
               <option value="">Pays : tous</option>
               {pays.map((p) => (
@@ -106,11 +125,19 @@ export function ListePartenaires({ children, choisiId }: Props) {
         ) : (
           <ul className="lignes">
             {partenaires.map((p) => (
-              <li key={p.id} className={`ligne-echeance${p.id === choisiId ? ' choisie' : ''}`}>
+              <li
+                key={p.id}
+                className={`ligne-echeance cliquable${p.id === choisiId ? ' choisie' : ''}`}
+                onClick={(e) => {
+                  if (!(e.target as HTMLElement).closest('a, button')) {
+                    naviguer({ pathname: `/partenaires/${p.id}`, search: recherche })
+                  }
+                }}
+              >
                 <div className="corps">
                   <div className="titre-ligne">
                     <Link
-                      to={`/partenaires/${p.id}`}
+                      to={{ pathname: `/partenaires/${p.id}`, search: recherche }}
                       className="lien-ligne"
                       aria-current={p.id === choisiId ? 'page' : undefined}
                     >

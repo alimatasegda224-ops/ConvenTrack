@@ -4,8 +4,8 @@
  * (3) ajout d'un engagement en moins de 2 minutes : trois champs, un bouton ;
  * activités réalisées (US-14) : type, date, nombre de bénéficiaires.
  */
-import { useEffect, useState, type FormEvent } from 'react'
-import { Link } from 'react-router'
+import { useEffect, useRef, useState, type FormEvent } from 'react'
+import { Link, useLocation } from 'react-router'
 import {
   ajouterActivite,
   ajouterEngagement,
@@ -25,6 +25,9 @@ import { LIBELLES_STATUT_ENGAGEMENT, LIBELLES_TYPE_ACTIVITE } from '../../compos
 import { Cercle, Coche, Triangle } from '../../composants/Icones'
 import { aujourdhui, dateFr } from '../../outils/dates'
 import { useSession } from '../../session/useSession'
+
+/** Temps laissé pour annuler un « réalisé » coché par erreur, avant l'envoi à l'API. */
+const DELAI_ANNULATION = 8000
 
 /** Groupes de l'écran, dans l'ordre d'urgence. */
 const GROUPES: { statut: StatutEngagementType; titre: string }[] = [
@@ -51,6 +54,23 @@ export function SuiviConvention({ id }: { id: number }) {
   const [ajout, setAjout] = useState(false)
   const [activitesOuvertes, setActivitesOuvertes] = useState(false)
   const [saisieActivite, setSaisieActivite] = useState(false)
+  const [filtre, setFiltre] = useState('')
+  // Retour à la liste avec sa recherche et son filtre.
+  const liste = { pathname: '/engagements', search: useLocation().search }
+  // « Réalisé » coché mais pas encore envoyé : on peut l'annuler pendant DELAI_ANNULATION.
+  const [enAttente, setEnAttente] = useState<Engagement | null>(null)
+  const envoi = useRef<{ minuteur: number; envoyer: () => void } | null>(null)
+
+  // En quittant la page, un « réalisé » encore annulable est envoyé tout de suite.
+  useEffect(
+    () => () => {
+      if (envoi.current) {
+        window.clearTimeout(envoi.current.minuteur)
+        envoi.current.envoyer()
+      }
+    },
+    [],
+  )
 
   useEffect(() => {
     if (!utilisateur) return
@@ -71,7 +91,7 @@ export function SuiviConvention({ id }: { id: number }) {
         <p className="message-erreur" role="alert">
           {erreur}
         </p>
-        <Link to="/engagements">← Mes conventions</Link>
+        <Link to={liste}>← Mes conventions</Link>
       </section>
     )
   }
@@ -82,148 +102,215 @@ export function SuiviConvention({ id }: { id: number }) {
     setSuivi((s) => s && { ...s, engagements: s.engagements.map((x) => (x.id === e.id ? e : x)) })
   }
 
-  async function realiser(e: Engagement) {
-    if (!utilisateur) return
-    try {
-      remplacer(await marquerRealise(c.id, e.id, utilisateur))
-      setMessage(`Engagement « ${e.description} » marqué réalisé.`)
-    } catch (err) {
-      setMessage(err instanceof Error ? err.message : 'La mise à jour a échoué.')
-    }
+  /** Envoie tout de suite le « réalisé » en attente, s'il y en a un. */
+  function envoyerEnAttente() {
+    if (!envoi.current) return
+    window.clearTimeout(envoi.current.minuteur)
+    envoi.current.envoyer()
   }
 
+  /**
+   * Coche « réalisé » : l'écran change tout de suite, mais l'envoi à l'API attend
+   * DELAI_ANNULATION, le temps de pouvoir annuler une erreur de doigt.
+   */
+  function realiser(e: Engagement) {
+    if (!utilisateur) return
+    envoyerEnAttente()
+    remplacer({ ...e, statut: 'REALISE' })
+    setEnAttente(e)
+    setMessage(`Engagement « ${e.description} » marqué réalisé.`)
+    const u = utilisateur
+    const envoyer = () => {
+      envoi.current = null
+      setEnAttente((x) => (x?.id === e.id ? null : x))
+      marquerRealise(c.id, e.id, u)
+        .then(remplacer)
+        .catch((err: unknown) => {
+          remplacer(e)
+          setMessage(err instanceof Error ? err.message : 'La mise à jour a échoué.')
+        })
+    }
+    envoi.current = { minuteur: window.setTimeout(envoyer, DELAI_ANNULATION), envoyer }
+  }
+
+  /** Annule le « réalisé » en attente : rien n'a été envoyé, l'engagement revient tel quel. */
+  function annulerRealise() {
+    if (!envoi.current || !enAttente) return
+    window.clearTimeout(envoi.current.minuteur)
+    envoi.current = null
+    remplacer(enAttente)
+    setMessage(`Annulé : « ${enAttente.description} » n'est pas marqué réalisé.`)
+    setEnAttente(null)
+  }
+
+  const recherche = filtre.trim().toLowerCase()
+  const visibles = engagements.filter(
+    (e) => !recherche || `${e.partieConcernee} ${e.description}`.toLowerCase().includes(recherche),
+  )
+
   return (
-    <section className="page-mobile">
-      <nav className="fil-ariane" aria-label="Fil d'Ariane">
-        <Link to="/engagements">← Mes conventions</Link>
-        <span aria-hidden="true">›</span>
-        <span>{c.reference}</span>
-      </nav>
-      <div>
+    <section className="page-engagements">
+      <div className="tete-engagements">
+        <nav className="fil-ariane" aria-label="Fil d'Ariane">
+          <Link to={liste}>← Mes conventions</Link>
+          <span aria-hidden="true">›</span>
+          <span>{c.reference}</span>
+        </nav>
         <h1>Engagements</h1>
         <p className="discret">{c.intitule}</p>
       </div>
 
-      {message && (
-        <p className="message-succes" role="status">
-          <Coche />
-          {message}
-        </p>
-      )}
+      <div className="colonne-engagements">
+        {message && (
+          <div className="message-succes" role="status">
+            <Coche />
+            <span className="texte-message">{message}</span>
+            {enAttente && (
+              <button type="button" className="bouton-tertiaire" onClick={annulerRealise}>
+                Annuler
+              </button>
+            )}
+          </div>
+        )}
 
-      {engagements.length === 0 ? (
-        <div className="etat-vide">
-          <p className="titre-vide">Aucun engagement enregistré</p>
-          <p>Ajoutez ceux que prévoit la convention : partie, description et échéance.</p>
-        </div>
-      ) : (
-        GROUPES.map(({ statut, titre }) => {
-          const liste = engagements.filter((e) => e.statut === statut)
-          if (liste.length === 0) return null
-          return (
-            <section key={statut} className="groupe-engagements" aria-label={titre}>
-              <h2>
-                {titre} · {liste.length}
-              </h2>
-              <ul className="tuiles">
-                {liste.map((e) => (
-                  <li key={e.id} className={`engagement${statut === 'REALISE' ? ' realise' : ''}`}>
-                    {e.statut === 'REALISE' ? (
-                      <span className="case-cochee" aria-hidden="true">
-                        <Coche taille={22} />
+        {engagements.length > 0 && (
+          <input
+            type="search"
+            aria-label="Rechercher un engagement"
+            placeholder="Rechercher un engagement : partie, description…"
+            value={filtre}
+            onChange={(e) => setFiltre(e.target.value)}
+          />
+        )}
+
+        {engagements.length > 0 && visibles.length === 0 && (
+          <p className="discret">
+            Aucun engagement ne correspond à « {filtre} ».{' '}
+            <button type="button" className="lien bouton-lien" onClick={() => setFiltre('')}>
+              Effacer la recherche
+            </button>
+          </p>
+        )}
+
+        {engagements.length === 0 ? (
+          <div className="etat-vide">
+            <p className="titre-vide">Aucun engagement enregistré</p>
+            <p>Ajoutez ceux que prévoit la convention : partie, description et échéance.</p>
+          </div>
+        ) : (
+          GROUPES.map(({ statut, titre }) => {
+            const liste = visibles.filter((e) => e.statut === statut)
+            if (liste.length === 0) return null
+            return (
+              <section key={statut} className="groupe-engagements" aria-label={titre}>
+                <h2>
+                  {titre} · {liste.length}
+                </h2>
+                <ul className="tuiles">
+                  {liste.map((e) => (
+                    <li
+                      key={e.id}
+                      className={`engagement${statut === 'REALISE' ? ' realise' : ''}`}
+                    >
+                      {e.statut === 'REALISE' ? (
+                        <span className="case-cochee" aria-hidden="true">
+                          <Coche taille={22} />
+                        </span>
+                      ) : (
+                        <button
+                          type="button"
+                          className="case-ronde"
+                          aria-label={`Marquer réalisé : ${e.description}`}
+                          onClick={() => realiser(e)}
+                        >
+                          <Coche taille={22} />
+                        </button>
+                      )}
+                      <span className="corps">
+                        <strong>
+                          {e.partieConcernee} : {e.description}
+                        </strong>
+                        <span className="meta">échéance {dateFr(e.echeance)}</span>
+                        <StatutEngagement statut={e.statut} />
                       </span>
-                    ) : (
-                      <button
-                        type="button"
-                        className="case-ronde"
-                        aria-label={`Marquer réalisé : ${e.description}`}
-                        onClick={() => void realiser(e)}
-                      >
-                        <Coche taille={22} />
-                      </button>
-                    )}
-                    <span className="corps">
-                      <strong>
-                        {e.partieConcernee} : {e.description}
-                      </strong>
-                      <span className="meta">échéance {dateFr(e.echeance)}</span>
-                      <StatutEngagement statut={e.statut} />
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          )
-        })
-      )}
-
-      {ajout ? (
-        <FormulaireEngagement
-          parties={['2iE', ...c.partenaires.map((p) => p.nom)]}
-          conventionId={c.id}
-          utilisateur={utilisateur}
-          onAnnuler={() => setAjout(false)}
-          onAjoute={(e) => {
-            setSuivi(
-              (s) =>
-                s && {
-                  ...s,
-                  engagements: [...s.engagements, e].sort((a, b) =>
-                    a.echeance.localeCompare(b.echeance),
-                  ),
-                },
+                    </li>
+                  ))}
+                </ul>
+              </section>
             )
-            setAjout(false)
-            setMessage('Engagement ajouté.')
-          }}
-        />
-      ) : (
+          })
+        )}
+      </div>
+
+      <div className="colonne-actions">
+        {ajout ? (
+          <FormulaireEngagement
+            parties={['2iE', ...c.partenaires.map((p) => p.nom)]}
+            conventionId={c.id}
+            utilisateur={utilisateur}
+            onAnnuler={() => setAjout(false)}
+            onAjoute={(e) => {
+              setSuivi(
+                (s) =>
+                  s && {
+                    ...s,
+                    engagements: [...s.engagements, e].sort((a, b) =>
+                      a.echeance.localeCompare(b.echeance),
+                    ),
+                  },
+              )
+              setAjout(false)
+              setMessage('Engagement ajouté.')
+            }}
+          />
+        ) : (
+          <button
+            type="button"
+            className="bouton bouton-large"
+            onClick={() => {
+              setMessage(null)
+              setAjout(true)
+            }}
+          >
+            + Ajouter un engagement
+          </button>
+        )}
+
+        {saisieActivite ? (
+          <FormulaireActivite
+            conventionId={c.id}
+            utilisateur={utilisateur}
+            onAnnuler={() => setSaisieActivite(false)}
+            onAjoutee={(a) => {
+              setSuivi((s) => s && { ...s, activites: [a, ...s.activites] })
+              setSaisieActivite(false)
+              setActivitesOuvertes(true)
+              setMessage('Activité enregistrée.')
+            }}
+          />
+        ) : (
+          <button
+            type="button"
+            className="bouton-secondaire bouton-large"
+            onClick={() => {
+              setMessage(null)
+              setSaisieActivite(true)
+            }}
+          >
+            + Enregistrer une activité réalisée
+          </button>
+        )}
+
         <button
           type="button"
-          className="bouton bouton-large"
-          onClick={() => {
-            setMessage(null)
-            setAjout(true)
-          }}
+          className="bouton-tertiaire bouton-large"
+          aria-expanded={activitesOuvertes}
+          onClick={() => setActivitesOuvertes((o) => !o)}
         >
-          + Ajouter un engagement
+          Activités réalisées ({activites.length}) {activitesOuvertes ? '▾' : '▸'}
         </button>
-      )}
-
-      {saisieActivite ? (
-        <FormulaireActivite
-          conventionId={c.id}
-          utilisateur={utilisateur}
-          onAnnuler={() => setSaisieActivite(false)}
-          onAjoutee={(a) => {
-            setSuivi((s) => s && { ...s, activites: [a, ...s.activites] })
-            setSaisieActivite(false)
-            setActivitesOuvertes(true)
-            setMessage('Activité enregistrée.')
-          }}
-        />
-      ) : (
-        <button
-          type="button"
-          className="bouton-secondaire bouton-large"
-          onClick={() => {
-            setMessage(null)
-            setSaisieActivite(true)
-          }}
-        >
-          + Enregistrer une activité réalisée
-        </button>
-      )}
-
-      <button
-        type="button"
-        className="bouton-tertiaire bouton-large"
-        aria-expanded={activitesOuvertes}
-        onClick={() => setActivitesOuvertes((o) => !o)}
-      >
-        Activités réalisées ({activites.length}) {activitesOuvertes ? '▾' : '▸'}
-      </button>
-      {activitesOuvertes && <ListeActivites activites={activites} />}
+        {activitesOuvertes && <ListeActivites activites={activites} />}
+      </div>
     </section>
   )
 }

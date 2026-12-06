@@ -100,6 +100,12 @@ export function Echeances() {
     setSucces(null)
     setChoisieId(c.id)
     setFocus(avecFocus)
+    // Écran étroit : le détail est sous la liste, on l'amène à l'écran.
+    if (window.matchMedia?.('(max-width: 1023px)').matches) {
+      requestAnimationFrame(() =>
+        document.getElementById('detail-echeance')?.scrollIntoView({ behavior: 'smooth' }),
+      )
+    }
   }
 
   function renouvele(c: Convention) {
@@ -188,7 +194,8 @@ export function Echeances() {
                       ecart={joursEntre(jour, c.dateFin)}
                       expiree={expirees}
                       choisie={c.id === choisie?.id}
-                      onChoisir={() => choisir(c, true)}
+                      onVoir={() => choisir(c, false)}
+                      onRenouveler={() => choisir(c, true)}
                     />
                   ))}
                 </ul>
@@ -200,6 +207,7 @@ export function Echeances() {
 
       <section
         className={`volet-detail${choisieId !== null ? ' choisi' : ''}`}
+        id="detail-echeance"
         aria-label="Détail de la convention"
       >
         {choisie && (
@@ -223,18 +231,35 @@ interface PropsLigne {
   ecart: number
   expiree: boolean
   choisie: boolean
-  onChoisir: () => void
+  /** Affiche le détail à droite. */
+  onVoir: () => void
+  /** Affiche le détail et place le curseur dans le formulaire de renouvellement. */
+  onRenouveler: () => void
 }
 
-function LigneEcheance({ c, ecart, expiree, choisie, onChoisir }: PropsLigne) {
+function LigneEcheance({ c, ecart, expiree, choisie, onVoir, onRenouveler }: PropsLigne) {
   const urgent = !expiree && ecart < URGENT
   return (
-    <li className={`ligne-echeance${choisie ? ' choisie' : ''}`}>
+    // Un clic n'importe où sur la ligne affiche le détail ; au clavier, c'est le bouton de l'intitulé.
+    <li
+      className={`ligne-echeance cliquable${choisie ? ' choisie' : ''}`}
+      onClick={(e) => {
+        if (!(e.target as HTMLElement).closest('a, button')) onVoir()
+      }}
+    >
       <div className="corps">
         <Link to={`/conventions/${c.id}`}>{c.reference}</Link>
         <div className="titre-ligne">
           {c.confidentielle && <Cadenas />}
-          <span>{c.intitule}</span>
+          <button
+            type="button"
+            className="choix-ligne"
+            aria-current={choisie ? 'true' : undefined}
+            aria-controls="detail-echeance"
+            onClick={onVoir}
+          >
+            {c.intitule}
+          </button>
         </div>
         <div className="meta">
           {partenaires(c)} · fin le <span>{dateFr(c.dateFin)}</span>
@@ -251,14 +276,9 @@ function LigneEcheance({ c, ecart, expiree, choisie, onChoisir }: PropsLigne) {
             className="bouton-secondaire"
             aria-label={`Renouveler ${c.reference}`}
             aria-controls="formulaire-renouvellement"
-            onClick={onChoisir}
+            onClick={onRenouveler}
           >
             Renouveler
-          </button>
-        )}
-        {expiree && (
-          <button type="button" className="bouton-tertiaire" onClick={onChoisir}>
-            Voir le détail
           </button>
         )}
       </div>

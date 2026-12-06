@@ -801,6 +801,8 @@ td.vide {
   display: flex;
   gap: 4px;
   overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
   border-bottom: 1px solid var(--filet);
   font-size: 14px;
 }
@@ -808,7 +810,6 @@ td.vide {
   display: flex;
   align-items: center;
   gap: 8px;
-  margin-bottom: -1px;
   padding: 8px 12px 10px;
   border: 0;
   border-bottom: 3px solid transparent;
@@ -1133,6 +1134,25 @@ td.vide {
   border-left: 3px solid transparent;
   border-bottom: 1px solid rgb(217 210 197 / 0.6);
 }
+.ligne-echeance.cliquable {
+  cursor: pointer;
+}
+.choix-ligne {
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.choix-ligne:hover {
+  color: var(--laterite);
+  text-decoration: underline;
+}
 .ligne-echeance:hover {
   background: rgb(255 255 255 / 0.6);
 }
@@ -1449,6 +1469,11 @@ td.vide {
 .cycle li.franchie .jalon {
   border-color: var(--encre);
   background: var(--encre);
+  color: var(--blanc);
+}
+.cycle li.franchie .jalon .icone {
+  color: var(--blanc);
+  vertical-align: 0;
 }
 .cycle li.courante .jalon {
   border: 3px solid var(--laterite);
@@ -1721,6 +1746,68 @@ td.vide {
   margin: 0;
   padding: 0;
   list-style: none;
+}
+.grille-tuiles {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+}
+.grille-tuiles .tuile {
+  height: 100%;
+}
+.filtres .onglet {
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
+  background: var(--blanc);
+}
+.filtres .onglet[aria-pressed='true'] {
+  border-color: var(--laterite);
+  background: var(--laterite-claire);
+}
+.filtres .onglet .icone {
+  color: var(--laterite);
+}
+/* Suivi d'une convention : engagements à gauche, actions et activités à droite. */
+.page-engagements {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 20px;
+}
+.colonne-engagements,
+.colonne-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .page-engagements {
+    grid-template-columns: minmax(0, 3fr) minmax(320px, 2fr);
+    align-items: start;
+    gap: 20px 32px;
+  }
+  .tete-engagements {
+    grid-column: 1 / -1;
+  }
+  .colonne-actions {
+    position: sticky;
+    top: calc(var(--hauteur-barre) + 20px);
+  }
+}
+.message-succes .texte-message {
+  flex: 1;
+}
+.message-succes .bouton-tertiaire {
+  min-height: 32px;
+  margin: -6px 0;
+  color: var(--laterite);
+}
+.bouton-lien {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
 }
 .tuile {
   display: flex;

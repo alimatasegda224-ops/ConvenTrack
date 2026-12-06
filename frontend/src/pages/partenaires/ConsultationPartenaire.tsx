@@ -10,7 +10,10 @@ import { useSession } from '../../session/useSession'
 
 export function ConsultationPartenaire({ id }: { id: number }) {
   const { utilisateur } = useSession()
-  const cree = Boolean((useLocation().state as { cree?: boolean } | null)?.cree)
+  const { state, pathname, search } = useLocation()
+  const cree = Boolean((state as { cree?: boolean } | null)?.cree)
+  /** Retour vers la liste avec les mêmes filtres. */
+  const liste = { pathname: '/partenaires', search }
   const [fiche, setFiche] = useState<FichePartenaire | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -42,7 +45,7 @@ export function ConsultationPartenaire({ id }: { id: number }) {
   return (
     <section className="fiche">
       <nav className="fil-ariane" aria-label="Fil d'Ariane">
-        <Link to="/partenaires">← Partenaires</Link>
+        <Link to={liste}>← Partenaires</Link>
         <span aria-hidden="true">›</span>
         <span>{p.sigle || p.nom}</span>
       </nav>
@@ -86,7 +89,12 @@ export function ConsultationPartenaire({ id }: { id: number }) {
                   {conventions.map((c) => (
                     <tr key={c.id}>
                       <td>
-                        <Link to={`/conventions/${c.id}`}>{c.reference}</Link>
+                        <Link
+                          to={`/conventions/${c.id}`}
+                          state={{ retour: { chemin: pathname + search, libelle: p.nom } }}
+                        >
+                          {c.reference}
+                        </Link>
                       </td>
                       <td>
                         <span className="intitule-ligne">
