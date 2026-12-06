@@ -42,7 +42,10 @@ export function ListePartenaires() {
   return (
     <section>
       <div className="titre-page">
-        <h1>Partenaires</h1>
+        <div>
+          <h1>Partenaires</h1>
+          <p className="discret">Universités, entreprises et organismes liés à l'Institut.</p>
+        </div>
         {gestionnaire && (
           <Link to="/partenaires/nouveau" className="bouton">
             + Nouveau partenaire
@@ -64,7 +67,7 @@ export function ListePartenaires() {
           value={filtres.pays ?? ''}
           onChange={(e) => setFiltres((f) => ({ ...f, pays: e.target.value || undefined }))}
         >
-          <option value="">Pays</option>
+          <option value="">Pays : tous</option>
           {pays.map((p) => (
             <option key={p}>{p}</option>
           ))}
@@ -85,13 +88,14 @@ export function ListePartenaires() {
 
       <div className="tableau-defilant">
         <table>
+          <caption className="visuellement-cache">Liste des partenaires</caption>
           <thead>
             <tr>
-              <th>Nom</th>
-              <th>Sigle</th>
-              <th>Type</th>
-              <th>Pays</th>
-              <th>Ville</th>
+              <th scope="col">Nom</th>
+              <th scope="col">Sigle</th>
+              <th scope="col">Type</th>
+              <th scope="col">Pays</th>
+              <th scope="col">Ville</th>
             </tr>
           </thead>
           <tbody>
@@ -109,7 +113,8 @@ export function ListePartenaires() {
             {partenaires.length === 0 && (
               <tr>
                 <td colSpan={5} className="vide">
-                  Aucun partenaire ne correspond à ces critères.
+                  Aucun partenaire ne correspond à ces critères. Vérifiez l'orthographe ou retirez
+                  le filtre de pays.
                 </td>
               </tr>
             )}

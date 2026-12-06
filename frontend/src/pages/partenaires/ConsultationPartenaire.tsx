@@ -4,6 +4,7 @@ import { Link, useLocation } from 'react-router'
 import { ErreurAppel, lirePartenaire } from '../../api/client'
 import type { FichePartenaire } from '../../api/types'
 import { BadgeStatut } from '../../composants/BadgeStatut'
+import { Cadenas, Coche } from '../../composants/Icones'
 import { dateFr } from '../../outils/dates'
 import { useSession } from '../../session/useSession'
 
@@ -26,7 +27,7 @@ export function ConsultationPartenaire({ id }: { id: number }) {
 
   if (erreur) {
     return (
-      <section>
+      <section className="pile">
         <h1>Fiche partenaire</h1>
         <p className="message-erreur" role="alert">
           {erreur}
@@ -35,69 +36,103 @@ export function ConsultationPartenaire({ id }: { id: number }) {
       </section>
     )
   }
-  if (!fiche) return <p>Chargement…</p>
+  if (!fiche) return <p className="chargement">Chargement de la fiche…</p>
   const { partenaire: p, conventions } = fiche
 
   return (
-    <section>
-      <Link to="/partenaires">← Partenaires</Link>
-      <h1>Fiche partenaire</h1>
+    <section className="fiche">
+      <nav className="fil-ariane" aria-label="Fil d'Ariane">
+        <Link to="/partenaires">← Partenaires</Link>
+        <span aria-hidden="true">›</span>
+        <span>{p.sigle || p.nom}</span>
+      </nav>
+      <div className="entete-fiche">
+        <div>
+          <h1 className="surtitre-page">Fiche partenaire</h1>
+          <h2>
+            {p.nom}
+            {p.sigle && ` (${p.sigle})`}
+          </h2>
+          <p className="partenaires-fiche">
+            {p.typeOrganisation} · {[p.ville, p.pays].filter(Boolean).join(', ')}
+          </p>
+        </div>
+      </div>
       {cree && (
         <p className="message-succes" role="status">
+          <Coche />
           Partenaire enregistré.
         </p>
       )}
-      <h2>
-        {p.nom}
-        {p.sigle && ` (${p.sigle})`}
-      </h2>
 
-      <dl className="details">
-        <dt>Type d'organisation</dt>
-        <dd>{p.typeOrganisation}</dd>
-        <dt>Pays</dt>
-        <dd>{p.pays}</dd>
-        <dt>Ville</dt>
-        <dd>{p.ville || '—'}</dd>
-        <dt>Site web</dt>
-        <dd>{p.siteWeb || '—'}</dd>
-        <dt>Contact(s)</dt>
-        <dd className="texte-multiligne">{p.contacts || '—'}</dd>
-      </dl>
-
-      <h2>Conventions ({conventions.length})</h2>
-      {conventions.length === 0 ? (
-        <p>Aucune convention avec ce partenaire.</p>
-      ) : (
-        <div className="tableau-defilant">
-          <table>
-            <thead>
-              <tr>
-                <th>Référence</th>
-                <th>Intitulé</th>
-                <th>Type</th>
-                <th>Statut</th>
-                <th>Fin</th>
-              </tr>
-            </thead>
-            <tbody>
-              {conventions.map((c) => (
-                <tr key={c.id}>
-                  <td>
-                    <Link to={`/conventions/${c.id}`}>{c.reference}</Link>
-                  </td>
-                  <td>{c.intitule}</td>
-                  <td>{c.type}</td>
-                  <td>
-                    <BadgeStatut statut={c.statut} />
-                  </td>
-                  <td>{dateFr(c.dateFin)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="deux-colonnes">
+        <div className="carte">
+          <h2>Conventions ({conventions.length})</h2>
+          {conventions.length === 0 ? (
+            <p className="discret">Aucune convention avec ce partenaire.</p>
+          ) : (
+            <div className="tableau-defilant">
+              <table>
+                <caption className="visuellement-cache">Conventions du partenaire</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Référence</th>
+                    <th scope="col">Intitulé</th>
+                    <th scope="col">Fin</th>
+                    <th scope="col">Statut</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {conventions.map((c) => (
+                    <tr key={c.id}>
+                      <td>
+                        <Link to={`/conventions/${c.id}`}>{c.reference}</Link>
+                      </td>
+                      <td>
+                        <span className="intitule-ligne">
+                          {c.confidentielle && <Cadenas />}
+                          {c.intitule}
+                        </span>
+                        <span className="pays-ligne">{c.type}</span>
+                      </td>
+                      <td>{c.dateFin ? dateFr(c.dateFin) : 'Non fixée'}</td>
+                      <td>
+                        <BadgeStatut statut={c.statut} />
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-      )}
+
+        <div className="carte">
+          <h2>Contacts</h2>
+          <dl className="details">
+            <div className="pleine-largeur">
+              <dt>Contact(s)</dt>
+              <dd className="texte-multiligne">{p.contacts || '—'}</dd>
+            </div>
+            <div>
+              <dt>Type d'organisation</dt>
+              <dd>{p.typeOrganisation}</dd>
+            </div>
+            <div>
+              <dt>Pays</dt>
+              <dd>{p.pays}</dd>
+            </div>
+            <div>
+              <dt>Ville</dt>
+              <dd>{p.ville || '—'}</dd>
+            </div>
+            <div className="pleine-largeur">
+              <dt>Site web</dt>
+              <dd>{p.siteWeb || '—'}</dd>
+            </div>
+          </dl>
+        </div>
+      </div>
     </section>
   )
 }

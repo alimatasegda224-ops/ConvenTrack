@@ -16,13 +16,32 @@ import {
 import type {
   Activite,
   Engagement,
+  StatutEngagement as StatutEngagementType,
   SuiviConvention as Suivi,
   TypeActivite,
   Utilisateur,
 } from '../../api/types'
 import { LIBELLES_STATUT_ENGAGEMENT, LIBELLES_TYPE_ACTIVITE } from '../../composants/libelles'
+import { Cercle, Coche, Triangle } from '../../composants/Icones'
 import { aujourdhui, dateFr } from '../../outils/dates'
 import { useSession } from '../../session/useSession'
+
+/** Groupes de l'écran, dans l'ordre d'urgence. */
+const GROUPES: { statut: StatutEngagementType; titre: string }[] = [
+  { statut: 'EN_RETARD', titre: 'En retard' },
+  { statut: 'A_REALISER', titre: 'À réaliser' },
+  { statut: 'REALISE', titre: 'Réalisés' },
+]
+
+/** Statut d'un engagement : une forme et un mot. */
+function StatutEngagement({ statut }: { statut: StatutEngagementType }) {
+  return (
+    <span className={`statut-engagement statut-${statut.toLowerCase()}`}>
+      {statut === 'EN_RETARD' ? <Triangle /> : statut === 'REALISE' ? <Coche /> : <Cercle />}
+      {LIBELLES_STATUT_ENGAGEMENT[statut]}
+    </span>
+  )
+}
 
 export function SuiviConvention({ id }: { id: number }) {
   const { utilisateur } = useSession()
@@ -56,7 +75,7 @@ export function SuiviConvention({ id }: { id: number }) {
       </section>
     )
   }
-  if (!suivi) return <p>Chargement…</p>
+  if (!suivi) return <p className="chargement">Chargement des engagements…</p>
   const { convention: c, engagements, activites } = suivi
 
   function remplacer(e: Engagement) {
@@ -75,44 +94,67 @@ export function SuiviConvention({ id }: { id: number }) {
 
   return (
     <section className="page-mobile">
-      <p className="fil-ariane">
-        <Link to="/engagements">Mes conventions</Link> ▸ {c.reference}
-      </p>
-      <h1>Engagements</h1>
-      <p className="discret">{c.intitule}</p>
+      <nav className="fil-ariane" aria-label="Fil d'Ariane">
+        <Link to="/engagements">← Mes conventions</Link>
+        <span aria-hidden="true">›</span>
+        <span>{c.reference}</span>
+      </nav>
+      <div>
+        <h1>Engagements</h1>
+        <p className="discret">{c.intitule}</p>
+      </div>
 
       {message && (
         <p className="message-succes" role="status">
+          <Coche />
           {message}
         </p>
       )}
 
       {engagements.length === 0 ? (
-        <p>Aucun engagement enregistré.</p>
+        <div className="etat-vide">
+          <p className="titre-vide">Aucun engagement enregistré</p>
+          <p>Ajoutez ceux que prévoit la convention : partie, description et échéance.</p>
+        </div>
       ) : (
-        <ul className="tuiles">
-          {engagements.map((e) => (
-            <li key={e.id} className="tuile">
-              <strong>
-                {e.partieConcernee} : {e.description}
-              </strong>
-              <span>échéance {dateFr(e.echeance)}</span>
-              <span className={`pastille-statut statut-${e.statut.toLowerCase()}`}>
-                {LIBELLES_STATUT_ENGAGEMENT[e.statut]}
-              </span>
-              {e.statut !== 'REALISE' && (
-                <button
-                  type="button"
-                  className="bouton-secondaire"
-                  aria-label={`Marquer réalisé : ${e.description}`}
-                  onClick={() => void realiser(e)}
-                >
-                  Marquer réalisé
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        GROUPES.map(({ statut, titre }) => {
+          const liste = engagements.filter((e) => e.statut === statut)
+          if (liste.length === 0) return null
+          return (
+            <section key={statut} className="groupe-engagements" aria-label={titre}>
+              <h2>
+                {titre} · {liste.length}
+              </h2>
+              <ul className="tuiles">
+                {liste.map((e) => (
+                  <li key={e.id} className={`engagement${statut === 'REALISE' ? ' realise' : ''}`}>
+                    {e.statut === 'REALISE' ? (
+                      <span className="case-cochee" aria-hidden="true">
+                        <Coche taille={22} />
+                      </span>
+                    ) : (
+                      <button
+                        type="button"
+                        className="case-ronde"
+                        aria-label={`Marquer réalisé : ${e.description}`}
+                        onClick={() => void realiser(e)}
+                      >
+                        <Coche taille={22} />
+                      </button>
+                    )}
+                    <span className="corps">
+                      <strong>
+                        {e.partieConcernee} : {e.description}
+                      </strong>
+                      <span className="meta">échéance {dateFr(e.echeance)}</span>
+                      <StatutEngagement statut={e.statut} />
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )
+        })
       )}
 
       {ajout ? (
@@ -163,7 +205,7 @@ export function SuiviConvention({ id }: { id: number }) {
       ) : (
         <button
           type="button"
-          className="bouton bouton-large"
+          className="bouton-secondaire bouton-large"
           onClick={() => {
             setMessage(null)
             setSaisieActivite(true)
@@ -175,7 +217,7 @@ export function SuiviConvention({ id }: { id: number }) {
 
       <button
         type="button"
-        className="bouton-secondaire bouton-large"
+        className="bouton-tertiaire bouton-large"
         aria-expanded={activitesOuvertes}
         onClick={() => setActivitesOuvertes((o) => !o)}
       >
@@ -232,20 +274,20 @@ function FormulaireEngagement({
   return (
     <form className="formulaire-mobile" onSubmit={soumettre} noValidate>
       <h2>Nouvel engagement</h2>
-      <label htmlFor="engagement-partie">Partie qui s'engage *</label>
+      <label htmlFor="engagement-partie">Partie qui s'engage</label>
       <select id="engagement-partie" value={partie} onChange={(e) => setPartie(e.target.value)}>
         {parties.map((p) => (
           <option key={p}>{p}</option>
         ))}
       </select>
-      <label htmlFor="engagement-description">Description *</label>
+      <label htmlFor="engagement-description">Description</label>
       <input
         id="engagement-description"
         value={description}
         placeholder="Ex. : accueillir 2 doctorants"
         onChange={(e) => setDescription(e.target.value)}
       />
-      <label htmlFor="engagement-echeance">Échéance *</label>
+      <label htmlFor="engagement-echeance">Échéance</label>
       <input
         id="engagement-echeance"
         type="date"
@@ -260,7 +302,7 @@ function FormulaireEngagement({
       <button type="submit" className="bouton bouton-large" disabled={envoiEnCours}>
         Ajouter
       </button>
-      <button type="button" className="bouton-secondaire bouton-large" onClick={onAnnuler}>
+      <button type="button" className="bouton-tertiaire bouton-large" onClick={onAnnuler}>
         Annuler
       </button>
     </form>
@@ -271,7 +313,7 @@ const TYPES_ACTIVITE = Object.keys(LIBELLES_TYPE_ACTIVITE) as TypeActivite[]
 
 /** Liste des activités déjà réalisées (US-14), la plus récente d'abord. */
 function ListeActivites({ activites }: { activites: Activite[] }) {
-  if (activites.length === 0) return <p>Aucune activité enregistrée.</p>
+  if (activites.length === 0) return <p className="discret">Aucune activité enregistrée.</p>
   return (
     <ul className="tuiles">
       {activites.map((a) => (
@@ -346,7 +388,7 @@ function FormulaireActivite({ conventionId, utilisateur, onAnnuler, onAjoutee }:
   return (
     <form className="formulaire-mobile" onSubmit={soumettre} noValidate>
       <h2>Enregistrer une activité réalisée</h2>
-      <label htmlFor="activite-type">Type *</label>
+      <label htmlFor="activite-type">Type</label>
       <select
         id="activite-type"
         value={type}
@@ -358,7 +400,7 @@ function FormulaireActivite({ conventionId, utilisateur, onAnnuler, onAjoutee }:
           </option>
         ))}
       </select>
-      <label htmlFor="activite-date">Date de réalisation *</label>
+      <label htmlFor="activite-date">Date de réalisation</label>
       <input
         id="activite-date"
         type="date"
@@ -366,14 +408,16 @@ function FormulaireActivite({ conventionId, utilisateur, onAnnuler, onAjoutee }:
         value={date}
         onChange={(e) => setDate(e.target.value)}
       />
-      <label htmlFor="activite-description">Description</label>
+      <label htmlFor="activite-description">
+        Description <span className="facultatif">(facultatif)</span>
+      </label>
       <input
         id="activite-description"
         value={description}
         placeholder="Ex. : stage de terrain"
         onChange={(e) => setDescription(e.target.value)}
       />
-      <label htmlFor="activite-beneficiaires">Nombre de bénéficiaires *</label>
+      <label htmlFor="activite-beneficiaires">Nombre de bénéficiaires</label>
       <input
         id="activite-beneficiaires"
         type="number"
@@ -382,6 +426,7 @@ function FormulaireActivite({ conventionId, utilisateur, onAnnuler, onAjoutee }:
         value={beneficiaires}
         onChange={(e) => setBeneficiaires(e.target.value)}
       />
+      <small className="aide-champ">Un nombre seulement : on n'enregistre jamais de noms.</small>
       {erreur && (
         <p className="message-erreur" role="alert">
           {erreur}
@@ -390,7 +435,7 @@ function FormulaireActivite({ conventionId, utilisateur, onAnnuler, onAjoutee }:
       <button type="submit" className="bouton bouton-large" disabled={envoiEnCours}>
         Enregistrer l'activité
       </button>
-      <button type="button" className="bouton-secondaire bouton-large" onClick={onAnnuler}>
+      <button type="button" className="bouton-tertiaire bouton-large" onClick={onAnnuler}>
         Annuler
       </button>
     </form>

@@ -9,6 +9,7 @@ import { Navigate, useNavigate } from 'react-router'
 import { ErreurAppel } from '../api/client'
 import { pageAccueil } from '../session/droits'
 import { useSession } from '../session/useSession'
+import { Alerte, Logo, Rouage } from '../composants/Icones'
 
 export function Connexion() {
   const { utilisateur, connecter } = useSession()
@@ -17,6 +18,7 @@ export function Connexion() {
   const [motDePasse, setMotDePasse] = useState('')
   const [erreur, setErreur] = useState<string | null>(null)
   const [enCours, setEnCours] = useState(false)
+  const [voir, setVoir] = useState(false)
 
   // Déjà connecté : pas besoin de se reconnecter.
   if (utilisateur) return <Navigate to={pageAccueil(utilisateur.profil)} replace />
@@ -41,43 +43,125 @@ export function Connexion() {
   }
 
   return (
-    <main className="page-connexion">
-      <form className="carte-connexion" onSubmit={soumettre}>
-        <h1>ConvenTrack</h1>
-        <p className="sous-titre">Conventions et partenariats · DCEFC</p>
-
-        <label htmlFor="identifiant">Identifiant</label>
-        <input
-          id="identifiant"
-          name="identifiant"
-          autoComplete="username"
-          required
-          autoFocus
-          value={identifiant}
-          onChange={(e) => setIdentifiant(e.target.value)}
-        />
-
-        <label htmlFor="mot-de-passe">Mot de passe</label>
-        <input
-          id="mot-de-passe"
-          name="mot-de-passe"
-          type="password"
-          autoComplete="current-password"
-          required
-          value={motDePasse}
-          onChange={(e) => setMotDePasse(e.target.value)}
-        />
-
-        {erreur && (
-          <p className="message-erreur" role="alert">
-            {erreur}
+    <div className="page-connexion">
+      <aside className="panneau-identite">
+        <Tissage />
+        <div className="marque">
+          <Logo taille={32} />
+          ConvenTrack
+        </div>
+        <div>
+          <p className="surtitre">DCEFC · 2iE Ouagadougou</p>
+          <h1 className="accroche">
+            Chaque convention,
+            <br />
+            suivie jusqu'à son terme.
+          </h1>
+          <p className="presentation">
+            Échéances, renouvellements et engagements des partenariats de l'Institut, réunis au même
+            endroit.
           </p>
-        )}
+        </div>
+        <dl className="chiffres-identite">
+          <div>
+            <dt>Alerte</dt>
+            <dd>Échéances</dd>
+          </div>
+          <div>
+            <dt>Préremplissage</dt>
+            <dd>Par l'IA</dd>
+          </div>
+          <div>
+            <dt>Accès</dt>
+            <dd>Par profil</dd>
+          </div>
+        </dl>
+      </aside>
 
-        <button type="submit" disabled={enCours || !identifiant || !motDePasse}>
-          {enCours ? 'Connexion…' : 'Se connecter'}
-        </button>
-      </form>
-    </main>
+      <main className="volet-connexion">
+        <form className="formulaire-connexion" onSubmit={soumettre}>
+          <div>
+            <h2>Connexion</h2>
+            <p className="discret">Accédez à votre espace de travail.</p>
+          </div>
+
+          {erreur && (
+            <p className="message-erreur" role="alert">
+              <Alerte />
+              <span>
+                <strong>{erreur}</strong>
+                <br />
+                <span className="discret">Vérifiez la saisie, puis réessayez.</span>
+              </span>
+            </p>
+          )}
+
+          <div className="ligne-champ">
+            <label htmlFor="identifiant">Identifiant</label>
+            <input
+              id="identifiant"
+              name="identifiant"
+              autoComplete="username"
+              required
+              autoFocus
+              aria-invalid={Boolean(erreur)}
+              value={identifiant}
+              onChange={(e) => setIdentifiant(e.target.value)}
+            />
+          </div>
+
+          <div className="ligne-champ">
+            <label htmlFor="mot-de-passe">Mot de passe</label>
+            <div className="champ-mot-de-passe">
+              <input
+                id="mot-de-passe"
+                name="mot-de-passe"
+                type={voir ? 'text' : 'password'}
+                autoComplete="current-password"
+                required
+                aria-invalid={Boolean(erreur)}
+                value={motDePasse}
+                onChange={(e) => setMotDePasse(e.target.value)}
+              />
+              <button type="button" aria-pressed={voir} onClick={() => setVoir((v) => !v)}>
+                {voir ? 'Masquer' : 'Afficher'}
+              </button>
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            className="bouton"
+            disabled={enCours || !identifiant || !motDePasse}
+          >
+            {enCours && <Rouage />}
+            {enCours ? 'Connexion en cours…' : 'Se connecter'}
+          </button>
+
+          <p className="aide-connexion">
+            Mot de passe oublié ou compte bloqué ? Adressez-vous à l'administrateur de la DCEFC, qui
+            vous fournira un mot de passe provisoire.
+          </p>
+        </form>
+      </main>
+    </div>
+  )
+}
+
+/** Motif discret de bandes tissées, en filigrane du panneau d'identité. */
+function Tissage() {
+  return (
+    <svg className="tissage" aria-hidden="true">
+      <defs>
+        <pattern id="tissage" width="56" height="56" patternUnits="userSpaceOnUse">
+          <rect x="0" y="0" width="56" height="6" fill="#f7f4ee" />
+          <rect x="0" y="14" width="56" height="2" fill="#f7f4ee" />
+          <rect x="0" y="22" width="28" height="10" fill="#f7f4ee" />
+          <rect x="28" y="36" width="28" height="10" fill="#f7f4ee" />
+          <rect x="0" y="50" width="56" height="2" fill="#f7f4ee" />
+        </pattern>
+      </defs>
+      <rect width="100%" height="100%" fill="url(#tissage)" />
+    </svg>
   )
 }

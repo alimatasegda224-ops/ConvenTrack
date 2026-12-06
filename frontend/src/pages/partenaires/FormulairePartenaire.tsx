@@ -98,7 +98,7 @@ export function FormulairePartenaire() {
       <div className="ligne-champ">
         <label htmlFor={`champ-${champ}`}>
           {libelle}
-          {obligatoire && ' *'}
+          {!obligatoire && <span className="facultatif"> (facultatif)</span>}
         </label>
         <div>
           {controle}
@@ -121,18 +121,31 @@ export function FormulairePartenaire() {
   })
 
   return (
-    <section>
-      <Link to="/partenaires">← Partenaires</Link>
-      <h1>Nouveau partenaire</h1>
+    <section className="pile">
+      <nav className="fil-ariane" aria-label="Fil d'Ariane">
+        <Link to="/partenaires">← Partenaires</Link>
+        <span aria-hidden="true">›</span>
+        <span>Nouveau partenaire</span>
+      </nav>
+      <div className="titre-page">
+        <div>
+          <h1>Nouveau partenaire</h1>
+          <p className="discret">
+            Avant l'enregistrement, ConvenTrack vérifie qu'il n'existe pas déjà dans ce pays.
+          </p>
+        </div>
+      </div>
 
       {doublonId !== null && (
         <div className="message-doublon" role="alert">
-          <strong>Partenaire déjà existant</strong> : un partenaire de même nom ou de même sigle
-          existe dans ce pays. <Link to={`/partenaires/${doublonId}`}>Voir sa fiche</Link>
+          <p>
+            <strong>Partenaire déjà existant</strong> : un partenaire de même nom ou de même sigle
+            existe dans ce pays. L'enregistrement est bloqué jusqu'à votre choix.
+          </p>
           <div className="actions-doublon">
-            <button type="button" className="bouton-secondaire" onClick={() => setDoublonId(null)}>
-              Modifier la saisie
-            </button>
+            <Link to={`/partenaires/${doublonId}`} className="bouton-secondaire">
+              Voir sa fiche
+            </Link>
             <button
               type="button"
               className="bouton-secondaire"
@@ -141,11 +154,14 @@ export function FormulairePartenaire() {
             >
               Créer quand même
             </button>
+            <button type="button" className="bouton-tertiaire" onClick={() => setDoublonId(null)}>
+              Modifier la saisie
+            </button>
           </div>
         </div>
       )}
 
-      <form className="formulaire-simple" onSubmit={soumettre} noValidate>
+      <form className="formulaire-simple carte" onSubmit={soumettre} noValidate>
         {ligne('nom', 'Nom', true, <input {...attributs('nom')} />)}
         {ligne('sigle', 'Sigle', false, <input {...attributs('sigle')} />)}
         {ligne(
@@ -170,13 +186,13 @@ export function FormulairePartenaire() {
         )}
 
         {message && (
-          <p className="message-erreur" role="alert">
+          <p className="resume-erreurs" role="alert">
             {message}
           </p>
         )}
 
         <div className="actions">
-          <Link to="/partenaires" className="bouton-secondaire">
+          <Link to="/partenaires" className="bouton-tertiaire">
             Annuler
           </Link>
           <button type="submit" className="bouton" disabled={envoiEnCours || doublonId !== null}>

@@ -16,6 +16,7 @@ import {
   modifierDelaiAlerte,
 } from '../api/client'
 import type { Compte, NouveauCompte, Profil } from '../api/types'
+import { Alerte, Coche, IconeStatut } from '../composants/Icones'
 import { LIBELLES_PROFIL } from '../session/droits'
 import { useSession } from '../session/useSession'
 
@@ -27,6 +28,8 @@ export function Administration() {
   const { utilisateur } = useSession()
   const [comptes, setComptes] = useState<Compte[] | null>(null)
   const [creation, setCreation] = useState(false)
+  // Désactivation confirmée dans la ligne même, plutôt que par une boîte modale.
+  const [aDesactiver, setADesactiver] = useState<number | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [erreur, setErreur] = useState<string | null>(null)
 
@@ -41,6 +44,7 @@ export function Administration() {
   async function basculer(c: Compte) {
     if (!utilisateur) return
     try {
+      setADesactiver(null)
       const modifie = await changerActivation(c.id, !c.actif, utilisateur)
       setComptes((liste) => liste && liste.map((x) => (x.id === modifie.id ? modifie : x)))
       setErreur(null)
@@ -52,95 +56,150 @@ export function Administration() {
   }
 
   return (
-    <section>
-      <h1>Administration</h1>
+    <section className="fiche">
+      <div className="titre-page">
+        <div>
+          <h1>Administration</h1>
+          <p className="discret">Comptes, profils et paramètres de ConvenTrack.</p>
+        </div>
+      </div>
 
       {message && (
         <p className="message-succes" role="status">
+          <Coche />
           {message}
         </p>
       )}
       {erreur && (
         <p className="message-erreur" role="alert">
+          <Alerte />
           {erreur}
         </p>
       )}
 
-      <h2>Comptes {comptes && `(${comptes.length})`}</h2>
-      {!comptes ? (
-        <p>Chargement…</p>
-      ) : (
-        <div className="tableau-defilant">
-          <table>
-            <thead>
-              <tr>
-                <th>Identifiant</th>
-                <th>Nom</th>
-                <th>Courriel</th>
-                <th>Profil</th>
-                <th>État</th>
-                <th>Action</th>
-              </tr>
-            </thead>
-            <tbody>
-              {comptes.map((c) => (
-                <tr key={c.id}>
-                  <td>{c.identifiant}</td>
-                  <td>
-                    {c.prenom} {c.nom}
-                  </td>
-                  <td>{c.courriel}</td>
-                  <td>{LIBELLES_PROFIL[c.profil]}</td>
-                  <td>{c.actif ? 'Actif' : 'Désactivé'}</td>
-                  <td>
-                    {c.id !== utilisateur.id && (
-                      <button
-                        type="button"
-                        className="bouton-secondaire"
-                        aria-label={`${c.actif ? 'Désactiver' : 'Réactiver'} ${c.identifiant}`}
-                        onClick={() => void basculer(c)}
-                      >
-                        {c.actif ? 'Désactiver' : 'Réactiver'}
-                      </button>
-                    )}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="deux-colonnes">
+        <div className="carte">
+          <h2>Comptes {comptes && `(${comptes.length})`}</h2>
+          {!comptes ? (
+            <p className="chargement">Chargement des comptes…</p>
+          ) : (
+            <div className="tableau-defilant">
+              <table>
+                <caption className="visuellement-cache">Comptes des utilisateurs</caption>
+                <thead>
+                  <tr>
+                    <th scope="col">Identifiant</th>
+                    <th scope="col">Nom</th>
+                    <th scope="col">Profil</th>
+                    <th scope="col">État</th>
+                    <th scope="col">
+                      <span className="visuellement-cache">Action</span>
+                    </th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {comptes.map((c) => (
+                    <tr key={c.id}>
+                      <td>{c.identifiant}</td>
+                      <td>
+                        {c.prenom} {c.nom}
+                        <span className="pays-ligne">{c.courriel}</span>
+                      </td>
+                      <td>{LIBELLES_PROFIL[c.profil]}</td>
+                      <td>
+                        <span className={`etat-compte${c.actif ? '' : ' desactive'}`}>
+                          {c.actif ? (
+                            <IconeStatut statut="ACTIVE" />
+                          ) : (
+                            <IconeStatut statut="RESILIEE" />
+                          )}
+                          {c.actif ? 'Actif' : 'Désactivé'}
+                        </span>
+                      </td>
+                      <td>
+                        {c.id === utilisateur.id ? (
+                          <span className="compte-courant">Votre compte</span>
+                        ) : aDesactiver === c.id ? (
+                          <span className="actions a-gauche">
+                            <button
+                              type="button"
+                              className="bouton bouton-danger"
+                              onClick={() => void basculer(c)}
+                            >
+                              Confirmer la désactivation
+                            </button>
+                            <button
+                              type="button"
+                              className="bouton-tertiaire"
+                              onClick={() => setADesactiver(null)}
+                            >
+                              Annuler
+                            </button>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            className={`bouton-secondaire${c.actif ? ' bouton-desactiver' : ''}`}
+                            aria-label={`${c.actif ? 'Désactiver' : 'Réactiver'} ${c.identifiant}`}
+                            onClick={() => (c.actif ? setADesactiver(c.id) : void basculer(c))}
+                          >
+                            {c.actif ? 'Désactiver' : 'Réactiver'}
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
         </div>
-      )}
 
-      {creation ? (
-        <FormulaireCompte
-          onAnnuler={() => setCreation(false)}
-          onCree={(c) => {
-            setComptes((liste) => liste && [...liste, c])
-            setCreation(false)
-            setErreur(null)
-            setMessage(
-              `Compte « ${c.identifiant} » créé avec le profil ${LIBELLES_PROFIL[c.profil]}.`,
-            )
-          }}
-        />
-      ) : (
-        <p>
-          <button
-            type="button"
-            className="bouton"
-            onClick={() => {
-              setMessage(null)
-              setCreation(true)
-            }}
-          >
-            + Nouveau compte
-          </button>
-        </p>
-      )}
-
-      <ParametreDelai />
+        <div className="pile">
+          {creation ? (
+            <FormulaireCompte
+              onAnnuler={() => setCreation(false)}
+              onCree={(c) => {
+                setComptes((liste) => liste && [...liste, c])
+                setCreation(false)
+                setErreur(null)
+                setMessage(
+                  `Compte « ${c.identifiant} » créé avec le profil ${LIBELLES_PROFIL[c.profil]}.`,
+                )
+              }}
+            />
+          ) : (
+            <div className="carte">
+              <h2>Nouveau compte</h2>
+              <p className="discret">
+                Le compte reçoit un mot de passe provisoire, à changer à la première connexion.
+              </p>
+              <div className="actions a-gauche espace-haut">
+                <button
+                  type="button"
+                  className="bouton"
+                  onClick={() => {
+                    setMessage(null)
+                    setCreation(true)
+                  }}
+                >
+                  + Nouveau compte
+                </button>
+              </div>
+            </div>
+          )}
+          <ParametreDelai />
+        </div>
+      </div>
     </section>
   )
+}
+
+/** Mot de passe provisoire tiré au hasard : 12 caractères sans ambiguïté (ni 0/O, ni 1/l). */
+function genererMotDePasse(): string {
+  const alphabet = 'abcdefghjkmnpqrstuvwxyzABCDEFGHJKMNPQRSTUVWXYZ23456789'
+  const tirage = crypto.getRandomValues(new Uint32Array(12))
+  return Array.from(tirage, (n) => alphabet[n % alphabet.length]).join('')
 }
 
 type ChampCompte = keyof NouveauCompte
@@ -210,7 +269,7 @@ function FormulaireCompte({
 
   const champ = (nom: ChampCompte, libelle: string, type = 'text') => (
     <div className="ligne-champ">
-      <label htmlFor={`compte-${nom}`}>{libelle} *</label>
+      <label htmlFor={`compte-${nom}`}>{libelle}</label>
       <div>
         <input
           id={`compte-${nom}`}
@@ -231,14 +290,14 @@ function FormulaireCompte({
   )
 
   return (
-    <form className="formulaire-simple encart" onSubmit={soumettre} noValidate>
+    <form className="formulaire-simple carte" onSubmit={soumettre} noValidate>
       <h2>Nouveau compte</h2>
       {champ('identifiant', 'Identifiant')}
       {champ('prenom', 'Prénom')}
       {champ('nom', 'Nom')}
       {champ('courriel', 'Courriel', 'email')}
       <div className="ligne-champ">
-        <label htmlFor="compte-profil">Profil *</label>
+        <label htmlFor="compte-profil">Profil</label>
         <select
           id="compte-profil"
           value={v.profil}
@@ -251,14 +310,26 @@ function FormulaireCompte({
           ))}
         </select>
       </div>
-      {champ('motDePasseProvisoire', 'Mot de passe provisoire', 'password')}
+      {champ('motDePasseProvisoire', 'Mot de passe provisoire', 'text')}
+      <div>
+        <button
+          type="button"
+          className="bouton-tertiaire"
+          onClick={() => modifier('motDePasseProvisoire', genererMotDePasse())}
+        >
+          Générer un mot de passe provisoire
+        </button>
+        <small className="aide-champ">
+          Communiquez-le à la personne ; elle le changera à sa première connexion.
+        </small>
+      </div>
       {message && (
         <p className="message-erreur" role="alert">
           {message}
         </p>
       )}
       <div className="actions">
-        <button type="button" className="bouton-secondaire" onClick={onAnnuler}>
+        <button type="button" className="bouton-tertiaire" onClick={onAnnuler}>
           Annuler
         </button>
         <button type="submit" className="bouton" disabled={envoiEnCours}>
@@ -294,7 +365,7 @@ function ParametreDelai() {
   }
 
   return (
-    <form className="formulaire-simple" onSubmit={enregistrer} noValidate>
+    <form className="formulaire-simple carte" onSubmit={enregistrer} noValidate>
       <h2>Paramètres</h2>
       <div className="ligne-champ">
         <label htmlFor="delai-alerte">Délai d'alerte des échéances (jours)</label>
@@ -311,9 +382,9 @@ function ParametreDelai() {
           }}
         />
       </div>
-      <p className="discret">
-        Une convention active passe « À renouveler » quand sa fin est à ce nombre de jours ou moins
-        (RG-05).
+      <p className="aide-champ">
+        Effet : une convention active passe « À renouveler » quand sa fin est à ce nombre de jours
+        ou moins (RG-05). Elle apparaît alors dans les Échéances du gestionnaire.
       </p>
       {message && (
         <p
@@ -324,7 +395,7 @@ function ParametreDelai() {
         </p>
       )}
       <div className="actions">
-        <button type="submit" className="bouton">
+        <button type="submit" className="bouton-secondaire">
           Enregistrer le délai
         </button>
       </div>

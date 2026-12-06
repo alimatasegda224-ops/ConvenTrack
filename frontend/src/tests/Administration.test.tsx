@@ -102,6 +102,7 @@ describe('Comptes et profils (US-02)', () => {
     await ouvrirAdministration()
     const u = userEvent.setup()
     await u.click(screen.getByRole('button', { name: 'Désactiver juriste' }))
+    await u.click(screen.getByRole('button', { name: 'Confirmer la désactivation' }))
     expect(await screen.findByText('Compte « juriste » désactivé.')).toBeInTheDocument()
     const ligneAdmin = screen.getByRole('cell', { name: 'admin' }).closest('tr')!
     expect(within(ligneAdmin).queryByRole('button')).toBeNull()
