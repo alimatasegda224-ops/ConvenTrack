@@ -18,7 +18,7 @@ import {
 import type { Convention, StatutConvention } from '../api/types'
 import { BadgeStatut } from '../composants/BadgeStatut'
 import { LIBELLES_STATUT } from '../composants/libelles'
-import { TYPES_CONVENTION } from '../donnees/fictives'
+import { TYPES_CONVENTION } from '../api/catalogues'
 import { dateFr } from '../outils/dates'
 import { peutCreerConvention } from '../session/droits'
 import { useSession } from '../session/useSession'

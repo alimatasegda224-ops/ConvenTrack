@@ -43,6 +43,7 @@ export function pageAccueil(profil: Profil): string {
 
 /** Vrai si le profil peut ouvrir ce chemin (y compris ses sous-pages, ex. /conventions/3). */
 export function peutOuvrir(profil: Profil, chemin: string): boolean {
+  if (/^\/conventions\/\d+\/modifier$/.test(chemin) && !peutCreerConvention(profil)) return false
   // Le formulaire de création est réservé au gestionnaire, même par adresse directe (US-02).
   if (chemin === '/conventions/nouvelle' && !peutCreerConvention(profil)) return false
   if (chemin === '/partenaires/nouveau' && !peutCreerConvention(profil)) return false

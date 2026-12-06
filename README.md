@@ -29,8 +29,8 @@ ConvenTrack est une application web destinée à faciliter la gestion, le suivi 
 |---|---|
 | Frontend | React + TypeScript (Vite), React Router |
 | Backend | FastAPI (Python), SQLAlchemy, Alembic, Pydantic |
-| Base de données | MySQL / MariaDB |
-| Composant IA | Python : pdfplumber + expressions régulières (spaCy en option) |
+| Base de données | SQLite en développement (DATABASE_URL) ; migration vers PostgreSQL ou MySQL à confirmer avec la DSI |
+| Composant IA | Python : pdfplumber + expressions régulières; OCR local Tesseract/Poppler pour les PDF scannés |
 | Tests | pytest, Vitest + React Testing Library, Playwright |
 | Qualité | Ruff, ESLint, Prettier, pre-commit, GitHub Actions |
 
@@ -60,8 +60,11 @@ Backend et composant IA (depuis la racine du dépôt) :
 python -m venv .venv
 .venv\Scripts\activate            # Windows ; sous Linux : source .venv/bin/activate
 pip install -r backend/requirements.txt -r ia/requirements.txt
+# OCR US-20 sous Debian/Ubuntu : sudo apt install tesseract-ocr tesseract-ocr-fra poppler-utils
 copy .env.example .env            # puis remplir .env
 uvicorn backend.main:app --reload # API sur http://localhost:8000 (documentation : /docs)
+python -m backend.scripts.charger_donnees_fictives  # importe le jeu fictif dans SQLite
+python -m backend.echeances.taches.tache_quotidienne # actualise les échéances et envoie les alertes
 pytest                            # tests backend et IA
 ```
 
@@ -74,8 +77,13 @@ npm run dev                       # interface sur http://localhost:5173 ; /api e
 npm test
 ```
 
-Tant que le backend n'est pas prêt, le frontend utilise les données fictives de `frontend/src/donnees/`
-(variable `VITE_DONNEES_FICTIVES`, voir `frontend/.env.example`).
+Le jeu de démonstration canonique est `backend/scripts/donnees_fictives.json`, chargé dans SQLite avec `python -m backend.scripts.charger_donnees_fictives`. L’import est idempotent et refuse une base contenant déjà des données métier. Le frontend appelle ensuite l’API FastAPI via le proxy Vite `/api`. Les comptes de démonstration utilisent le mot de passe `demo2026` ; `ancien` est désactivé. Les secrets backend sont lus depuis `.env`.
+
+La tâche quotidienne actualise les statuts et envoie un seul courriel par échéance au responsable de suivi, dans le délai configuré (`delaiAlerteJours`, 60 jours par défaut). Elle peut être planifiée une fois par jour avec le cron de l'hébergeur. Pour Gmail, utiliser `SMTP_HOTE=smtp.gmail.com`, `SMTP_PORT=587` et `SMTP_STARTTLS=true`, avec l'adresse Gmail comme identifiant et expéditeur. Renseigner le mot de passe applicatif dans `SMTP_MOT_DE_PASSE` du `.env` local; ne pas utiliser le mot de passe normal du compte. Sans configuration SMTP complète, les échéances sont actualisées mais aucun courriel n'est envoyé. `SMTP_DESTINATAIRE_TEST` redirige temporairement tous les rappels vers une adresse de test ; il faut vider cette variable avant l'exploitation réelle. Les adresses des comptes fictifs utilisent le domaine réservé `example.test`.
+
+L'écran Administration (profil `ADMINISTRATEUR`) gère les comptes et profils, le délai des échéances et la consultation du journal d'audit. La modification d'une convention se fait depuis sa fiche par le profil `GESTIONNAIRE`; chaque modification réussie est journalisée avec les anciennes et nouvelles valeurs.
+
+L'extraction US-09 traite d'abord le texte natif des PDF. Si le PDF est scanné, US-20 tente un OCR local avec `pdftoppm` (Poppler) et Tesseract, modèles `fra` et `eng`. Ces outils système ne sont pas installés par `pip`; sans eux, l'API indique que le composant local est indisponible. Aucun PDF n'est transmis à un service externe.
 
 ## Règles de travail
 

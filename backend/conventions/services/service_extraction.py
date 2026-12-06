@@ -1,4 +1,12 @@
-"""ServiceExtraction : appelle le composant ia/ via ExtracteurMetadonnees (US-09, SEQ-2).
+"""Adaptateur local entre API backend et module IA."""
 
-Module conventions (US-04, US-06, US-07, US-11, US-13, US-15) · responsable : NIKIEMA K. S. Aaron.
-"""
+from ia.extracteurs.extracteur_regex import ExtracteurRegex
+from ia.lecteur_pdf import LecteurPdf, PdfInvalide, TexteNonLisible
+
+
+def extraire(contenu_pdf: bytes) -> dict:
+    texte = LecteurPdf().lire_texte(contenu_pdf)
+    return ExtracteurRegex().extraire_metadonnees(texte).en_json()
+
+
+__all__ = ["extraire", "PdfInvalide", "TexteNonLisible"]

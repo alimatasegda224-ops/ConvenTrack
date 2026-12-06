@@ -11,12 +11,14 @@ import {
   deposerVersion,
   ErreurAppel,
   extraireMetadonnees,
+  lireConvention,
   listerPartenaires,
   listerResponsables,
+  modifierConvention,
 } from '../../api/client'
 import type { MetadonneesProposees, Partenaire, Utilisateur } from '../../api/types'
 import { ZoneDepotPdf } from '../../composants/ZoneDepotPdf'
-import { TYPES_CONVENTION } from '../../donnees/fictives'
+import { TYPES_CONVENTION } from '../../api/catalogues'
 import { ajouterMois, dateFr } from '../../outils/dates'
 
 /** Champs du formulaire, tous en texte tant qu'ils sont saisis. */
@@ -59,16 +61,16 @@ function sans<T extends object>(objet: T, cle: PropertyKey): T {
 }
 
 /** Date de fin : calculée si la durée est saisie (RG-02), sinon saisie à la main. */
-function dateFinDe(v: Valeurs): string {
+function dateFinDe(v: Valeurs, calculAutomatique = true): string {
   const duree = Number(v.dureeMois)
-  if (v.dateEffet && v.dureeMois && Number.isInteger(duree) && duree > 0) {
+  if (calculAutomatique && v.dateEffet && v.dureeMois && Number.isInteger(duree) && duree > 0) {
     return ajouterMois(v.dateEffet, duree)
   }
-  return v.dureeMois ? '' : v.dateFinSaisie
+  return v.dateFinSaisie
 }
 
 /** Mêmes règles que l'API, pour signaler les erreurs avant l'envoi (RG-01, RG-02, H-03). */
-function valider(v: Valeurs, partenaires: number[]): Erreurs {
+function valider(v: Valeurs, partenaires: number[], calculAutomatique = true): Erreurs {
   const e: Erreurs = {}
   if (!v.reference.trim()) e.reference = 'La référence est obligatoire.'
   if (!v.intitule.trim()) e.intitule = "L'intitulé est obligatoire."
@@ -81,15 +83,18 @@ function valider(v: Valeurs, partenaires: number[]): Erreurs {
     const d = Number(v.dureeMois)
     if (!Number.isInteger(d) || d <= 0) e.dureeMois = 'La durée doit être un nombre entier de mois.'
   }
-  const fin = dateFinDe(v)
+  const fin = dateFinDe(v, calculAutomatique)
   if (!fin && !e.dureeMois) e.dateFinSaisie = 'Saisissez la durée ou la date de fin (RG-02).'
   else if (fin && v.dateEffet && fin <= v.dateEffet) {
     e.dateFinSaisie = "La date de fin doit être postérieure à la date d'effet (RG-02)."
+  } else if (fin && v.dateEffet && v.dureeMois && !v.taciteReconduction) {
+    const attendue = ajouterMois(v.dateEffet, Number(v.dureeMois))
+    if (fin !== attendue) e.dateFinSaisie = 'La date de fin doit correspondre à la durée (RG-02).'
   }
   return e
 }
 
-export function FormulaireConvention() {
+export function FormulaireConvention({ id }: { id?: number } = {}) {
   const naviguer = useNavigate()
   const [valeurs, setValeurs] = useState<Valeurs>(VIDE)
   const [partenaires, setPartenaires] = useState<number[]>([])
@@ -103,6 +108,9 @@ export function FormulaireConvention() {
   const [messageIa, setMessageIa] = useState<string | null>(null)
   const [extractionEnCours, setExtractionEnCours] = useState(false)
   const [envoiEnCours, setEnvoiEnCours] = useState(false)
+  const [chargementEdition, setChargementEdition] = useState(Boolean(id))
+  const [conventionChargee, setConventionChargee] = useState(!id)
+  const [finAutomatique, setFinAutomatique] = useState(!id)
 
   useEffect(() => {
     listerPartenaires()
@@ -111,11 +119,37 @@ export function FormulaireConvention() {
     listerResponsables()
       .then(setResponsables)
       .catch(() => setResponsables([]))
-  }, [])
+    if (!id) return
+    lireConvention(id)
+      .then((convention) => {
+        setConventionChargee(true)
+        setValeurs({
+          reference: convention.reference,
+          intitule: convention.intitule,
+          type: convention.type,
+          objet: convention.objet ?? '',
+          responsableSuiviId: String(convention.responsableSuiviId),
+          dateSignature: convention.dateSignature ?? '',
+          dateEffet: convention.dateEffet,
+          dureeMois: convention.dureeMois ? String(convention.dureeMois) : '',
+          dateFinSaisie: convention.dateFin,
+          taciteReconduction: convention.taciteReconduction,
+          confidentielle: convention.confidentielle,
+        })
+        setPartenaires(convention.partenaires.map((partenaire) => partenaire.id))
+      })
+      .catch((e: unknown) =>
+        setMessageGlobal(e instanceof Error ? e.message : 'La convention ne peut pas être chargée.'),
+      )
+      .finally(() => setChargementEdition(false))
+  }, [id])
 
   /** Une saisie de l'utilisateur retire la marque « proposé par l'IA » du champ. */
   function modifier<K extends keyof Valeurs>(champ: K, valeur: Valeurs[K]) {
     setValeurs((v) => ({ ...v, [champ]: valeur }))
+    if (id && (champ === 'dateEffet' || champ === 'dureeMois')) {
+      setFinAutomatique(!valeurs.taciteReconduction)
+    }
     setProposes((p) => sans(p, champ))
     setErreurs((e) => sans(e, champ))
   }
@@ -188,16 +222,16 @@ export function FormulaireConvention() {
 
   async function enregistrer(e: FormEvent) {
     e.preventDefault()
-    const trouvees = valider(valeurs, partenaires)
+    const trouvees = valider(valeurs, partenaires, finAutomatique)
     setErreurs(trouvees)
     if (Object.keys(trouvees).length > 0) {
-      setMessageGlobal('La création est refusée : corrigez les champs signalés.')
+      setMessageGlobal("L'enregistrement est refusé : corrigez les champs signalés.")
       return
     }
     setMessageGlobal(null)
     setEnvoiEnCours(true)
     try {
-      const convention = await creerConvention({
+      const donnees = {
         reference: valeurs.reference.trim(),
         intitule: valeurs.intitule.trim(),
         objet: valeurs.objet.trim() || undefined,
@@ -207,12 +241,17 @@ export function FormulaireConvention() {
         dateSignature: valeurs.dateSignature || undefined,
         dateEffet: valeurs.dateEffet,
         dureeMois: valeurs.dureeMois ? Number(valeurs.dureeMois) : undefined,
-        dateFin: dateFinDe(valeurs),
+        dateFin: dateFinDe(valeurs, finAutomatique),
         taciteReconduction: valeurs.taciteReconduction,
         confidentielle: valeurs.confidentielle,
+      }
+      const convention = id
+        ? await modifierConvention(id, donnees)
+        : await creerConvention(donnees)
+      if (pdf && !id) await deposerVersion(convention.id, pdf)
+      naviguer(`/conventions/${convention.id}`, {
+        state: id ? { modifiee: true } : { creee: true },
       })
-      if (pdf) await deposerVersion(convention.id, pdf)
-      naviguer(`/conventions/${convention.id}`, { state: { creee: true } })
     } catch (err) {
       if (err instanceof ErreurAppel && err.detail?.champs?.length) {
         const parChamp: Erreurs = {}
@@ -225,9 +264,22 @@ export function FormulaireConvention() {
     }
   }
 
-  const dateFin = dateFinDe(valeurs)
-  const finCalculee = Boolean(valeurs.dureeMois)
+  const dateFin = dateFinDe(valeurs, finAutomatique)
+  const finCalculee = Boolean(valeurs.dureeMois && finAutomatique)
   const scanne = messageIa?.startsWith('Texte non lisible')
+
+  if (chargementEdition) return <p>Chargement de la convention…</p>
+  if (id && !conventionChargee) {
+    return (
+      <section>
+        <h1>Modifier la convention</h1>
+        <p className="message-erreur" role="alert">
+          {messageGlobal || 'La convention ne peut pas être chargée.'}
+        </p>
+        <Link to="/conventions">Retour à la liste</Link>
+      </section>
+    )
+  }
 
   /** Ligne du formulaire : libellé, champ, marque IA et message d'erreur. */
   function ligne(champ: Champ, libelle: string, obligatoire: boolean, controle: ReactNode) {
@@ -265,19 +317,21 @@ export function FormulaireConvention() {
 
   return (
     <section>
-      <h1>Nouvelle convention</h1>
+      <h1>{id ? 'Modifier la convention' : 'Nouvelle convention'}</h1>
 
-      <div className="bandeau-pdf">
-        <ZoneDepotPdf fichier={pdf} onChange={setPdf} />
-        <button
-          type="button"
-          className="bouton"
-          onClick={preremplir}
-          disabled={!pdf || extractionEnCours}
-        >
-          {extractionEnCours ? 'Lecture du PDF…' : 'Préremplir depuis le PDF'}
-        </button>
-      </div>
+      {!id && (
+        <div className="bandeau-pdf">
+          <ZoneDepotPdf fichier={pdf} onChange={setPdf} />
+          <button
+            type="button"
+            className="bouton"
+            onClick={preremplir}
+            disabled={!pdf || extractionEnCours}
+          >
+            {extractionEnCours ? 'Lecture du PDF…' : 'Préremplir depuis le PDF'}
+          </button>
+        </div>
+      )}
 
       {messageIa && (
         <p className={scanne ? 'message-erreur' : 'message-ia'} role="status">
@@ -435,7 +489,10 @@ export function FormulaireConvention() {
                 {...attributs('dateFinSaisie')}
                 type="date"
                 value={valeurs.dateFinSaisie}
-                onChange={(e) => modifier('dateFinSaisie', e.target.value)}
+                onChange={(e) => {
+                  setFinAutomatique(false)
+                  modifier('dateFinSaisie', e.target.value)
+                }}
               />
             ),
           )}
@@ -468,7 +525,11 @@ export function FormulaireConvention() {
             Annuler
           </Link>
           <button type="submit" className="bouton" disabled={envoiEnCours}>
-            {envoiEnCours ? 'Enregistrement…' : 'Enregistrer en brouillon'}
+            {envoiEnCours
+              ? 'Enregistrement…'
+              : id
+                ? 'Enregistrer les modifications'
+                : 'Enregistrer en brouillon'}
           </button>
         </div>
       </form>

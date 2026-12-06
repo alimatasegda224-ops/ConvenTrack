@@ -8,7 +8,7 @@ import { useState, type FormEvent, type ReactNode } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { creerPartenaire, ErreurAppel } from '../../api/client'
 import type { NouveauPartenaire } from '../../api/types'
-import { TYPES_ORGANISATION } from '../../donnees/fictives'
+import { TYPES_ORGANISATION } from '../../api/catalogues'
 
 interface Valeurs {
   nom: string

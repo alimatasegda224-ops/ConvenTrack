@@ -19,6 +19,32 @@ export interface Utilisateur {
   profil: Profil
 }
 
+export interface UtilisateurAdministration extends Utilisateur {
+  courriel: string
+  actif: boolean
+}
+
+export interface EntreeHistorique {
+  id: number
+  entite: string
+  entiteId: number
+  action: string
+  details: string | null
+  creeLe: string
+  utilisateur: { id: number; nom: string; prenom: string } | null
+}
+
+export interface NouvelUtilisateur {
+  identifiant: string
+  courriel: string
+  nom: string
+  prenom: string
+  motDePasse: string
+  profil: Profil
+}
+
+export type ModificationUtilisateur = Omit<NouvelUtilisateur, 'identifiant' | 'motDePasse'>
+
 export interface Partenaire {
   id: number
   nom: string
@@ -122,6 +148,11 @@ export interface Echeances {
   delaiAlerteJours: number
   /** Date et heure de la dernière mise à jour des statuts (AAAA-MM-JJTHH:MM). */
   derniereMiseAJour: string
+}
+
+export interface StatutNotificationsCourriel {
+  smtpConfigure: boolean
+  destinataireTestActif: boolean
 }
 
 /** Engagement pris dans une convention (table engagement, US-12). */
