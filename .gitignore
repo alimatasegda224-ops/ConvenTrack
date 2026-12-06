@@ -30,3 +30,7 @@ stockage_pdf/
 .DS_Store
 Thumbs.db
 ~$*
+
+# Rapports de travail locaux (non versionnés)
+MODIFICATIONS_DEPUIS_FUSION_BACKEND.md
+RAPPORT_VERIFICATION_FONCTIONNALITES.md
