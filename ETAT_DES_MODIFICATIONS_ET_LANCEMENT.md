@@ -51,12 +51,21 @@ ConvenTrack comprend trois modules principaux :
 ### US-17 — Notifications par courriel
 
 - Une tâche quotidienne actualise les échéances puis envoie au responsable les rappels J-60, J-30 et J-7.
-- Chaque palier utilise une fenêtre de rattrapage (31–60, 8–30 et 0–7 jours) et n'est envoyé qu'une fois par date d'échéance et responsable. Les envois réussis sont enregistrés avec le palier et le destinataire effectif.
+- Chaque palier utilise une fenêtre de rattrapage (31–60, 8–30 et 0–7 jours) : si l'exécution quotidienne manque le jour exact, le rappel est envoyé au prochain passage dans la fenêtre. Un même palier n'est envoyé qu'une fois par date d'échéance et responsable.
+- La migration `20261207_us17_paliers` ajoute `palier_jours` au journal des notifications et inclut ce palier dans la clé anti-doublon. Les notifications déjà enregistrées avant la migration sont traitées comme des rappels J-60.
+- Les envois réussis sont enregistrés avec le palier et le destinataire effectif. Un échec SMTP n'est pas enregistré et peut être retenté au prochain lancement.
 - Le paramètre `delaiAlerteJours` règle la période « À renouveler » du tableau de bord; les paliers de courriels sont fixés à 60, 30 et 7 jours.
-- L'envoi réel est déclenché par `python -m backend.echeances.taches.tache_quotidienne`, à planifier une fois par jour avec cron/cPanel; le README contient un exemple cron.
+- La tâche importe aussi les modèles ORM au démarrage autonome. Cela évite l'erreur SQLAlchemy `TypeConvention` quand elle est lancée par CLI ou cron, sans avoir démarré l'API.
+- L'envoi est déclenché par `python -m backend.echeances.taches.tache_quotidienne`. Cette commande doit être planifiée une fois par jour avec cron/cPanel; le README contient un exemple cron.
 - La configuration SMTP Gmail et le destinataire temporaire de test sont dans le `.env` local, ignoré par Git. Le mot de passe n’est pas consigné dans ce document.
-- Le destinataire de test redirige tous les rappels. Il faut vider `SMTP_DESTINATAIRE_TEST` avant l’exploitation réelle.
-- L'écran Administration indique si le SMTP est configuré et si le destinataire de test est actif, sans exposer d'adresse ni de secret. La page Échéances explique l'envoi automatique des rappels.
+- Si `SMTP_DESTINATAIRE_TEST` est renseigné, tous les rappels sont redirigés vers cette adresse. S'il est vide, l'adresse du responsable de suivi dans la base est utilisée. Les comptes du jeu fictif ont initialement des adresses `@example.test`; pour les essais, elles peuvent être remplacées dans Administration. Il faut vider la redirection de test avant l'exploitation réelle.
+- L'écran Administration distingue l'état SMTP, le mode destinataire de test et la période d'affichage « À renouveler ». La page Échéances rappelle les trois paliers de courriel.
+
+### Planification locale des alertes
+
+- Sur le poste de développement, la tâche est enregistrée dans le crontab utilisateur pour une exécution quotidienne à 7 h, avec la sortie dans `logs/alertes.log` (dossier ignoré par Git).
+- Le service système cron a été activé et confirmé actif. Après un redémarrage du poste, vérifier au besoin avec `systemctl is-active cron`.
+- Pour lancer la tâche manuellement depuis la racine `ConvenTrack/` : `source .venv/bin/activate`, puis `python -m backend.echeances.taches.tache_quotidienne`. Cette commande envoie les rappels admissibles immédiatement; elle ne sert pas uniquement à vérifier la connexion SMTP.
 
 ### US-20 — OCR local des PDF scannés
 
