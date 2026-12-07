@@ -11,6 +11,7 @@ import { pageAccueil } from '../session/droits'
 import { useSession } from '../session/useSession'
 import { Alerte, Rouage } from '../composants/Icones'
 import logo2ie from '../assets/logo-2ie-clair.png'
+import { BoutonTheme } from '../composants/BoutonTheme'
 
 export function Connexion() {
   const { utilisateur, sessionExpiree, connecter } = useSession()
@@ -60,6 +61,7 @@ export function Connexion() {
       </aside>
 
       <main className="volet-connexion">
+        <BoutonTheme className="bouton-theme-connexion" />
         <form className="formulaire-connexion" onSubmit={soumettre}>
           <div>
             <h2>Connexion</h2>
@@ -141,11 +143,11 @@ function Tissage() {
     <svg className="tissage" aria-hidden="true">
       <defs>
         <pattern id="tissage" width="56" height="56" patternUnits="userSpaceOnUse">
-          <rect x="0" y="0" width="56" height="6" fill="#f7f4ee" />
-          <rect x="0" y="14" width="56" height="2" fill="#f7f4ee" />
-          <rect x="0" y="22" width="28" height="10" fill="#f7f4ee" />
-          <rect x="28" y="36" width="28" height="10" fill="#f7f4ee" />
-          <rect x="0" y="50" width="56" height="2" fill="#f7f4ee" />
+          <rect x="0" y="0" width="56" height="6" fill="#f1f5f9" />
+          <rect x="0" y="14" width="56" height="2" fill="#f1f5f9" />
+          <rect x="0" y="22" width="28" height="10" fill="#f1f5f9" />
+          <rect x="28" y="36" width="28" height="10" fill="#f1f5f9" />
+          <rect x="0" y="50" width="56" height="2" fill="#f1f5f9" />
         </pattern>
       </defs>
       <rect width="100%" height="100%" fill="url(#tissage)" />

@@ -1,35 +1,79 @@
 /*
- * Charte validée le 06/12/2026 (docs/design/maquettes-validees) : encre, papier, latérite.
+ * Charte « Institutionnel bleu et émeraude » (07/12/2026) : bleu cobalt, ardoise froide, émeraude.
  * Les jetons de theme.css (Tailwind v4) sont traduits ici en variables CSS.
  * Pensé d'abord pour le téléphone (ENF-05, 360 px).
  */
 :root {
   /* Encre : textes et grands aplats */
-  --encre: #16202e;
-  --encre-douce: #2a3546;
-  --gris: #5b6573;
+  --encre: #0f172a;
+  --encre-douce: #334155;
+  --gris: #475569;
   /* Papier : fonds */
-  --papier: #f7f4ee;
-  --papier-fonce: #ede7dc;
-  --filet: #d9d2c5;
-  --bord-champ: #8a8273;
-  /* Latérite : l'unique couleur d'action */
-  --laterite: #a3461f;
-  --laterite-fonce: #86391a;
-  --laterite-claire: #f3e3d9;
+  --papier: #f1f5f9;
+  --papier-fonce: #e2e8f0;
+  --filet: #cbd5e1;
+  --bord-champ: #94a3b8;
+  /* Couleur principale (nom historique « latérite » conservé) : l'unique couleur d'action */
+  --laterite: #1e40af;
+  --laterite-fonce: #1e3a8a;
+  --laterite-claire: #eff6ff;
   /* Erreurs de saisie et désactivation de compte, rien d'autre */
-  --erreur: #b3261e;
-  --accent-menu: #e9b99d;
+  --erreur: #b91c1c;
+  --accent-menu: #93c5fd;
+  --accent: #047857;
+  --succes: #15803d;
+  --alerte: #b45309;
+  --info: #0369a1;
   --blanc: #fff;
+  /* Jetons propres au changement de thème */
+  --surface: #fff; /* cartes, tableaux, champs */
+  --aplat: #0f172a; /* bandeaux et pastilles foncés, texte clair dessus dans les deux thèmes */
+  --sur-principale: #fff; /* texte sur la couleur principale */
+  --sur-aplat: #f1f5f9; /* texte sur les aplats foncés, identique dans les deux thèmes */
+  --erreur-fonce: #991b1b;
+  --erreur-claire: #fef2f2;
+  --surligne: #fef3c7;
+  --fond-ia: #f8fafc;
+  color-scheme: light;
 
-  /* Fraunces et Inter (paquets @fontsource-variable, importés dans main.tsx). */
+  /* Plus Jakarta Sans (titres) et Inter (texte), paquets @fontsource-variable importés dans main.tsx. */
   --police: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --police-titre: 'Fraunces Variable', 'Fraunces', Georgia, 'Times New Roman', serif;
+  --police-titre:
+    'Plus Jakarta Sans Variable', 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto,
+    sans-serif;
   --police-code: ui-monospace, 'Cascadia Mono', Consolas, monospace;
 
   --rayon: 6px;
   --rayon-carte: 10px;
   --hauteur-barre: 56px;
+}
+
+/* Thème sombre « Sombre technique ardoise et cyan » : activé par le bouton de l'en-tête. */
+:root[data-theme='sombre'] {
+  --encre: #f8fafc;
+  --encre-douce: #cbd5e1;
+  --gris: #94a3b8;
+  --papier: #0b1120;
+  --papier-fonce: #1e293b;
+  --filet: #293548;
+  --bord-champ: #475569;
+  --laterite: #38bdf8;
+  --laterite-fonce: #7dd3fc;
+  --laterite-claire: #0c4a6e;
+  --erreur: #fb7185;
+  --accent-menu: #7dd3fc;
+  --accent: #a78bfa;
+  --succes: #34d399;
+  --alerte: #fbbf24;
+  --info: #60a5fa;
+  --surface: #162033;
+  --aplat: #1e293b;
+  --sur-principale: #0b1120;
+  --erreur-fonce: #f43f5e;
+  --erreur-claire: #4c0519;
+  --surligne: #451a03;
+  --fond-ia: #0f1a2e;
+  color-scheme: dark;
 }
 
 * {
@@ -131,8 +175,8 @@ td,
   gap: 24px;
   height: var(--hauteur-barre);
   padding: 0 24px;
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--aplat);
+  color: var(--sur-aplat);
 }
 .marque {
   display: flex;
@@ -154,16 +198,16 @@ td,
   align-items: center;
   padding: 0 12px;
   border-bottom: 3px solid transparent;
-  color: rgb(247 244 238 / 0.72);
+  color: rgb(241 245 249 / 0.72);
   text-decoration: none;
   white-space: nowrap;
 }
 .menu a:hover {
-  color: var(--papier);
+  color: var(--sur-aplat);
 }
 .menu a.active {
   border-bottom-color: var(--accent-menu);
-  color: var(--papier);
+  color: var(--sur-aplat);
   font-weight: 600;
 }
 .utilisateur {
@@ -175,7 +219,7 @@ td,
   white-space: nowrap;
 }
 .utilisateur .nom-profil {
-  color: rgb(247 244 238 / 0.72);
+  color: rgb(241 245 249 / 0.72);
 }
 .initiales {
   display: inline-flex;
@@ -185,7 +229,7 @@ td,
   height: 32px;
   border-radius: 50%;
   background: var(--laterite);
-  color: var(--blanc);
+  color: var(--sur-principale);
   font-size: 12px;
   font-weight: 600;
 }
@@ -194,12 +238,12 @@ td,
   border: 0;
   border-radius: var(--rayon);
   background: none;
-  color: var(--papier);
+  color: var(--sur-aplat);
   font: inherit;
   cursor: pointer;
 }
 .utilisateur button:hover {
-  background: rgb(247 244 238 / 0.12);
+  background: rgb(241 245 249 / 0.12);
 }
 .contenu {
   flex: 1;
@@ -210,7 +254,7 @@ td,
   max-width: 560px;
   padding: 24px;
   border-left: 4px solid var(--encre);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .acces-refuse p {
   margin-top: 8px;
@@ -235,7 +279,7 @@ td,
     z-index: 10;
     height: 60px;
     justify-content: space-around;
-    background: var(--encre);
+    background: var(--aplat);
     border-top: 1px solid var(--encre-douce);
   }
   .menu a {
@@ -313,12 +357,12 @@ td,
 .bouton {
   border: 1px solid var(--laterite);
   background: var(--laterite);
-  color: var(--blanc);
+  color: var(--sur-principale);
 }
 .bouton:hover {
   border-color: var(--laterite-fonce);
   background: var(--laterite-fonce);
-  color: var(--blanc);
+  color: var(--sur-principale);
 }
 .bouton-secondaire {
   border: 1px solid var(--encre);
@@ -351,7 +395,7 @@ td,
 }
 .bouton-danger:hover {
   border-color: var(--erreur);
-  background: #8f1e18;
+  background: var(--erreur-fonce);
 }
 .bouton-large {
   width: 100%;
@@ -400,7 +444,7 @@ textarea,
   padding: 8px 12px;
   border: 1px solid var(--bord-champ);
   border-radius: var(--rayon);
-  background: var(--blanc);
+  background: var(--surface);
 }
 textarea {
   resize: vertical;
@@ -482,7 +526,7 @@ textarea:focus-visible {
 .propose-ia .partenaires-choisis {
   border-style: dashed;
   border-color: var(--laterite);
-  background: #fffbf7;
+  background: var(--fond-ia);
 }
 .marque-ia {
   display: flex;
@@ -509,8 +553,8 @@ textarea:focus-visible {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--aplat);
+  color: var(--sur-aplat);
   font-size: 11px;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
@@ -531,9 +575,9 @@ textarea:focus-visible {
   padding: 12px 16px;
   border-left: 4px solid var(--encre);
   border-radius: 0 var(--rayon) var(--rayon) 0;
-  background: var(--blanc);
+  background: var(--surface);
   font-size: 14px;
-  box-shadow: 0 1px 2px rgb(22 32 46 / 0.06);
+  box-shadow: 0 1px 2px color-mix(in srgb, var(--encre) 6%, transparent);
 }
 .message-erreur,
 .resume-erreurs {
@@ -593,7 +637,7 @@ textarea:focus-visible {
   padding: 40px 24px;
   border: 1px dashed var(--bord-champ);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
   text-align: center;
 }
 .etat-vide .titre-vide {
@@ -618,7 +662,7 @@ textarea:focus-visible {
   padding: 24px;
   border: 1px solid var(--filet);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .carte > h2,
 .encart > h2 {
@@ -663,7 +707,7 @@ textarea:focus-visible {
   overflow-x: auto;
   border: 1px solid var(--filet);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
 }
 table {
   width: 100%;
@@ -677,7 +721,7 @@ td {
   vertical-align: middle;
 }
 thead th {
-  background: rgb(237 231 220 / 0.6);
+  background: color-mix(in srgb, var(--papier-fonce) 60%, transparent);
   color: var(--gris);
   font-size: 12px;
   font-weight: 600;
@@ -689,7 +733,7 @@ tbody tr {
   border-top: 1px solid var(--filet);
 }
 tbody tr:hover {
-  background: rgb(247 244 238 / 0.7);
+  background: color-mix(in srgb, var(--papier) 70%, transparent);
 }
 td a {
   color: var(--encre);
@@ -786,8 +830,8 @@ td.vide {
   background: var(--papier-fonce);
 }
 .pagination button[aria-current='page'] {
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--aplat);
+  color: var(--sur-aplat);
   font-weight: 600;
 }
 .pagination button:disabled {
@@ -838,7 +882,7 @@ td.vide {
   padding: 3px 10px;
   border: 1px solid var(--filet);
   border-radius: 999px;
-  background: var(--blanc);
+  background: var(--surface);
   color: var(--encre);
   font-size: 12px;
   line-height: 1.4;
@@ -846,11 +890,11 @@ td.vide {
 }
 .badge-active {
   border-color: var(--encre);
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--aplat);
+  color: var(--sur-aplat);
 }
 .badge-a_renouveler {
-  border-color: rgb(163 70 31 / 0.3);
+  border-color: color-mix(in srgb, var(--laterite) 30%, transparent);
   background: var(--laterite-claire);
   color: var(--laterite-fonce);
   font-weight: 600;
@@ -870,8 +914,8 @@ td.vide {
 }
 .badge-fort {
   border-color: var(--encre);
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--aplat);
+  color: var(--sur-aplat);
   font-weight: 600;
 }
 /* Statuts d'engagement */
@@ -909,8 +953,8 @@ td.vide {
   gap: 40px;
   overflow: hidden;
   padding: 32px 24px;
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--aplat);
+  color: var(--sur-aplat);
 }
 .panneau-identite > *:not(.tissage) {
   position: relative;
@@ -944,13 +988,13 @@ td.vide {
   line-height: 1.1;
 }
 .role-application {
-  color: rgb(247 244 238 / 0.75);
+  color: rgb(241 245 249 / 0.75);
   font-size: 16px;
 }
 .etablissement {
   padding-top: 20px;
-  border-top: 1px solid rgb(247 244 238 / 0.15);
-  color: rgb(247 244 238 / 0.8);
+  border-top: 1px solid rgb(241 245 249 / 0.15);
+  color: rgb(241 245 249 / 0.8);
   font-size: 14px;
   line-height: 1.6;
 }
@@ -961,13 +1005,14 @@ td.vide {
   letter-spacing: 0.18em;
 }
 .etablissement .lieu {
-  color: rgb(247 244 238 / 0.6);
+  color: rgb(241 245 249 / 0.6);
 }
 .volet-connexion {
   display: flex;
   flex: 1;
   align-items: center;
   justify-content: center;
+  position: relative;
   padding: 48px 24px;
 }
 .formulaire-connexion {
@@ -1068,7 +1113,7 @@ td.vide {
   display: none;
   flex: 1;
   min-width: 0;
-  background: var(--blanc);
+  background: var(--surface);
 }
 .volet-detail > .detail {
   max-width: 720px;
@@ -1112,7 +1157,7 @@ td.vide {
   z-index: 1;
   margin: 0;
   padding: 8px 24px;
-  background: rgb(237 231 220 / 0.92);
+  background: color-mix(in srgb, var(--papier-fonce) 92%, transparent);
   color: var(--gris);
   font-family: var(--police);
   font-size: 12px;
@@ -1131,7 +1176,7 @@ td.vide {
   gap: 12px;
   padding: 14px 24px 14px 21px;
   border-left: 3px solid transparent;
-  border-bottom: 1px solid rgb(217 210 197 / 0.6);
+  border-bottom: 1px solid color-mix(in srgb, var(--filet) 60%, transparent);
 }
 .ligne-echeance.cliquable {
   cursor: pointer;
@@ -1153,11 +1198,11 @@ td.vide {
   text-decoration: underline;
 }
 .ligne-echeance:hover {
-  background: rgb(255 255 255 / 0.6);
+  background: color-mix(in srgb, var(--surface) 60%, transparent);
 }
 .ligne-echeance.choisie {
   border-left-color: var(--laterite);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .ligne-echeance .corps {
   flex: 1;
@@ -1290,7 +1335,7 @@ td.vide {
   position: relative;
   height: 2px;
   margin: 20px 8px 30px;
-  background: var(--encre);
+  background: var(--aplat);
 }
 .frise .zone-proche {
   position: absolute;
@@ -1299,7 +1344,7 @@ td.vide {
   left: 0;
   background-image: repeating-linear-gradient(
     135deg,
-    rgb(22 32 46 / 0.09) 0 5px,
+    color-mix(in srgb, var(--encre) 9%, transparent) 0 5px,
     transparent 5px 10px
   );
 }
@@ -1319,7 +1364,7 @@ td.vide {
   top: 0;
   width: 1px;
   height: 10px;
-  background: rgb(22 32 46 / 0.3);
+  background: color-mix(in srgb, var(--encre) 30%, transparent);
 }
 .frise .repere span,
 .frise .auj {
@@ -1342,12 +1387,12 @@ td.vide {
   height: 14px;
   padding: 0;
   border: 2px solid var(--encre);
-  background: var(--blanc);
+  background: var(--surface);
   transform: translateX(-50%) rotate(45deg);
   cursor: pointer;
 }
 .frise .losange.proche {
-  background: var(--encre);
+  background: var(--aplat);
 }
 .frise .losange.choisi {
   border-color: var(--laterite);
@@ -1415,7 +1460,7 @@ td.vide {
   padding: 12px 16px;
   border: 1px solid var(--erreur);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
   font-size: 14px;
 }
 .confirmation span {
@@ -1431,7 +1476,7 @@ td.vide {
   list-style: none;
   border: 1px solid var(--filet);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .cycle li {
   position: relative;
@@ -1458,7 +1503,7 @@ td.vide {
 }
 .cycle li.franchie::before,
 .cycle li.courante::before {
-  background: var(--encre);
+  background: var(--aplat);
 }
 .cycle .jalon {
   position: relative;
@@ -1470,12 +1515,12 @@ td.vide {
   margin-bottom: 8px;
   border: 2px solid var(--filet);
   border-radius: 50%;
-  background: var(--blanc);
+  background: var(--surface);
   color: var(--papier);
 }
 .cycle li.franchie .jalon {
   border-color: var(--encre);
-  background: var(--encre);
+  background: var(--aplat);
   color: var(--blanc);
 }
 .cycle li.franchie .jalon .icone {
@@ -1565,7 +1610,7 @@ a.nom-fichier:focus-visible span {
   padding: 20px 16px;
   border: 1px dashed var(--bord-champ);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
   color: var(--gris);
   font-size: 14px;
   text-align: center;
@@ -1615,8 +1660,8 @@ a.nom-fichier:focus-visible span {
   list-style: none;
   border: 1px solid var(--filet);
   border-radius: var(--rayon);
-  background: var(--blanc);
-  font-family: Georgia, serif;
+  background: var(--surface);
+  font-family: var(--police);
   font-size: 13px;
   line-height: 1.6;
 }
@@ -1626,7 +1671,7 @@ a.nom-fichier:focus-visible span {
 }
 .passages mark {
   padding: 1px 2px;
-  background: #f6e3b4;
+  background: var(--surligne);
   color: inherit;
 }
 .volet-formulaire {
@@ -1661,7 +1706,7 @@ a.nom-fichier:focus-visible span {
   padding: 4px 6px;
   border: 1px solid var(--bord-champ);
   border-radius: var(--rayon);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .partenaires-choisis select {
   flex: 1 1 10rem;
@@ -1706,7 +1751,7 @@ a.nom-fichier:focus-visible span {
   margin: 0 -24px;
   padding: 12px 24px;
   border-top: 1px solid var(--filet);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .barre-collante .a-verifier {
   flex: 1 1 200px;
@@ -1779,7 +1824,7 @@ a.nom-fichier:focus-visible span {
   padding: 0 14px;
   border: 1px solid var(--filet);
   border-radius: var(--rayon);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .filtres .onglet[aria-pressed='true'] {
   border-color: var(--laterite);
@@ -1837,7 +1882,7 @@ a.nom-fichier:focus-visible span {
   padding: 14px 16px;
   border: 1px solid var(--filet);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
   color: inherit;
   text-decoration: none;
 }
@@ -1881,7 +1926,7 @@ a.tuile:hover {
   padding: 12px 14px;
   border: 1px solid var(--filet);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .engagement .corps {
   display: flex;
@@ -1910,7 +1955,7 @@ a.tuile:hover {
   height: 48px;
   border: 2px solid var(--encre);
   border-radius: 50%;
-  background: var(--blanc);
+  background: var(--surface);
   color: transparent;
   cursor: pointer;
 }
@@ -1935,7 +1980,7 @@ a.tuile:hover {
   padding: 20px 16px;
   border: 1px solid var(--filet);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .formulaire-mobile input:not([type='checkbox']),
 .formulaire-mobile select {
@@ -1959,7 +2004,7 @@ a.tuile:hover {
   padding: 18px 20px;
   border: 1px solid var(--filet);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
 }
 .chiffre-cle strong {
   font-family: var(--police-titre);
@@ -1974,14 +2019,14 @@ a.tuile:hover {
 }
 .chiffre-cle.principal {
   border-color: var(--encre);
-  background: var(--encre);
-  color: var(--papier);
+  background: var(--aplat);
+  color: var(--sur-aplat);
 }
 .chiffre-cle.principal strong {
   font-size: 48px;
 }
 .chiffre-cle.principal span {
-  color: rgb(247 244 238 / 0.75);
+  color: rgb(241 245 249 / 0.75);
 }
 .grille-indicateurs {
   display: grid;
@@ -2029,7 +2074,7 @@ a.tuile:hover {
   display: block;
   height: 100%;
   border-radius: 2px;
-  background: var(--encre);
+  background: var(--aplat);
 }
 .barre.accent {
   background: var(--laterite);
@@ -2049,7 +2094,7 @@ a.tuile:hover {
   padding: 16px 20px;
   border: 1px solid var(--filet);
   border-radius: var(--rayon-carte);
-  background: var(--blanc);
+  background: var(--surface);
   font-size: 14px;
 }
 
@@ -2068,7 +2113,7 @@ a.tuile:hover {
   color: var(--erreur);
 }
 .bouton-desactiver:hover {
-  background: #fbeceb;
+  background: var(--erreur-claire);
   color: var(--erreur);
 }
 .compte-courant {
@@ -2112,4 +2157,23 @@ a.tuile:hover {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* Bascule de thème sur l'écran de connexion (dans l'en-tête, elle reprend le style des boutons). */
+.bouton-theme-connexion {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  padding: 6px 12px;
+  border: 1px solid var(--filet);
+  border-radius: var(--rayon);
+  background: var(--surface);
+  color: var(--encre);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.bouton-theme-connexion:hover {
+  border-color: var(--laterite);
+  color: var(--laterite);
 }

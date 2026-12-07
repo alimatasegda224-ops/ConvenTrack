@@ -1,5 +1,5 @@
 /** Administration des comptes et consultation du journal d'audit (US-02, US-19). */
-import { useCallback, useEffect, useState, type FormEvent } from 'react'
+import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   creerUtilisateur,
   ErreurAppel,
@@ -56,6 +56,15 @@ export function Administration() {
   const [nouvelUtilisateur, setNouvelUtilisateur] = useState(FORMULAIRE_VIDE)
   const [editionId, setEditionId] = useState<number | null>(null)
   const [edition, setEdition] = useState<ModificationUtilisateur | null>(null)
+  const formulaireEdition = useRef<HTMLFormElement>(null)
+
+  // Le formulaire s'affiche sous le tableau : on l'amène à l'écran et on place le curseur dedans.
+  useEffect(() => {
+    if (editionId === null) return
+    const formulaire = formulaireEdition.current
+    formulaire?.scrollIntoView?.({ behavior: 'smooth', block: 'center' })
+    formulaire?.querySelector('input')?.focus({ preventScroll: true })
+  }, [editionId])
   const [erreur, setErreur] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
   const [chargement, setChargement] = useState(true)
@@ -340,7 +349,11 @@ export function Administration() {
             </div>
 
             {edition && (
-              <form className="formulaire-administration" onSubmit={enregistrerModification}>
+              <form
+                ref={formulaireEdition}
+                className="formulaire-administration"
+                onSubmit={enregistrerModification}
+              >
                 <h3 className="pleine-largeur">Modifier le compte</h3>
                 <label>
                   Prénom
@@ -404,8 +417,8 @@ export function Administration() {
             <h2 id="titre-echeances">Paramètres des échéances</h2>
             <p className="discret">
               Les courriels de rappel sont envoyés aux responsables à 60, 30 et 7 jours de
-              l’échéance. Le réglage ci-dessous contrôle l’affichage des conventions « À
-              renouveler ».
+              l’échéance. Le réglage ci-dessous contrôle l’affichage des conventions « À renouveler
+              ».
             </p>
             <p className="discret" role="status">
               Envoi des rappels par courriel :{' '}

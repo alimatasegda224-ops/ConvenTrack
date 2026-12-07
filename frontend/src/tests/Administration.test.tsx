@@ -103,7 +103,7 @@ describe('Délai d’alerte (RG-05)', () => {
   it('modifiable par l’administrateur, valeur invalide refusée', async () => {
     await ouvrirAdministration()
     const u = userEvent.setup()
-    const champ = screen.getByLabelText('Délai de rappel avant échéance (jours)')
+    const champ = screen.getByLabelText('Période d’affichage « À renouveler » (jours)')
     const avant = PARAMETRES_FICTIFS.delaiAlerteJours
 
     // Le navigateur bloque déjà 0 (min=1) ; on force l'envoi pour vérifier le refus côté API.

@@ -91,7 +91,7 @@ describe('Écran des échéances (US-08), le 04/12/2026', () => {
   it('affiche la mise à jour, le délai et les conventions à renouveler avec les jours restants', async () => {
     ouvrir('/echeances')
     expect(await screen.findByText(/Statuts mis à jour le 04\/12\/2026 à 02h00/)).toHaveTextContent(
-      "délai d'alerte : 60 jours",
+      'période « À renouveler » : 60 jours',
     )
     const attendues = CONVENTIONS_FICTIVES.filter((c) => c.statut === 'A_RENOUVELER')
     expect(screen.getByRole('tab', { name: `À renouveler (${attendues.length})` })).toHaveAttribute(

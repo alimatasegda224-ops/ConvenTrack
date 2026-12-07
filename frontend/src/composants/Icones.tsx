@@ -22,8 +22,8 @@ const base = (taille: number) => ({
 export function Logo({ taille = 26 }: Props) {
   return (
     <svg width={taille} height={taille} viewBox="0 0 32 32" aria-hidden="true" className="icone">
-      <rect width="32" height="32" rx="7" fill="#a3461f" />
-      <path d="M9 11h14M9 16h14M9 21h9" stroke="#f7f4ee" strokeWidth="2.4" strokeLinecap="round" />
+      <rect width="32" height="32" rx="7" fill="#1e40af" />
+      <path d="M9 11h14M9 16h14M9 21h9" stroke="#f1f5f9" strokeWidth="2.4" strokeLinecap="round" />
     </svg>
   )
 }

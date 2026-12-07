@@ -1,6 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router'
 import { LIBELLES_PROFIL, MENUS, peutOuvrir } from '../session/droits'
 import { useSession } from '../session/useSession'
+import { BoutonTheme } from './BoutonTheme'
 import { Logo } from './Icones'
 
 /**
@@ -43,6 +44,7 @@ export function Gabarit() {
           <span className="initiales" aria-hidden="true">
             {initiales}
           </span>
+          <BoutonTheme />
           <button type="button" onClick={seDeconnecter}>
             Se déconnecter
           </button>
