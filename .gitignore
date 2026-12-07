@@ -21,6 +21,7 @@ dist/
 
 # PDF réels et stockage local (jamais dans le dépôt)
 stockage_pdf/
+logs/
 *.pdf
 !ia/donnees/pdf_fictifs/*.pdf
 

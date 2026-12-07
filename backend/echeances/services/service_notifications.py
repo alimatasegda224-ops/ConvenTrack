@@ -11,7 +11,8 @@ from backend.echeances.services.notificateurs.notificateur import (
     Notificateur,
     NotificationEcheance,
 )
-from backend.echeances.services.service_echeances import delai_alerte
+
+PALIERS_RAPPEL_JOURS = (60, 30, 7)
 
 
 def notifier_echeances(
@@ -19,13 +20,15 @@ def notifier_echeances(
     notificateur: Notificateur,
     aujourd_hui: date | None = None,
 ) -> dict[str, int]:
-    """Envoie au plus un rappel par convention, date de fin et responsable.
+    """Envoie les rappels J-60, J-30 et J-7 aux responsables concernés.
 
-    L'enregistrement intervient après acceptation par SMTP. Un échec reste donc
-    réessayable au prochain passage de la tâche quotidienne.
+    Le palier actif est choisi par fenêtre : 31-60 jours, 8-30 jours et 0-7 jours.
+    Ainsi, une exécution quotidienne manquée ne fait pas perdre le prochain rappel.
+    L'enregistrement intervient après acceptation par SMTP; un échec est réessayé
+    au passage suivant de la tâche.
     """
     jour = aujourd_hui or date.today()
-    date_limite = jour + timedelta(days=delai_alerte(session))
+    date_limite = jour + timedelta(days=max(PALIERS_RAPPEL_JOURS))
     conventions = (
         session.scalars(
             select(Convention)
@@ -44,11 +47,18 @@ def notifier_echeances(
     resultat = {"envoyees": 0, "deja_envoyees": 0, "echecs": 0}
     for convention in conventions:
         responsable = convention.responsable_suivi
+        jours_restants = (convention.date_fin - jour).days
+        palier = next(
+            palier
+            for palier in reversed(PALIERS_RAPPEL_JOURS)
+            if jours_restants <= palier
+        )
         deja_envoyee = session.scalar(
             select(NotificationEnvoyee.id).where(
                 NotificationEnvoyee.convention_id == convention.id,
                 NotificationEnvoyee.echeance == convention.date_fin,
                 NotificationEnvoyee.destinataire_id == responsable.id,
+                NotificationEnvoyee.palier_jours == palier,
             )
         )
         if deja_envoyee is not None:
@@ -60,7 +70,7 @@ def notifier_echeances(
             reference=convention.reference,
             intitule=convention.intitule,
             date_echeance=convention.date_fin,
-            jours_restants=(convention.date_fin - jour).days,
+            jours_restants=jours_restants,
             destinataire_id=responsable.id,
             courriel=responsable.courriel,
         )
@@ -71,6 +81,7 @@ def notifier_echeances(
                     convention_id=convention.id,
                     echeance=convention.date_fin,
                     destinataire_id=responsable.id,
+                    palier_jours=palier,
                     courriel_destinataire=destinataire_envoye,
                 )
             )

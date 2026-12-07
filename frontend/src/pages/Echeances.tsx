@@ -126,12 +126,11 @@ export function Echeances() {
         <div className="tete-volet">
           <h1 id="titre-echeances">Échéances</h1>
           <p className="discret mise-a-jour">
-            Statuts mis à jour le {horodatage(liste.derniereMiseAJour)} · délai d'alerte :{' '}
+            Statuts mis à jour le {horodatage(liste.derniereMiseAJour)} · période « À renouveler » :{' '}
             {liste.delaiAlerteJours} jours (paramètre administrateur)
           </p>
           <p className="discret">
-            Lors de l’exécution de la tâche quotidienne, des rappels par courriel sont envoyés aux
-            responsables des conventions concernées, selon ce délai.
+            La tâche quotidienne envoie un rappel au responsable à 60, 30 et 7 jours de l’échéance.
           </p>
           <div className="onglets" role="tablist" aria-label="Échéances">
             {(

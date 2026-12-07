@@ -402,6 +402,11 @@ export function Administration() {
 
           <section className="carte" aria-labelledby="titre-echeances">
             <h2 id="titre-echeances">Paramètres des échéances</h2>
+            <p className="discret">
+              Les courriels de rappel sont envoyés aux responsables à 60, 30 et 7 jours de
+              l’échéance. Le réglage ci-dessous contrôle l’affichage des conventions « À
+              renouveler ».
+            </p>
             <p className="discret" role="status">
               Envoi des rappels par courriel :{' '}
               {smtpConfigure === null
@@ -413,7 +418,7 @@ export function Administration() {
             </p>
             <form className="formulaire-administration" onSubmit={enregistrerDelai}>
               <label>
-                Délai de rappel avant échéance (jours)
+                Période d’affichage « À renouveler » (jours)
                 <input
                   type="number"
                   min={1}
