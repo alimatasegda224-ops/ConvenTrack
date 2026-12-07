@@ -50,8 +50,10 @@ ConvenTrack comprend trois modules principaux :
 
 ### US-17 — Notifications par courriel
 
-- Une tâche quotidienne actualise les échéances puis tente d’envoyer un rappel au responsable de suivi.
-- Les courriels envoyés sont enregistrés pour éviter les doublons. Le journal conserve le destinataire effectif.
+- Une tâche quotidienne actualise les échéances puis envoie au responsable les rappels J-60, J-30 et J-7.
+- Chaque palier utilise une fenêtre de rattrapage (31–60, 8–30 et 0–7 jours) et n'est envoyé qu'une fois par date d'échéance et responsable. Les envois réussis sont enregistrés avec le palier et le destinataire effectif.
+- Le paramètre `delaiAlerteJours` règle la période « À renouveler » du tableau de bord; les paliers de courriels sont fixés à 60, 30 et 7 jours.
+- L'envoi réel est déclenché par `python -m backend.echeances.taches.tache_quotidienne`, à planifier une fois par jour avec cron/cPanel; le README contient un exemple cron.
 - La configuration SMTP Gmail et le destinataire temporaire de test sont dans le `.env` local, ignoré par Git. Le mot de passe n’est pas consigné dans ce document.
 - Le destinataire de test redirige tous les rappels. Il faut vider `SMTP_DESTINATAIRE_TEST` avant l’exploitation réelle.
 - L'écran Administration indique si le SMTP est configuré et si le destinataire de test est actif, sans exposer d'adresse ni de secret. La page Échéances explique l'envoi automatique des rappels.

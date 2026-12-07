@@ -2,6 +2,7 @@
 
 from datetime import date
 
+from backend.commun import charger_modeles as _charger_modeles  # noqa: F401
 from backend.commun.base_de_donnees import SessionLocal
 from backend.echeances.services.notificateurs.notificateur_courriel import NotificateurCourriel
 from backend.echeances.services.service_echeances import mettre_a_jour_statuts
