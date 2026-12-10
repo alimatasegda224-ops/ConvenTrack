@@ -37,5 +37,12 @@ export const PROPOSITION_IA_DEMO: MetadonneesProposees = {
     valeur: 'Université Alpha (fictif)',
     extrait: "Entre l'Institut 2iE et l'Université Alpha",
   },
+  intitule: {
+    valeur: "Convention d'échange d'étudiants",
+    extrait: "CONVENTION D'ÉCHANGE D'ÉTUDIANTS",
+  },
+  typeConvention: { valeur: 'Mobilité', extrait: "échange d'étudiants de master" },
+  taciteReconduction: { valeur: true, extrait: 'renouvelée par tacite reconduction' },
+  responsableSuivi: { valeur: 'Issouf Sawadogo', extrait: 'suivi assuré par Issouf Sawadogo' },
   avertissements: [],
 }

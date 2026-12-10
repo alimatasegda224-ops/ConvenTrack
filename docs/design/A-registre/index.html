@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Direction A « Registre » · ConvenTrack (maquette)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Public+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Direction A « Registre » — institutionnelle, typographique, sans couleur de statut.
+   Inspirations : DSFR, GOV.UK Design System, USWDS (Public Sans).
+   ===================================================================== */
+:root {
+  /* Couleurs (contrastes mesurés sur blanc) */
+  --encre: #1b1f24;        /* 16,6:1 texte principal */
+  --texte-2: #4d5662;      /* 7,4:1 texte secondaire */
+  --texte-3: #5f6b78;      /* 5,4:1 aides, métadonnées */
+  --filet: #d5dae0;        /* séparateurs (décoratif) */
+  --bord-champ: #6b7684;   /* 4,6:1 bordure des champs (≥ 3:1 exigé) */
+  --fond: #ffffff;
+  --fond-2: #f4f5f7;       /* bandeaux, en-têtes de tableau */
+  --accent: #1f4e8c;       /* 8,3:1 seule couleur d'action : liens, bouton principal, focus */
+  --accent-fonce: #173c6c;
+  --erreur: #b3261e;       /* 6,5:1 réservé aux erreurs de saisie */
+  /* Typographie */
+  --police: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --t-xs: .8125rem; --t-s: .875rem; --t-m: 1rem; --t-l: 1.25rem; --t-xl: 1.75rem; --t-xxl: 2.25rem;
+  /* Espacement : base 4 px */
+  --e1: 4px; --e2: 8px; --e3: 12px; --e4: 16px; --e5: 24px; --e6: 32px; --e7: 48px; --e8: 64px;
+  --rayon: 4px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 var(--t-m)/1.5 var(--police); color: var(--encre); background: var(--fond); font-variant-numeric: tabular-nums; }
+a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+h1, h2, h3 { margin: 0; line-height: 1.2; }
+h1 { font-size: var(--t-xxl); font-weight: 700; letter-spacing: -.01em; }
+h2 { font-size: var(--t-l); font-weight: 700; }
+h3 { font-size: var(--t-m); font-weight: 700; }
+p { margin: 0; }
+.visuellement-cache { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ic { width: 1.125em; height: 1.125em; flex: none; vertical-align: -.2em; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- Bandeau de maquette (hors application) ---------- */
+.maquette { display: flex; flex-wrap: wrap; gap: var(--e2) var(--e5); align-items: center; padding: var(--e2) var(--e5); background: var(--encre); color: #fff; font-size: var(--t-s); }
+.maquette strong { font-weight: 600; }
+.maquette nav { display: flex; flex-wrap: wrap; gap: var(--e1); }
+.maquette a { color: #fff; padding: var(--e1) var(--e3); border-radius: var(--rayon); text-decoration: none; }
+.maquette a[aria-current] { background: #fff; color: var(--encre); }
+.maquette a:focus-visible { outline-color: #fff; }
+
+/* ---------- En-tête et navigation horizontale ---------- */
+.entete { border-top: 4px solid var(--encre); border-bottom: 1px solid var(--filet); }
+.entete-haut { max-width: 1200px; margin: 0 auto; padding: var(--e4) var(--e5); display: flex; justify-content: space-between; align-items: center; gap: var(--e4); flex-wrap: wrap; }
+.marque { display: flex; align-items: center; gap: var(--e3); text-decoration: none; color: var(--encre); }
+.marque-signe { width: 36px; height: 36px; border: 2px solid var(--encre); display: grid; place-items: center; font-weight: 700; font-size: .95rem; }
+.marque-nom { font-size: var(--t-l); font-weight: 700; display: block; line-height: 1.1; }
+.marque-sous { font-size: var(--t-xs); color: var(--texte-2); display: block; }
+.compte { display: flex; align-items: center; gap: var(--e4); font-size: var(--t-s); }
+.compte-nom { text-align: right; line-height: 1.3; }
+.compte-nom span { display: block; color: var(--texte-2); }
+.nav-principale { max-width: 1200px; margin: 0 auto; padding: 0 var(--e5); display: flex; gap: var(--e1); overflow-x: auto; }
+.nav-principale a { padding: var(--e3) var(--e4); color: var(--encre); text-decoration: none; font-weight: 600; font-size: var(--t-s); border-bottom: 3px solid transparent; white-space: nowrap; }
+.nav-principale a:hover { background: var(--fond-2); }
+.nav-principale a[aria-current] { border-bottom-color: var(--accent); color: var(--accent); }
+
+.page { max-width: 1200px; margin: 0 auto; padding: var(--e6) var(--e5) var(--e8); }
+.fil { font-size: var(--t-s); color: var(--texte-2); margin-bottom: var(--e4); }
+.fil a { color: var(--texte-2); }
+.chapo { font-size: 1.125rem; color: var(--texte-2); margin-top: var(--e3); max-width: 60ch; }
+.meta { font-size: var(--t-s); color: var(--texte-3); margin-top: var(--e2); }
+
+/* ---------- Boutons ---------- */
+.bouton { display: inline-flex; align-items: center; justify-content: center; gap: var(--e2); min-height: 40px; padding: var(--e2) var(--e4); border: 1px solid var(--accent); border-radius: var(--rayon); background: var(--accent); color: #fff; font: 600 var(--t-s)/1.2 var(--police); text-decoration: none; cursor: pointer; }
+.bouton:hover { background: var(--accent-fonce); }
+.bouton:disabled { background: var(--fond-2); border-color: var(--filet); color: var(--texte-3); cursor: not-allowed; }
+.bouton-2 { background: #fff; color: var(--accent); }
+.bouton-2:hover { background: var(--fond-2); }
+.bouton-texte { border: 0; background: none; color: var(--accent); font: 600 var(--t-s) var(--police); padding: var(--e2) 0; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+.bouton-large { width: 100%; min-height: 48px; font-size: var(--t-m); }
+
+/* ---------- Chiffres clés (texte, pas de pastille) ---------- */
+.chiffres { display: flex; flex-wrap: wrap; margin: var(--e6) 0 var(--e5); border-top: 1px solid var(--filet); border-bottom: 1px solid var(--filet); }
+.chiffre { padding: var(--e4) var(--e5) var(--e4) 0; margin-right: var(--e5); border-right: 1px solid var(--filet); }
+.chiffre:last-child { border-right: 0; }
+.chiffre b { display: block; font-size: var(--t-xl); line-height: 1.1; }
+.chiffre span { font-size: var(--t-s); color: var(--texte-2); }
+
+/* ---------- Onglets ---------- */
+.onglets { display: flex; gap: var(--e5); border-bottom: 1px solid var(--filet); }
+.onglets [role=tab] { position: relative; padding: var(--e3) 0; border: 0; background: none; font: 600 var(--t-m) var(--police); color: var(--texte-2); cursor: pointer; }
+.onglets [role=tab] .compte-onglet { font-weight: 400; margin-left: var(--e1); }
+.onglets [role=tab][aria-selected=true] { color: var(--encre); }
+.onglets [role=tab][aria-selected=true]::after { content: ''; position: absolute; left: 0; right: 0; bottom: -1px; height: 3px; background: var(--encre); }
+
+/* ---------- Tableau ---------- */
+.tableau-cadre { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: var(--t-s); }
+caption { text-align: left; padding: var(--e4) 0 var(--e2); color: var(--texte-2); font-size: var(--t-s); }
+th { text-align: left; font-weight: 600; color: var(--texte-2); font-size: var(--t-xs); text-transform: none; padding: var(--e2) var(--e4) var(--e2) 0; border-bottom: 2px solid var(--encre); white-space: nowrap; }
+td { padding: var(--e3) var(--e4) var(--e3) 0; border-bottom: 1px solid var(--filet); vertical-align: top; }
+tbody tr:hover td { background: #fafbfc; }
+.num { text-align: right; }
+th.num { padding-right: var(--e5); } td.num { padding-right: var(--e5); }
+.ref { font-weight: 600; white-space: nowrap; }
+.sous { display: block; color: var(--texte-2); }
+.jours { font-weight: 700; font-size: var(--t-m); }
+.jours small { font-weight: 400; color: var(--texte-2); font-size: var(--t-xs); display: block; }
+.groupe th { background: var(--fond-2); color: var(--encre); font-size: var(--t-s); border-bottom: 1px solid var(--filet); padding: var(--e2) var(--e3); }
+.cadenas { color: var(--texte-2); margin-left: var(--e1); }
+
+/* ---------- Panneau de renouvellement ---------- */
+.panneau { margin-top: var(--e5); border: 1px solid var(--encre); border-radius: var(--rayon); padding: var(--e5); max-width: 720px; }
+.panneau header { display: flex; justify-content: space-between; gap: var(--e4); align-items: start; margin-bottom: var(--e4); }
+.grille-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: var(--e4) var(--e5); }
+
+/* ---------- Bandeau d'information (neutre : icône + filet, jamais de fond coloré) ---------- */
+.bandeau { display: flex; gap: var(--e3); padding: var(--e4); border-left: 4px solid var(--encre); background: var(--fond-2); font-size: var(--t-s); max-width: 80ch; }
+.bandeau .ic { margin-top: 2px; }
+.bandeau-titre { font-weight: 700; display: block; }
+.bandeau-succes { border-left-color: var(--accent); }
+.vide { padding: var(--e7) var(--e5); text-align: center; color: var(--texte-2); border-bottom: 1px solid var(--filet); }
+.vide b { display: block; color: var(--encre); font-size: var(--t-m); margin-bottom: var(--e1); }
+
+/* ---------- Formulaire ---------- */
+.mise-en-page-fiche { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--e7); align-items: start; margin-top: var(--e6); }
+.section-form { border: 0; margin: 0 0 var(--e6); padding: 0 0 var(--e6); border-bottom: 1px solid var(--filet); }
+.section-form legend { display: flex; align-items: baseline; gap: var(--e3); font-size: var(--t-l); font-weight: 700; padding: 0; margin-bottom: var(--e5); }
+.section-form legend .n { font-size: var(--t-s); font-weight: 600; color: var(--texte-2); }
+.champ { margin-bottom: var(--e5); max-width: 640px; }
+.champ:last-child { margin-bottom: 0; }
+.champ label, .champ .etiquette { display: block; font-weight: 600; margin-bottom: var(--e1); }
+.facultatif { font-weight: 400; color: var(--texte-2); }
+.aide { display: block; font-size: var(--t-s); color: var(--texte-3); margin-bottom: var(--e2); }
+input[type=text], input[type=date], input[type=number], input[type=search], select, textarea, .combo-boite, .valeur-calculee {
+  width: 100%; min-height: 44px; padding: var(--e2) var(--e3); border: 1px solid var(--bord-champ); border-radius: var(--rayon); font: inherit; color: var(--encre); background: #fff; }
+textarea { min-height: 88px; resize: vertical; }
+input:focus-visible, select:focus-visible, textarea:focus-visible, .combo-boite:focus-within { outline: 3px solid var(--accent); outline-offset: 0; border-color: var(--encre); }
+.court { max-width: 200px; }
+.valeur-calculee { display: flex; align-items: center; background: var(--fond-2); border-style: dashed; color: var(--texte-2); }
+.valeur-calculee.fin-calculee { color: var(--encre); font-weight: 600; }
+.case { display: flex; gap: var(--e3); align-items: flex-start; margin-bottom: var(--e4); }
+.case input { width: 24px; height: 24px; margin: 0; accent-color: var(--accent); flex: none; }
+.case label { font-weight: 600; }
+.case .aide { margin: 0; }
+/* Marque « proposé par l'IA » : bordure en tirets (= provisoire) + mention textuelle, pas de jaune */
+.marque-ia { display: none; gap: var(--e2); align-items: baseline; margin-top: var(--e2); font-size: var(--t-xs); color: var(--texte-2); }
+.marque-ia q { font-style: italic; }
+.ia-propose .marque-ia { display: flex; }
+.ia-propose input, .ia-propose select, .ia-propose textarea, .ia-propose .combo-boite { border-style: dashed; border-width: 2px; }
+/* Erreurs : seule exception colorée, toujours doublée d'un texte et d'une barre */
+.erreur-texte { display: block; color: var(--erreur); font-weight: 600; font-size: var(--t-s); margin-bottom: var(--e2); }
+.en-erreur { padding-left: var(--e4); border-left: 4px solid var(--erreur); }
+.en-erreur input, .en-erreur select, .en-erreur .combo-boite { border-color: var(--erreur); border-width: 2px; }
+.resume-erreurs { border: 3px solid var(--erreur); padding: var(--e5); margin-bottom: var(--e6); border-radius: var(--rayon); }
+.resume-erreurs h2 { margin-bottom: var(--e3); }
+.resume-erreurs ul { margin: 0; padding-left: var(--e5); }
+.resume-erreurs a { color: var(--erreur); font-weight: 600; }
+
+/* Sélecteur multi-valeurs */
+.combo { position: relative; max-width: 640px; }
+.combo-boite { display: flex; flex-wrap: wrap; gap: var(--e2); align-items: center; padding: var(--e1) var(--e2); height: auto; }
+.combo-boite input { flex: 1 1 140px; border: 0; min-height: 34px; padding: 0 var(--e1); outline: none; }
+.combo-boite input:focus-visible { outline: none; }
+.jeton { display: inline-flex; align-items: center; gap: var(--e1); padding: 2px 2px 2px var(--e2); border: 1px solid var(--encre); border-radius: var(--rayon); font-size: var(--t-s); background: #fff; }
+.jeton button { width: 28px; height: 28px; border: 0; background: none; font-size: 1.1rem; cursor: pointer; color: var(--encre); border-radius: 2px; }
+.jeton button:hover { background: var(--fond-2); }
+.combo-liste { position: absolute; z-index: 5; left: 0; right: 0; margin: var(--e1) 0 0; padding: var(--e1) 0; list-style: none; background: #fff; border: 1px solid var(--encre); border-radius: var(--rayon); max-height: 240px; overflow: auto; box-shadow: 0 6px 16px rgb(0 0 0 / .08); }
+.combo-liste li { padding: var(--e2) var(--e3); cursor: pointer; font-size: var(--t-s); }
+.combo-liste li small { display: block; color: var(--texte-2); }
+.combo-liste .option-active, .combo-liste li:hover { background: var(--fond-2); box-shadow: inset 3px 0 0 var(--accent); }
+.combo-liste [data-combo-vide] { color: var(--texte-2); cursor: default; }
+
+/* Colonne latérale du formulaire */
+.cote { position: sticky; top: var(--e5); display: flex; flex-direction: column; gap: var(--e5); }
+.encadre { border: 1px solid var(--filet); border-radius: var(--rayon); padding: var(--e5); }
+.encadre h2 { font-size: var(--t-m); margin-bottom: var(--e3); }
+.depot { display: flex; flex-direction: column; align-items: center; gap: var(--e1); padding: var(--e5) var(--e4); border: 2px dashed var(--bord-champ); border-radius: var(--rayon); text-align: center; cursor: pointer; font-size: var(--t-s); margin-bottom: var(--e3); }
+.depot:hover { background: var(--fond-2); }
+.depot .ic { width: 28px; height: 28px; stroke-width: 1.3; }
+.depot-rempli { border-style: solid; border-color: var(--encre); }
+.depot-nom { font-weight: 600; }
+.etapes { list-style: none; margin: var(--e3) 0 0; padding: 0; font-size: var(--t-s); }
+.etapes li { display: flex; justify-content: space-between; gap: var(--e3); padding: var(--e2) 0; border-top: 1px solid var(--filet); }
+.etapes li a { color: var(--encre); }
+.etapes li [data-etape-etat] { color: var(--texte-2); }
+.etapes li[data-fait=true] [data-etape-etat] { color: var(--encre); font-weight: 600; }
+.etapes li[data-fait=true] [data-etape-etat]::before { content: '✓ '; }
+.progression { height: 4px; background: var(--fond-2); border-radius: 2px; margin-top: var(--e2); }
+.progression span { display: block; height: 100%; width: 0; background: var(--encre); border-radius: 2px; transition: width .2s; }
+.actions { display: flex; flex-wrap: wrap; gap: var(--e4); align-items: center; }
+.barre-actions { position: sticky; bottom: 0; background: #fff; border-top: 1px solid var(--filet); padding: var(--e4) 0; margin-top: var(--e5); }
+
+/* ---------- Mobile (cadre 360 px) ---------- */
+.mobile-scene { display: flex; flex-wrap: wrap; gap: var(--e7); align-items: flex-start; margin-top: var(--e6); }
+.telephone { width: 360px; height: 740px; border: 1px solid var(--encre); border-radius: 20px; overflow: hidden; display: flex; flex-direction: column; background: #fff; flex: none; }
+.tel-entete { display: flex; justify-content: space-between; align-items: center; padding: var(--e3) var(--e4); border-top: 4px solid var(--encre); border-bottom: 1px solid var(--filet); }
+.tel-entete b { font-size: var(--t-m); }
+.tel-entete button { min-width: 44px; min-height: 44px; border: 0; background: none; font: 600 var(--t-s) var(--police); color: var(--encre); }
+.tel-corps { flex: 1; overflow-y: auto; padding: var(--e4); }
+.tel-corps h1 { font-size: var(--t-xl); }
+.tel-pied { padding: var(--e3) var(--e4); border-top: 1px solid var(--filet); background: #fff; }
+.retour { display: inline-flex; align-items: center; gap: var(--e1); min-height: 44px; font-size: var(--t-s); }
+.alerte-m { display: flex; gap: var(--e3); align-items: flex-start; margin: var(--e4) 0; padding: var(--e3) var(--e4); border: 2px solid var(--encre); border-radius: var(--rayon); font-weight: 600; }
+.liste-m { list-style: none; margin: 0; padding: 0; }
+.liste-m > li { border-bottom: 1px solid var(--filet); }
+.liste-m a { display: block; padding: var(--e4) 0; color: var(--encre); text-decoration: none; }
+.liste-m a:hover .ref { text-decoration: underline; }
+.ligne-retard { display: flex; gap: var(--e2); align-items: center; margin-top: var(--e1); font-weight: 700; font-size: var(--t-s); }
+.engagement { padding: var(--e4) 0; border-bottom: 1px solid var(--filet); }
+.engagement[data-statut=retard] { padding-left: var(--e3); border-left: 4px solid var(--encre); }
+.eng-statut { display: flex; gap: var(--e2); align-items: center; font-size: var(--t-s); color: var(--texte-2); }
+[data-statut=retard] .eng-statut { color: var(--encre); font-weight: 700; }
+[data-statut=realise] .eng-desc { color: var(--texte-2); }
+.eng-desc { font-weight: 600; margin: var(--e1) 0; }
+.eng-partie { font-size: var(--t-s); color: var(--texte-2); margin-bottom: var(--e3); }
+.legende-m { max-width: 420px; font-size: var(--t-s); color: var(--texte-2); }
+.legende-m h2 { color: var(--encre); margin-bottom: var(--e3); }
+.legende-m li { margin-bottom: var(--e2); }
+
+/* ---------- Composants (fiche de style) ---------- */
+.planche { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--e6); margin-top: var(--e6); }
+.planche section { border-top: 2px solid var(--encre); padding-top: var(--e4); }
+.planche h2 { margin-bottom: var(--e4); }
+.nuancier { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--e3); }
+.teinte { font-size: var(--t-xs); }
+.teinte i { display: block; height: 44px; border-radius: var(--rayon); border: 1px solid var(--filet); margin-bottom: var(--e1); }
+.statuts { list-style: none; padding: 0; margin: 0; }
+.statuts li { display: grid; grid-template-columns: 150px 1fr; gap: var(--e3); padding: var(--e2) 0; border-bottom: 1px solid var(--filet); font-size: var(--t-s); align-items: center; }
+.statut { display: inline-flex; align-items: center; gap: var(--e2); font-size: var(--t-s); }
+.statut-fort { font-weight: 700; }
+.statut-efface { color: var(--texte-2); }
+.echelle div { display: flex; align-items: center; gap: var(--e3); font-size: var(--t-xs); color: var(--texte-2); margin-bottom: var(--e1); }
+.echelle i { display: block; height: 12px; background: var(--encre); }
+
+@media (max-width: 900px) {
+  .mise-en-page-fiche { grid-template-columns: 1fr; }
+  .cote { position: static; order: -1; }
+  h1 { font-size: var(--t-xl); }
+}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-sablier" viewBox="0 0 24 24"><path d="M7 3h10M7 21h10M8 3c0 5 8 5 8 9s-8 4-8 9M16 3c0 5-8 5-8 9s8 4 8 9"/></symbol>
+  <symbol id="i-fin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 18 18 6"/></symbol>
+  <symbol id="i-horloge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-fait" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m8.5 12.2 2.4 2.4 4.6-4.8"/></symbol>
+  <symbol id="i-afaire" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/></symbol>
+  <symbol id="i-brouillon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" stroke-dasharray="3 3"/></symbol>
+  <symbol id="i-validation" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-active" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="currentColor"/></symbol>
+  <symbol id="i-resiliee" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="m9 9 6 6M15 9l-6 6"/></symbol>
+  <symbol id="i-cadenas" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="1.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+  <symbol id="i-doc" viewBox="0 0 24 24"><path d="M14 3H7a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V7z"/><path d="M14 3v4h4M9 13h6M9 17h6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8h.01"/></symbol>
+  <symbol id="i-ia" viewBox="0 0 24 24"><path d="M12 4v4M12 16v4M4 12h4M16 12h4M7 7l2 2M15 15l2 2M17 7l-2 2M9 15l-2 2"/></symbol>
+  <symbol id="i-gauche" viewBox="0 0 24 24"><path d="m14 6-6 6 6 6"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+</svg>
+
+<div class="maquette" role="region" aria-label="Navigation de la maquette">
+  <strong>Maquette — Direction A « Registre »</strong>
+  <nav aria-label="Écrans de la maquette">
+    <a href="#echeances" data-goto="echeances">Échéances</a>
+    <a href="#fiche" data-goto="fiche">Nouvelle convention</a>
+    <a href="#mobile" data-goto="mobile">Engagements (mobile)</a>
+    <a href="#composants" data-goto="composants">Fiche de style</a>
+    <a href="../index.html">↩ Les 3 directions</a>
+  </nav>
+</div>
+
+<header class="entete">
+  <div class="entete-haut">
+    <a class="marque" href="#echeances" data-goto="echeances">
+      <span class="marque-signe" aria-hidden="true">CT</span>
+      <span><span class="marque-nom">ConvenTrack</span><span class="marque-sous">Direction de la coopération · 2iE</span></span>
+    </a>
+    <div class="compte">
+      <p class="compte-nom">Awa Ouattara <span>Gestionnaire DCEFC</span></p>
+      <button type="button" class="bouton bouton-2">Se déconnecter</button>
+    </div>
+  </div>
+  <nav class="nav-principale" aria-label="Menu principal">
+    <a href="#echeances" data-goto="echeances">Échéances</a>
+    <a href="#fiche" data-goto="fiche">Conventions</a>
+    <a href="#">Partenaires</a>
+    <a href="#mobile" data-goto="mobile">Engagements</a>
+    <a href="#">Indicateurs</a>
+  </nav>
+</header>
+
+<p class="visuellement-cache" aria-live="polite" data-annonce></p>
+
+<!-- =================================================================== ÉCHÉANCES -->
+<main class="page" data-ecran="echeances">
+  <h1>Échéances</h1>
+  <p class="chapo">Conventions dont la date de fin tombe dans les 60 prochains jours, et conventions expirées sans renouvellement.</p>
+  <p class="meta">Statuts mis à jour le 5 décembre 2026 à 02 h 00 · Délai d'alerte : 60 jours (réglé par l'administrateur)</p>
+
+  <div class="chiffres">
+    <p class="chiffre"><b>5</b><span>à renouveler d'ici le 3 février</span></p>
+    <p class="chiffre"><b>35 jours</b><span>avant la plus proche échéance</span></p>
+    <p class="chiffre"><b>5</b><span>expirées sans renouvellement</span></p>
+  </div>
+
+  <div class="onglets" role="tablist" aria-label="Échéances">
+    <button role="tab" id="o-ren" aria-selected="true" aria-controls="p-ren" tabindex="0">À renouveler <span class="compte-onglet">(5)</span></button>
+    <button role="tab" id="o-exp" aria-selected="false" aria-controls="p-exp" tabindex="-1">Expirées <span class="compte-onglet">(5)</span></button>
+  </div>
+
+  <div role="tabpanel" id="p-ren" aria-labelledby="o-ren">
+    <div class="tableau-cadre">
+      <table>
+        <caption>Triées de la plus proche à la plus lointaine échéance.</caption>
+        <thead><tr><th scope="col" class="num">Reste</th><th scope="col">Date de fin</th><th scope="col">Convention</th><th scope="col">Partenaire</th><th scope="col">Tacite reconduction</th><th scope="col"><span class="visuellement-cache">Action</span></th></tr></thead>
+        <tbody>
+          <tr class="groupe"><th colspan="6" scope="colgroup">Janvier 2027</th></tr>
+          <tr>
+            <td class="num jours">35 j</td>
+            <td>9 janv. 2027</td>
+            <td><a class="ref" href="#">CONV-2022-008</a><span class="sous">Formation des formateurs</span></td>
+            <td>École Zeta (fictif)<span class="sous">Mali</span></td>
+            <td>Non</td>
+            <td><button class="bouton bouton-2" data-ouvrir="panneau-ren" data-titre="CONV-2022-008 · Formation des formateurs">Renouveler</button></td>
+          </tr>
+          <tr>
+            <td class="num jours">40 j</td>
+            <td>14 janv. 2027</td>
+            <td><a class="ref" href="#">CONV-2024-001</a><span class="sous">Accueil de stagiaires ingénieurs</span></td>
+            <td>Faso Énergie SA (fictif)<span class="sous">Burkina Faso</span></td>
+            <td>Oui <span class="sous">prolongée de 36 mois si rien n'est fait</span></td>
+            <td><button class="bouton bouton-2" data-ouvrir="panneau-ren" data-titre="CONV-2024-001 · Accueil de stagiaires ingénieurs">Renouveler</button></td>
+          </tr>
+          <tr>
+            <td class="num jours">54 j</td>
+            <td>28 janv. 2027</td>
+            <td><a class="ref" href="#">CONV-2023-033</a><span class="sous">Mobilité administrative</span></td>
+            <td>Agence Delta (fictif)<span class="sous">Niger</span></td>
+            <td>Non</td>
+            <td><button class="bouton bouton-2" data-ouvrir="panneau-ren" data-titre="CONV-2023-033 · Mobilité administrative">Renouveler</button></td>
+          </tr>
+          <tr>
+            <td class="num jours">57 j</td>
+            <td>31 janv. 2027</td>
+            <td><a class="ref" href="#">CONV-2024-031</a><span class="sous">Stages en administration publique</span></td>
+            <td>Agence Delta (fictif)<span class="sous">Niger</span></td>
+            <td>Non</td>
+            <td><button class="bouton bouton-2" data-ouvrir="panneau-ren" data-titre="CONV-2024-031 · Stages en administration publique">Renouveler</button></td>
+          </tr>
+          <tr>
+            <td class="num jours">57 j</td>
+            <td>31 janv. 2027</td>
+            <td><a class="ref" href="#">CONV-2026-017</a><svg class="ic cadenas" role="img" aria-label="Confidentielle"><title>Confidentielle</title><use href="#i-cadenas"/></svg><span class="sous">Audit environnemental confidentiel</span></td>
+            <td>Société Beta (fictif)<span class="sous">Burkina Faso</span></td>
+            <td>Non</td>
+            <td><button class="bouton bouton-2" data-ouvrir="panneau-ren" data-titre="CONV-2026-017 · Audit environnemental confidentiel">Renouveler</button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <form class="panneau" id="panneau-ren" data-panneau hidden aria-labelledby="titre-ren" onsubmit="event.preventDefault(); this.hidden=true; document.getElementById('succes-ren').hidden=false;">
+      <header>
+        <div>
+          <h2 id="titre-ren">Enregistrer un renouvellement</h2>
+          <p class="meta" data-panneau-titre>—</p>
+        </div>
+        <button type="button" class="bouton-texte" data-fermer="panneau-ren">Fermer</button>
+      </header>
+      <div class="grille-2">
+        <div class="champ">
+          <label for="ren-date">Nouvelle date de fin</label>
+          <span class="aide">Proposée : fin actuelle + durée initiale (36 mois).</span>
+          <input type="date" id="ren-date" value="2030-01-14">
+        </div>
+        <div class="champ">
+          <span class="etiquette">PDF signé de l'avenant</span>
+          <span class="aide">Format PDF uniquement, 20 Mo au plus.</span>
+          <div class="depot" role="button" tabindex="0" data-depot style="padding:12px"><span data-depot-nom>Choisir un fichier</span></div>
+        </div>
+      </div>
+      <div class="actions"><button class="bouton" type="submit">Enregistrer le renouvellement</button><button type="button" class="bouton-texte" data-fermer="panneau-ren">Annuler</button></div>
+    </form>
+    <p class="bandeau bandeau-succes" id="succes-ren" role="status" hidden style="margin-top:24px"><svg class="ic" aria-hidden="true"><use href="#i-fait"/></svg><span><span class="bandeau-titre">Renouvellement enregistré</span>La convention reste active jusqu'à la nouvelle date de fin (simulation).</span></p>
+  </div>
+
+  <div role="tabpanel" id="p-exp" aria-labelledby="o-exp" hidden>
+    <div class="tableau-cadre">
+      <table>
+        <caption>Les plus récemment expirées d'abord.</caption>
+        <thead><tr><th scope="col" class="num">Expirée depuis</th><th scope="col">Date de fin</th><th scope="col">Convention</th><th scope="col">Partenaire</th><th scope="col">Responsable de suivi</th></tr></thead>
+        <tbody>
+          <tr><td class="num jours">81 j</td><td>15 sept. 2026</td><td><a class="ref" href="#">CONV-2022-019</a><span class="sous">Formation continue des techniciens</span></td><td>Agence Delta (fictif)</td><td>Paul Traoré</td></tr>
+          <tr><td class="num jours">96 j</td><td>31 août 2026</td><td><a class="ref" href="#">CONV-2021-015</a><span class="sous">Programme de bourses</span></td><td>Université Alpha (fictif)</td><td>Issouf Sawadogo</td></tr>
+          <tr><td class="num jours">188 j</td><td>31 mai 2026</td><td><a class="ref" href="#">CONV-2025-029</a><span class="sous">Stages de terrain en hydraulique</span></td><td>Université Sahel-Nord (fictif)</td><td>Paul Traoré</td></tr>
+          <tr><td class="num jours">400 j</td><td>31 oct. 2025</td><td><a class="ref" href="#">CONV-2020-011</a><span class="sous">Cotutelle de thèses</span></td><td>Institut Polytechnique Atlantique (fictif), Université Alpha (fictif)</td><td>Issouf Sawadogo</td></tr>
+          <tr><td class="num jours">796 j</td><td>30 sept. 2024</td><td><a class="ref" href="#">CONV-2021-003</a><span class="sous">Double diplôme master eau</span></td><td>Université Sahel-Nord (fictif)</td><td>Issouf Sawadogo</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <p class="bandeau" style="margin-top:32px"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span><span class="bandeau-titre">Tacite reconduction</span>À la date de fin, une convention en tacite reconduction est prolongée de sa durée initiale ; les autres passent en « Expirée » (RG-06).</span></p>
+</main>
+
+<!-- =================================================================== FICHE / CRÉATION -->
+<main class="page" data-ecran="fiche" hidden>
+  <p class="fil"><a href="#">Conventions</a> › Nouvelle convention</p>
+  <h1>Nouvelle convention</h1>
+  <p class="chapo">Déposez le PDF signé pour préremplir la fiche, ou saisissez-la vous-même. Rien n'est enregistré avant « Enregistrer en brouillon ».</p>
+
+  <div class="mise-en-page-fiche">
+    <div>
+      <div class="resume-erreurs" data-resume-erreurs tabindex="-1" role="alert" hidden>
+        <h2>La fiche ne peut pas être enregistrée</h2>
+        <ul></ul>
+      </div>
+      <p class="bandeau bandeau-succes" data-succes tabindex="-1" hidden style="margin-bottom:32px"><svg class="ic" aria-hidden="true"><use href="#i-fait"/></svg><span><span class="bandeau-titre">Brouillon enregistré</span>CONV-2026-007 est enregistrée au statut « Brouillon » (simulation).</span></p>
+      <p class="bandeau" data-ia-message hidden style="margin-bottom:32px"><svg class="ic" aria-hidden="true"><use href="#i-ia"/></svg><span><span class="bandeau-titre">5 champs proposés par l'IA</span>Ils sont encadrés en tirets, avec l'extrait du PDF d'où ils viennent. Vérifiez-les : toute modification retire la mention.</span></p>
+
+      <form data-valider novalidate>
+        <fieldset class="section-form" id="s-ident">
+          <legend><span class="n">1</span> Identification</legend>
+          <div class="grille-2">
+            <div class="champ" data-champ data-obligatoire data-erreur="Saisissez la référence de la convention">
+              <label for="f-ref">Référence</label>
+              <span class="aide">Ex. : CONV-2026-007</span>
+              <span class="erreur-texte" data-erreur-texte hidden>Saisissez la référence de la convention</span>
+              <input type="text" id="f-ref" data-ia-valeur="CONV-2026-007" autocomplete="off">
+              <span class="marque-ia"><svg class="ic" aria-hidden="true"><use href="#i-ia"/></svg><span>Proposé par l'IA, d'après <q>Convention n° CONV-2026-007</q></span></span>
+            </div>
+            <div class="champ" data-champ data-obligatoire data-erreur="Choisissez le type de convention">
+              <label for="f-type">Type</label>
+              <span class="aide">Détermine les indicateurs de la Direction.</span>
+              <span class="erreur-texte" data-erreur-texte hidden>Choisissez le type de convention</span>
+              <select id="f-type"><option value="">Choisir…</option><option>Académique</option><option>Formation</option><option>Mobilité</option><option>Recherche</option><option>Stage</option></select>
+            </div>
+          </div>
+          <div class="champ" data-champ data-obligatoire data-erreur="Saisissez l'intitulé de la convention">
+            <label for="f-intitule">Intitulé</label>
+            <span class="erreur-texte" data-erreur-texte hidden>Saisissez l'intitulé de la convention</span>
+            <input type="text" id="f-intitule">
+          </div>
+          <div class="champ" data-champ>
+            <label for="f-objet">Objet <span class="facultatif">(facultatif)</span></label>
+            <textarea id="f-objet" data-ia-valeur="Coopération pour la recherche sur la gestion de l'eau et l'accueil de doctorants."></textarea>
+            <span class="marque-ia"><svg class="ic" aria-hidden="true"><use href="#i-ia"/></svg><span>Proposé par l'IA, d'après <q>Article 1 — Objet : la présente convention…</q></span></span>
+          </div>
+        </fieldset>
+
+        <fieldset class="section-form" id="s-parties">
+          <legend><span class="n">2</span> Partenaires et suivi</legend>
+          <div class="champ" data-champ data-obligatoire data-combo-champ data-erreur="Ajoutez au moins un partenaire">
+            <label for="f-partenaire" id="l-partenaire">Partenaires</label>
+            <span class="aide" id="a-partenaire">Tapez un nom puis Entrée. Plusieurs partenaires possibles. Absent de la liste ? <a href="#">Créer le partenaire</a></span>
+            <span class="erreur-texte" data-erreur-texte hidden>Ajoutez au moins un partenaire</span>
+            <div class="combo" data-combo data-ia-partenaire="Institut Gamma (fictif)">
+              <div class="combo-boite">
+                <span data-combo-jetons style="display:contents"></span>
+                <input type="text" id="f-partenaire" data-combo-saisie role="combobox" aria-expanded="false" aria-controls="l-part" aria-autocomplete="list" aria-describedby="a-partenaire" placeholder="Rechercher un partenaire" autocomplete="off">
+              </div>
+              <ul class="combo-liste" id="l-part" role="listbox" aria-labelledby="l-partenaire" data-combo-liste hidden>
+                <li role="option" id="op1" data-valeur="Université Sahel-Nord (fictif)">Université Sahel-Nord (fictif)<small>Université · Burkina Faso</small></li>
+                <li role="option" id="op2" data-valeur="Faso Énergie SA (fictif)">Faso Énergie SA (fictif)<small>Entreprise · Burkina Faso</small></li>
+                <li role="option" id="op3" data-valeur="Institut Polytechnique Atlantique (fictif)">Institut Polytechnique Atlantique (fictif)<small>Université · Sénégal</small></li>
+                <li role="option" id="op4" data-valeur="Eau Pour Tous (fictif)">Eau Pour Tous (fictif)<small>ONG · France</small></li>
+                <li role="option" id="op5" data-valeur="Université Alpha (fictif)">Université Alpha (fictif)<small>Université · Côte d'Ivoire</small></li>
+                <li role="option" id="op6" data-valeur="Société Beta (fictif)">Société Beta (fictif)<small>Entreprise · Burkina Faso</small></li>
+                <li role="option" id="op7" data-valeur="Agence Delta (fictif)">Agence Delta (fictif)<small>Administration · Niger</small></li>
+                <li role="option" id="op9" data-valeur="Institut Gamma (fictif)">Institut Gamma (fictif)<small>Université · Bénin</small></li>
+                <li data-combo-vide hidden>Aucun partenaire ne correspond.</li>
+              </ul>
+            </div>
+            <span class="marque-ia"><svg class="ic" aria-hidden="true"><use href="#i-ia"/></svg><span>Proposé par l'IA, d'après <q>entre l'Institut Gamma, ci-après…</q></span></span>
+          </div>
+          <div class="champ" data-champ data-obligatoire data-erreur="Choisissez le responsable de suivi">
+            <label for="f-resp">Responsable de suivi</label>
+            <span class="aide">Il verra la convention dans « Mes conventions » sur son téléphone.</span>
+            <span class="erreur-texte" data-erreur-texte hidden>Choisissez le responsable de suivi</span>
+            <select id="f-resp"><option value="">Choisir…</option><option>Issouf Sawadogo</option><option>Paul Traoré</option><option>Fatou Zongo</option></select>
+          </div>
+        </fieldset>
+
+        <fieldset class="section-form" id="s-dates">
+          <legend><span class="n">3</span> Dates et durée</legend>
+          <div class="grille-2">
+            <div class="champ" data-champ>
+              <label for="f-sign">Date de signature <span class="facultatif">(facultatif)</span></label>
+              <input type="date" id="f-sign" data-ia-valeur="2026-11-28">
+              <span class="marque-ia"><svg class="ic" aria-hidden="true"><use href="#i-ia"/></svg><span>D'après <q>Fait à Ouagadougou, le 28 novembre 2026</q></span></span>
+            </div>
+            <div class="champ" data-champ data-obligatoire data-erreur="Saisissez la date d'effet">
+              <label for="f-effet">Date d'effet</label>
+              <span class="erreur-texte" data-erreur-texte hidden>Saisissez la date d'effet</span>
+              <input type="date" id="f-effet" data-effet data-ia-valeur="2027-01-01">
+              <span class="marque-ia"><svg class="ic" aria-hidden="true"><use href="#i-ia"/></svg><span>D'après <q>prend effet le 1er janvier 2027</q></span></span>
+            </div>
+            <div class="champ" data-champ data-obligatoire data-erreur="Saisissez la durée en mois">
+              <label for="f-duree">Durée</label>
+              <span class="aide">En mois. La date de fin se calcule seule.</span>
+              <span class="erreur-texte" data-erreur-texte hidden>Saisissez la durée en mois</span>
+              <input type="number" id="f-duree" class="court" min="1" inputmode="numeric" data-duree>
+            </div>
+            <div class="champ">
+              <span class="etiquette" id="l-fin">Date de fin</span>
+              <span class="aide">Calculée : date d'effet + durée (RG-02).</span>
+              <output class="valeur-calculee" data-fin data-vide="Renseignez la date d'effet et la durée" aria-labelledby="l-fin">Renseignez la date d'effet et la durée</output>
+            </div>
+          </div>
+        </fieldset>
+
+        <fieldset class="section-form" id="s-options" style="border-bottom:0">
+          <legend><span class="n">4</span> Options</legend>
+          <div class="case"><input type="checkbox" id="f-tacite"><div><label for="f-tacite">Tacite reconduction</label><span class="aide">Prolongée automatiquement de sa durée à la date de fin.</span></div></div>
+          <div class="case"><input type="checkbox" id="f-conf"><div><label for="f-conf">Convention confidentielle</label><span class="aide">Visible seulement du gestionnaire, du juriste et du responsable de suivi.</span></div></div>
+        </fieldset>
+
+        <div class="barre-actions actions">
+          <button type="submit" class="bouton">Enregistrer en brouillon</button>
+          <a href="#echeances" data-goto="echeances" class="bouton-texte">Annuler</a>
+        </div>
+      </form>
+    </div>
+
+    <aside class="cote" aria-label="Document et avancement">
+      <div class="encadre">
+        <h2>Document signé</h2>
+        <div class="depot" role="button" tabindex="0" data-depot aria-describedby="depot-aide">
+          <svg class="ic" aria-hidden="true"><use href="#i-doc"/></svg>
+          <span class="depot-nom" data-depot-nom>Déposer le PDF ici</span>
+          <span id="depot-aide" class="aide" style="margin:0">ou cliquer pour le choisir · PDF, 20 Mo max.</span>
+        </div>
+        <button type="button" class="bouton bouton-large" data-preremplir disabled><svg class="ic" aria-hidden="true"><use href="#i-ia"/></svg>Préremplir depuis le PDF</button>
+        <p class="aide" style="margin-top:8px">L'IA propose, vous validez. Un PDF scanné ne peut pas être lu.</p>
+      </div>
+      <div class="encadre">
+        <h2>Avancement</h2>
+        <p class="aide" style="margin:0">Champs obligatoires remplis : <b data-progression>0 sur 7</b></p>
+        <div class="progression" aria-hidden="true"><span data-progression-barre></span></div>
+        <ol class="etapes">
+          <li data-etape="s-ident"><a href="#s-ident">1. Identification</a><span data-etape-etat>—</span></li>
+          <li data-etape="s-parties"><a href="#s-parties">2. Partenaires et suivi</a><span data-etape-etat>—</span></li>
+          <li data-etape="s-dates"><a href="#s-dates">3. Dates et durée</a><span data-etape-etat>—</span></li>
+          <li data-etape="s-options"><a href="#s-options">4. Options</a><span data-etape-etat>—</span></li>
+        </ol>
+      </div>
+    </aside>
+  </div>
+</main>
+
+<!-- =================================================================== MOBILE -->
+<main class="page" data-ecran="mobile" hidden>
+  <h1>Engagements — téléphone</h1>
+  <p class="chapo">Parcours d'Issouf, responsable de suivi, à 360 px de large. Cliquez dans le téléphone.</p>
+  <div class="mobile-scene">
+    <div class="telephone">
+      <div class="tel-entete"><b>ConvenTrack</b><button type="button" aria-label="Menu">Menu</button></div>
+      <div class="tel-corps" data-m-cadre>
+
+        <section data-m-ecran="liste">
+          <h1>Mes conventions</h1>
+          <p class="meta">2 conventions en cours sous votre suivi</p>
+          <p class="alerte-m" data-si-retard><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg><span data-compteur-retard>2 engagements en retard</span></p>
+          <ul class="liste-m">
+            <li><a href="#" data-m-goto="detail">
+              <span class="ref">CONV-2023-007</span>
+              <span class="sous">Projet de recherche sur l'eau · Institut Gamma (fictif)</span>
+              <span class="ligne-retard"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>1 en retard · 3 engagements</span>
+            </a></li>
+            <li><a href="#" data-m-goto="detail">
+              <span class="ref">CONV-2023-014</span>
+              <span class="sous">Mobilité enseignante · Institut Polytechnique Atlantique (fictif)</span>
+              <span class="ligne-retard"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>1 en retard · 2 engagements</span>
+            </a></li>
+          </ul>
+        </section>
+
+        <section data-m-ecran="detail" hidden>
+          <a href="#" class="retour" data-m-goto="liste"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg>Mes conventions</a>
+          <h1 style="font-size:1.375rem">CONV-2023-007</h1>
+          <p class="sous">Projet de recherche sur l'eau · fin le 30 juin 2027</p>
+          <h2 style="margin:24px 0 4px;font-size:1rem">Engagements (3)</h2>
+          <div class="engagement" data-engagement data-statut="retard">
+            <p class="eng-statut"><svg class="ic" aria-hidden="true" data-statut-icone><use href="#i-horloge"/></svg><span data-statut-texte>En retard de 20 jours</span></p>
+            <p class="eng-desc">Remettre le rapport annuel</p>
+            <p class="eng-partie">Institut Gamma (fictif) · échéance 15 nov. 2026</p>
+            <button class="bouton bouton-2 bouton-large" data-realiser>Marquer réalisé</button>
+          </div>
+          <div class="engagement" data-engagement data-statut="afaire">
+            <p class="eng-statut"><svg class="ic" aria-hidden="true" data-statut-icone><use href="#i-afaire"/></svg><span data-statut-texte>À réaliser · dans 115 jours</span></p>
+            <p class="eng-desc">Accueillir 2 doctorants</p>
+            <p class="eng-partie">2iE · échéance 30 mars 2027</p>
+            <button class="bouton bouton-2 bouton-large" data-realiser>Marquer réalisé</button>
+          </div>
+          <div class="engagement" data-engagement data-statut="realise">
+            <p class="eng-statut"><svg class="ic" aria-hidden="true"><use href="#i-fait"/></svg><span>Réalisé le 8 oct. 2026</span></p>
+            <p class="eng-desc">Organiser le séminaire</p>
+            <p class="eng-partie">2iE · échéance 10 oct. 2026</p>
+          </div>
+          <details style="margin-top:16px"><summary style="min-height:44px;padding:12px 0;font-weight:600;cursor:pointer">Activités réalisées (2)</summary><p class="sous">Mobilité · 12 sept. 2026 · 2 bénéficiaires</p><p class="sous">Projet · 3 juin 2026 · 6 bénéficiaires</p></details>
+        </section>
+
+        <section data-m-ecran="ajout" hidden>
+          <a href="#" class="retour" data-m-goto="detail"><svg class="ic" aria-hidden="true"><use href="#i-gauche"/></svg>CONV-2023-007</a>
+          <h1 style="font-size:1.375rem">Nouvel engagement</h1>
+          <form data-ajout-engagement novalidate style="margin-top:16px">
+            <p class="erreur-texte" data-m-erreur role="alert" hidden>La description et l'échéance sont obligatoires.</p>
+            <div class="champ"><label for="m-partie">Qui s'engage ?</label><select id="m-partie"><option>2iE</option><option>Institut Gamma (fictif)</option></select></div>
+            <div class="champ"><label for="m-description">Description</label><span class="aide">Ex. : accueillir 2 doctorants</span><input type="text" id="m-description"></div>
+            <div class="champ"><label for="m-echeance">Échéance</label><input type="date" id="m-echeance"></div>
+            <button class="bouton bouton-large" type="submit">Ajouter l'engagement</button>
+          </form>
+        </section>
+      </div>
+      <div class="tel-pied"><button type="button" class="bouton bouton-large" data-m-goto="ajout"><svg class="ic" aria-hidden="true"><use href="#i-plus"/></svg>Ajouter un engagement</button></div>
+    </div>
+
+    <div class="legende-m">
+      <h2>Ce qui change sur mobile</h2>
+      <ul>
+        <li>Le retard est dit en toutes lettres (« En retard de 20 jours »), en gras, avec une icône d'horloge et un filet vertical noir : aucune pastille rouge.</li>
+        <li>Les engagements en retard remontent en tête ; les réalisés passent en gris secondaire.</li>
+        <li>Toutes les cibles tactiles font au moins 44 × 48 px (WCAG 2.5.8 exige 24 px ; 44 px est la recommandation Apple/Material).</li>
+        <li>L'action principale « Ajouter un engagement » reste fixée en bas, à portée de pouce.</li>
+        <li>Après « Marquer réalisé », le compteur se met à jour et l'information est annoncée aux lecteurs d'écran.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+
+<!-- =================================================================== COMPOSANTS -->
+<main class="page" data-ecran="composants" hidden>
+  <h1>Fiche de style — Registre</h1>
+  <p class="chapo">Une seule couleur d'action, du noir pour structurer, du gris pour hiérarchiser. Le statut s'écrit ; il ne se colorie pas.</p>
+  <div class="planche">
+    <section>
+      <h2>Palette</h2>
+      <div class="nuancier">
+        <p class="teinte"><i style="background:#1b1f24"></i>Encre #1b1f24 · 16,6:1</p>
+        <p class="teinte"><i style="background:#4d5662"></i>Texte 2 #4d5662 · 7,4:1</p>
+        <p class="teinte"><i style="background:#1f4e8c"></i>Action #1f4e8c · 8,3:1</p>
+        <p class="teinte"><i style="background:#6b7684"></i>Bord de champ #6b7684 · 4,6:1</p>
+        <p class="teinte"><i style="background:#f4f5f7"></i>Fond 2 #f4f5f7</p>
+        <p class="teinte"><i style="background:#b3261e"></i>Erreur #b3261e · 6,5:1 (saisie seulement)</p>
+      </div>
+    </section>
+    <section>
+      <h2>Typographie</h2>
+      <p style="font-size:2.25rem;font-weight:700;line-height:1.1">Titre 36/700</p>
+      <p style="font-size:1.25rem;font-weight:700">Section 20/700</p>
+      <p>Texte courant 16/400, interligne 1,5</p>
+      <p style="font-size:.875rem;color:#4d5662">Tableaux et aides 14/400</p>
+      <p class="meta">Public Sans (licence OFL, USWDS) · chiffres tabulaires partout</p>
+    </section>
+    <section>
+      <h2>Espacement (base 4 px)</h2>
+      <div class="echelle">
+        <div><i style="width:4px"></i>4</div><div><i style="width:8px"></i>8</div><div><i style="width:12px"></i>12</div><div><i style="width:16px"></i>16</div><div><i style="width:24px"></i>24 — entre champs</div><div><i style="width:32px"></i>32 — entre blocs</div><div><i style="width:48px"></i>48 — colonnes</div><div><i style="width:64px"></i>64 — bas de page</div>
+      </div>
+    </section>
+    <section>
+      <h2>Statuts de convention</h2>
+      <ul class="statuts">
+        <li><span class="statut statut-efface"><svg class="ic" aria-hidden="true"><use href="#i-brouillon"/></svg>Brouillon</span><span>cercle en pointillés, gris</span></li>
+        <li><span class="statut"><svg class="ic" aria-hidden="true"><use href="#i-validation"/></svg>En validation</span><span>demi-cercle</span></li>
+        <li><span class="statut"><svg class="ic" aria-hidden="true"><use href="#i-active"/></svg>Active</span><span>disque plein</span></li>
+        <li><span class="statut statut-fort"><svg class="ic" aria-hidden="true"><use href="#i-sablier"/></svg>À renouveler</span><span>sablier + gras</span></li>
+        <li><span class="statut statut-fort"><svg class="ic" aria-hidden="true"><use href="#i-fin"/></svg>Expirée</span><span>cercle barré + gras</span></li>
+        <li><span class="statut statut-efface"><svg class="ic" aria-hidden="true"><use href="#i-resiliee"/></svg>Résiliée</span><span>croix, gris</span></li>
+      </ul>
+      <p class="meta" style="margin-top:12px">Règle : forme + mot, en couleur du texte. Gras = demande une action ; gris = clos ou pas encore actif. Lisible en niveaux de gris et en impression.</p>
+    </section>
+    <section>
+      <h2>Statuts d'engagement</h2>
+      <ul class="statuts">
+        <li><span class="statut"><svg class="ic" aria-hidden="true"><use href="#i-afaire"/></svg>À réaliser</span><span>+ « dans 115 jours »</span></li>
+        <li><span class="statut statut-fort"><svg class="ic" aria-hidden="true"><use href="#i-horloge"/></svg>En retard de 20 jours</span><span>gras + filet noir à gauche</span></li>
+        <li><span class="statut statut-efface"><svg class="ic" aria-hidden="true"><use href="#i-fait"/></svg>Réalisé le 8 oct.</span><span>gris</span></li>
+      </ul>
+    </section>
+    <section>
+      <h2>Bandeaux</h2>
+      <p class="bandeau" style="margin-bottom:12px"><svg class="ic" aria-hidden="true"><use href="#i-info"/></svg><span><span class="bandeau-titre">Information</span>Filet noir + fond gris très clair.</span></p>
+      <p class="bandeau bandeau-succes" style="margin-bottom:12px"><svg class="ic" aria-hidden="true"><use href="#i-fait"/></svg><span><span class="bandeau-titre">Confirmation</span>Filet bleu d'action.</span></p>
+      <div class="resume-erreurs" style="margin:0"><h2 style="font-size:1rem">Erreur de saisie</h2><ul><li><a href="#">Saisissez la date d'effet</a></li></ul></div>
+    </section>
+    <section>
+      <h2>Boutons</h2>
+      <div class="actions"><button class="bouton">Principal</button><button class="bouton bouton-2">Secondaire</button><button class="bouton-texte">Tertiaire</button><button class="bouton" disabled>Indisponible</button></div>
+      <p class="meta" style="margin-top:12px">Un seul bouton principal par écran. Hauteur 40 px (bureau), 48 px (mobile).</p>
+    </section>
+    <section>
+      <h2>États vides et chargement</h2>
+      <div class="vide"><b>Aucune convention à renouveler</b>Rien ne se termine dans les 60 prochains jours.</div>
+      <p class="meta" style="margin-top:12px">Le message dit ce qui est vrai et, si utile, ce que l'on peut faire. Chargement : lignes grises statiques, jamais de spinner seul.</p>
+    </section>
+  </div>
+</main>
+
+<script data-maquette>
+/* Copie de ../commun/maquette.js (source) */
+/*
+ * Comportements communs aux trois maquettes statiques ConvenTrack (aucune donnée réelle).
+ * Chaque direction a son propre HTML/CSS ; ce script ne repose que sur des attributs data-*.
+ * Rien n'est enregistré : tout est simulé dans la page.
+ */
+(function () {
+  'use strict'
+  const $ = (s, r = document) => r.querySelector(s)
+  const $$ = (s, r = document) => Array.from(r.querySelectorAll(s))
+
+  /* ---------- Annonce pour lecteurs d'écran ---------- */
+  function annoncer(texte) {
+    const zone = $('[data-annonce]')
+    if (!zone) return
+    zone.textContent = ''
+    setTimeout(() => (zone.textContent = texte), 30)
+  }
+
+  /* ---------- Écrans (Échéances, Fiche, Mobile, Composants) ---------- */
+  function afficher(ecran) {
+    const ecrans = $$('[data-ecran]')
+    if (!ecrans.some((e) => e.dataset.ecran === ecran)) ecran = ecrans[0]?.dataset.ecran
+    ecrans.forEach((e) => (e.hidden = e.dataset.ecran !== ecran))
+    $$('[data-goto]').forEach((a) => {
+      if (a.dataset.goto === ecran) a.setAttribute('aria-current', 'page')
+      else a.removeAttribute('aria-current')
+    })
+    document.body.dataset.ecranCourant = ecran
+    const titre = $(`[data-ecran="${ecran}"] h1`)
+    if (titre) document.title = `${titre.textContent.trim()} · ConvenTrack (maquette)`
+  }
+  document.addEventListener('click', (e) => {
+    const lien = e.target.closest('[data-goto]')
+    if (!lien) return
+    e.preventDefault()
+    history.replaceState(null, '', `#${lien.dataset.goto}`)
+    afficher(lien.dataset.goto)
+    window.scrollTo(0, 0)
+  })
+  afficher(location.hash.slice(1))
+
+  /* ---------- Onglets (motif WAI-ARIA « tabs », flèches gauche/droite) ---------- */
+  $$('[role="tablist"]').forEach((liste) => {
+    const onglets = $$('[role="tab"]', liste)
+    function choisir(o) {
+      onglets.forEach((x) => {
+        const actif = x === o
+        x.setAttribute('aria-selected', String(actif))
+        x.tabIndex = actif ? 0 : -1
+        const p = document.getElementById(x.getAttribute('aria-controls'))
+        if (p) p.hidden = !actif
+      })
+    }
+    onglets.forEach((o, i) => {
+      o.addEventListener('click', () => choisir(o))
+      o.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return
+        const n = onglets[(i + (e.key === 'ArrowRight' ? 1 : -1) + onglets.length) % onglets.length]
+        choisir(n)
+        n.focus()
+      })
+    })
+  })
+
+  /* ---------- Ouvrir / fermer un panneau (renouvellement, détails) ---------- */
+  document.addEventListener('click', (e) => {
+    const o = e.target.closest('[data-ouvrir]')
+    if (o) {
+      const cible = document.getElementById(o.dataset.ouvrir)
+      if (!cible) return
+      $$('[data-panneau]').forEach((p) => p !== cible && (p.hidden = true))
+      cible.hidden = false
+      const titre = o.dataset.titre
+      if (titre) $$('[data-panneau-titre]', cible).forEach((t) => (t.textContent = titre))
+      const focus = $('input, button, [tabindex]', cible)
+      if (focus) focus.focus()
+      return
+    }
+    const f = e.target.closest('[data-fermer]')
+    if (f) {
+      const cible = document.getElementById(f.dataset.fermer)
+      if (cible) cible.hidden = true
+    }
+  })
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return
+    $$('[data-panneau]').forEach((p) => (p.hidden = true))
+  })
+
+  /* ---------- Dépôt du PDF (simulé) ---------- */
+  $$('[data-depot]').forEach((zone) => {
+    const choisir = () => {
+      zone.classList.add('depot-rempli')
+      const nom = $('[data-depot-nom]', zone) || $('[data-depot-nom]', zone.parentElement)
+      if (nom) nom.textContent = 'Convention_Institut_Gamma_2026.pdf · 412 Ko'
+      $$('[data-preremplir]').forEach((b) => (b.disabled = false))
+      annoncer('Fichier déposé : Convention_Institut_Gamma_2026.pdf')
+    }
+    zone.addEventListener('click', choisir)
+    zone.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault()
+        choisir()
+      }
+    })
+  })
+
+  /* ---------- Préremplissage par l'IA (simulé) ---------- */
+  $$('[data-preremplir]').forEach((bouton) => {
+    bouton.addEventListener('click', () => {
+      const libelle = bouton.textContent
+      bouton.disabled = true
+      bouton.textContent = 'Lecture du PDF…'
+      setTimeout(() => {
+        $$('[data-ia-valeur]').forEach((champ) => {
+          champ.value = champ.dataset.iaValeur
+          const bloc = champ.closest('[data-champ]')
+          if (bloc) bloc.classList.add('ia-propose')
+          champ.dispatchEvent(new Event('ia', { bubbles: true }))
+        })
+        const combo = $('[data-combo]')
+        if (combo && combo.dataset.iaPartenaire) {
+          ajouterJeton(combo, combo.dataset.iaPartenaire)
+          combo.closest('[data-champ]')?.classList.add('ia-propose')
+        }
+        calculerFin()
+        $$('[data-ia-message]').forEach((m) => (m.hidden = false))
+        bouton.textContent = libelle
+        bouton.disabled = false
+        annoncer("5 champs proposés par l'IA. Vérifiez-les avant d'enregistrer.")
+        majProgression()
+      }, 700)
+    })
+  })
+  // Toute saisie retire la marque « proposé par l'IA » du champ.
+  document.addEventListener('input', (e) => {
+    const bloc = e.target.closest('[data-champ]')
+    if (bloc) {
+      bloc.classList.remove('ia-propose')
+      effacerErreur(bloc)
+    }
+    calculerFin()
+    majProgression()
+  })
+
+  /* ---------- Date de fin calculée (RG-02) ---------- */
+  function calculerFin() {
+    const effet = $('[data-effet]')
+    const duree = $('[data-duree]')
+    const sortie = $('[data-fin]')
+    if (!effet || !duree || !sortie) return
+    const n = Number(duree.value)
+    if (!effet.value || !Number.isInteger(n) || n <= 0) {
+      sortie.textContent = sortie.dataset.vide || '—'
+      sortie.classList.remove('fin-calculee')
+      return
+    }
+    const d = new Date(`${effet.value}T00:00`)
+    d.setMonth(d.getMonth() + n)
+    d.setDate(d.getDate() - 1)
+    sortie.textContent = d.toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' })
+    sortie.classList.add('fin-calculee')
+  }
+
+  /* ---------- Sélecteur multi-valeurs des partenaires (combobox + jetons) ---------- */
+  function ajouterJeton(combo, nom) {
+    const jetons = $('[data-combo-jetons]', combo)
+    if ($$('[data-jeton]', jetons).some((j) => j.dataset.jeton === nom)) return
+    const j = document.createElement('span')
+    j.className = 'jeton'
+    j.dataset.jeton = nom
+    j.innerHTML = `<span>${nom}</span><button type="button" aria-label="Retirer ${nom}">×</button>`
+    jetons.appendChild(j)
+    combo.closest('[data-champ]') && effacerErreur(combo.closest('[data-champ]'))
+    majOptions(combo)
+    majProgression()
+  }
+  function majOptions(combo) {
+    const saisie = $('[data-combo-saisie]', combo)
+    const pris = $$('[data-jeton]', combo).map((j) => j.dataset.jeton)
+    const q = saisie.value.trim().toLowerCase()
+    let visibles = 0
+    $$('[role="option"]', combo).forEach((o) => {
+      const ok = !pris.includes(o.dataset.valeur) && o.dataset.valeur.toLowerCase().includes(q)
+      o.hidden = !ok
+      if (ok) visibles++
+    })
+    const vide = $('[data-combo-vide]', combo)
+    if (vide) vide.hidden = visibles > 0
+  }
+  $$('[data-combo]').forEach((combo) => {
+    const saisie = $('[data-combo-saisie]', combo)
+    const liste = $('[data-combo-liste]', combo)
+    let actif = -1
+    const options = () => $$('[role="option"]:not([hidden])', combo)
+    const ouvrir = (o) => {
+      liste.hidden = !o
+      saisie.setAttribute('aria-expanded', String(o))
+      if (!o) {
+        actif = -1
+        saisie.removeAttribute('aria-activedescendant')
+      }
+    }
+    const surligner = (i) => {
+      const opts = options()
+      opts.forEach((o) => o.classList.remove('option-active'))
+      if (!opts.length) return
+      actif = (i + opts.length) % opts.length
+      opts[actif].classList.add('option-active')
+      saisie.setAttribute('aria-activedescendant', opts[actif].id)
+      opts[actif].scrollIntoView({ block: 'nearest' })
+    }
+    saisie.addEventListener('focus', () => {
+      majOptions(combo)
+      ouvrir(true)
+    })
+    saisie.addEventListener('input', () => {
+      majOptions(combo)
+      ouvrir(true)
+      surligner(0)
+    })
+    saisie.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowDown') {
+        e.preventDefault()
+        ouvrir(true)
+        surligner(actif + 1)
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault()
+        surligner(actif - 1)
+      } else if (e.key === 'Enter') {
+        const o = options()[actif]
+        if (o) {
+          e.preventDefault()
+          ajouterJeton(combo, o.dataset.valeur)
+          saisie.value = ''
+          majOptions(combo)
+          surligner(0)
+          annoncer(`${o.dataset.valeur} ajouté`)
+        }
+      } else if (e.key === 'Escape') {
+        ouvrir(false)
+      } else if (e.key === 'Backspace' && !saisie.value) {
+        const dernier = $$('[data-jeton]', combo).pop()
+        if (dernier) {
+          dernier.remove()
+          majOptions(combo)
+          annoncer(`${dernier.dataset.jeton} retiré`)
+        }
+      }
+    })
+    liste.addEventListener('mousedown', (e) => {
+      const o = e.target.closest('[role="option"]')
+      if (!o) return
+      e.preventDefault()
+      ajouterJeton(combo, o.dataset.valeur)
+      saisie.value = ''
+      majOptions(combo)
+    })
+    combo.addEventListener('click', (e) => {
+      const b = e.target.closest('.jeton button')
+      if (!b) return
+      const j = b.closest('[data-jeton]')
+      j.remove()
+      majOptions(combo)
+      annoncer(`${j.dataset.jeton} retiré`)
+      saisie.focus()
+    })
+    saisie.addEventListener('blur', () => setTimeout(() => ouvrir(false), 120))
+  })
+
+  /* ---------- Validation et résumé des erreurs (motif « error summary ») ---------- */
+  function effacerErreur(bloc) {
+    bloc.classList.remove('en-erreur')
+    $$('[aria-invalid]', bloc).forEach((c) => c.removeAttribute('aria-invalid'))
+    const m = $('[data-erreur-texte]', bloc)
+    if (m) m.hidden = true
+  }
+  function champsManquants(form) {
+    return $$('[data-champ][data-obligatoire]', form).filter((bloc) => {
+      if (bloc.hasAttribute('data-combo-champ')) return !$$('[data-jeton]', bloc).length
+      const c = $('input, select, textarea', bloc)
+      return c && !c.value.trim()
+    })
+  }
+  function majProgression() {
+    $$('form[data-valider]').forEach((form) => {
+      const total = $$('[data-champ][data-obligatoire]', form).length
+      const restants = champsManquants(form).length
+      $$('[data-progression]').forEach((p) => {
+        p.textContent = `${total - restants} sur ${total}`
+      })
+      $$('[data-progression-barre]').forEach((b) => (b.style.width = `${((total - restants) / total) * 100}%`))
+      $$('[data-etape]').forEach((li) => {
+        const section = document.getElementById(li.dataset.etape)
+        if (!section) return
+        const requis = $$('[data-champ][data-obligatoire]', section).length
+        const manque = champsManquants(section).length
+        li.dataset.fait = String(requis > 0 && manque === 0)
+        const t = $('[data-etape-etat]', li)
+        if (t) t.textContent = requis === 0 ? 'facultatif' : manque === 0 ? 'complet' : `${manque} à remplir`
+      })
+    })
+  }
+  $$('form[data-valider]').forEach((form) => {
+    majProgression()
+    form.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const resume = $('[data-resume-erreurs]', form.closest('[data-ecran]') || document)
+      const manquants = champsManquants(form)
+      $$('[data-champ]', form).forEach(effacerErreur)
+      if (!manquants.length) {
+        if (resume) resume.hidden = true
+        const ok = $('[data-succes]')
+        if (ok) {
+          ok.hidden = false
+          ok.focus()
+        }
+        annoncer('Convention enregistrée en brouillon (simulation).')
+        return
+      }
+      const liste = $('ul', resume)
+      liste.innerHTML = ''
+      manquants.forEach((bloc) => {
+        bloc.classList.add('en-erreur')
+        const champ = $('input, select, textarea', bloc)
+        if (champ) champ.setAttribute('aria-invalid', 'true')
+        const m = $('[data-erreur-texte]', bloc)
+        if (m) m.hidden = false
+        const li = document.createElement('li')
+        li.innerHTML = `<a href="#${champ.id}">${bloc.dataset.erreur}</a>`
+        liste.appendChild(li)
+      })
+      resume.hidden = false
+      resume.focus()
+    })
+  })
+  // Un lien du résumé place le focus dans le champ concerné.
+  document.addEventListener('click', (e) => {
+    const a = e.target.closest('[data-resume-erreurs] a')
+    if (!a) return
+    e.preventDefault()
+    const c = document.getElementById(a.getAttribute('href').slice(1))
+    if (c) {
+      c.scrollIntoView({ block: 'center' })
+      c.focus()
+    }
+  })
+
+  /* ---------- Mobile : navigation interne et « Marquer réalisé » ---------- */
+  function afficherMobile(nom) {
+    $$('[data-m-ecran]').forEach((e) => (e.hidden = e.dataset.mEcran !== nom))
+    const cadre = $('[data-m-cadre]')
+    if (cadre) cadre.scrollTop = 0
+    const h = $(`[data-m-ecran="${nom}"] h1, [data-m-ecran="${nom}"] h2`)
+    if (h) {
+      h.tabIndex = -1
+      h.focus()
+    }
+  }
+  document.addEventListener('click', (e) => {
+    const l = e.target.closest('[data-m-goto]')
+    if (!l) return
+    e.preventDefault()
+    afficherMobile(l.dataset.mGoto)
+  })
+  if ($('[data-m-ecran]')) {
+    $$('[data-m-ecran]').forEach((e, i) => (e.hidden = i !== 0))
+  }
+  function majRetards() {
+    const n = $$('[data-engagement][data-statut="retard"]').length
+    $$('[data-compteur-retard]').forEach((c) => {
+      c.textContent = n === 0 ? 'Aucun engagement en retard' : n === 1 ? '1 engagement en retard' : `${n} engagements en retard`
+    })
+    $$('[data-si-retard]').forEach((b) => (b.hidden = n === 0))
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-realiser]')
+    if (!b) return
+    const carte = b.closest('[data-engagement]')
+    carte.dataset.statut = 'realise'
+    const t = $('[data-statut-texte]', carte)
+    if (t) t.textContent = 'Réalisé le 5 déc. 2026'
+    const ic = $('[data-statut-icone]', carte)
+    if (ic) ic.innerHTML = '<use href="#i-fait"/>'
+    // data-realiser="classe" : le bouton est remplacé par une coche statique de cette classe.
+    if (b.dataset.realiser) {
+      const s = document.createElement('span')
+      s.className = b.dataset.realiser
+      s.setAttribute('aria-hidden', 'true')
+      s.innerHTML = '<svg class="ic"><use href="#i-fait"/></svg>'
+      b.replaceWith(s)
+    } else b.remove()
+    majRetards()
+    annoncer('Engagement marqué réalisé.')
+  })
+  $$('form[data-ajout-engagement]').forEach((f) =>
+    f.addEventListener('submit', (e) => {
+      e.preventDefault()
+      const desc = $('#m-description', f)
+      const ech = $('#m-echeance', f)
+      const err = $('[data-m-erreur]', f)
+      if (!desc.value.trim() || !ech.value) {
+        err.hidden = false
+        ;(!desc.value.trim() ? desc : ech).focus()
+        return
+      }
+      err.hidden = true
+      annoncer('Engagement ajouté (simulation).')
+      afficherMobile('detail')
+    }),
+  )
+})()
+</script>
+</body>
+</html>

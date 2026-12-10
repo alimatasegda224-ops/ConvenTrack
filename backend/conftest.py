@@ -1,9 +1,13 @@
 """Fixtures SQLite isolées pour les tests métier backend."""
 
+import os
 from collections.abc import Generator
 from datetime import date
 
 import pytest
+
+# Les tests ne chargent jamais le modèle d'IA local, même si le .env du poste le configure.
+os.environ["CHEMIN_MODELE_IA"] = ""
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool

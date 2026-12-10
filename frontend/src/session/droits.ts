@@ -54,3 +54,8 @@ export function peutOuvrir(profil: Profil, chemin: string): boolean {
 export function peutCreerConvention(profil: Profil): boolean {
   return profil === 'GESTIONNAIRE'
 }
+
+/** Export CSV de la liste (US-13) : les profils que GET /api/conventions/export accepte. */
+export function peutExporterConventions(profil: Profil): boolean {
+  return profil === 'GESTIONNAIRE' || profil === 'RESPONSABLE_SUIVI' || profil === 'JURISTE'
+}

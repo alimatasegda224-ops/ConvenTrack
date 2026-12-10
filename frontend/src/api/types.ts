@@ -134,6 +134,12 @@ export interface MetadonneesProposees {
   objet: ChampPropose<string>
   partenaire: ChampPropose<string>
   reference: ChampPropose<string>
+  /** Proposés par le modèle d'IA local seulement (vides avec les règles seules). */
+  intitule: ChampPropose<string>
+  typeConvention: ChampPropose<string>
+  taciteReconduction: ChampPropose<boolean>
+  /** Prénom et nom du responsable de suivi cité dans le PDF. */
+  responsableSuivi: ChampPropose<string>
   avertissements: string[]
 }
 

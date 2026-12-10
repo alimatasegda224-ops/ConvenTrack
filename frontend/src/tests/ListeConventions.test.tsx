@@ -95,19 +95,20 @@ describe('Liste des conventions (M1)', () => {
     expect(screen.getByRole('button', { name: 'Exporter (CSV)' })).toBeInTheDocument()
   })
 
-  it('juriste : ne voit pas les confidentielles, ni création ni export (ENF-02)', async () => {
+  it('juriste : ne voit pas les confidentielles ni la création, mais peut exporter (ENF-02, US-13)', async () => {
     ouvrirListe('juriste')
     const attendu = CONVENTIONS_FICTIVES.filter((c) => !c.confidentielle).length
     expect(await screen.findByText(`${attendu} conventions trouvées`)).toBeInTheDocument()
     expect(screen.queryByRole('img', { name: 'Confidentielle' })).not.toBeInTheDocument()
     expect(screen.queryByRole('link', { name: '+ Nouvelle convention' })).not.toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Exporter (CSV)' })).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Exporter (CSV)' })).toBeInTheDocument()
   })
 
   it('responsable de suivi : ne voit que ses conventions (H-08)', async () => {
     ouvrirListe('issouf')
     const siennes = CONVENTIONS_FICTIVES.filter((c) => c.responsableSuiviId === 2)
     expect(await screen.findByText(`${siennes.length} conventions trouvées`)).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Exporter (CSV)' })).toBeInTheDocument()
     expect(references().sort()).toEqual(siennes.map((c) => c.reference).sort())
   })
 

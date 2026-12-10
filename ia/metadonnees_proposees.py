@@ -17,7 +17,8 @@ class ChampPropose[T]:
 
 @dataclass
 class MetadonneesProposees:
-    """Les 6 champs clés de l'objectif O4, plus la référence si elle est trouvée."""
+    """Les 6 champs clés de l'objectif O4, la référence, et les champs du formulaire que seul
+    le modèle local sait proposer (intitulé, type, tacite reconduction, responsable de suivi)."""
 
     date_signature: ChampPropose[date] = field(default_factory=ChampPropose)
     date_effet: ChampPropose[date] = field(default_factory=ChampPropose)
@@ -26,6 +27,11 @@ class MetadonneesProposees:
     objet: ChampPropose[str] = field(default_factory=ChampPropose)
     partenaire: ChampPropose[str] = field(default_factory=ChampPropose)
     reference: ChampPropose[str] = field(default_factory=ChampPropose)
+    # Proposés par le modèle local seulement (ExtracteurLlm) ; les règles les laissent vides.
+    intitule: ChampPropose[str] = field(default_factory=ChampPropose)
+    type_convention: ChampPropose[str] = field(default_factory=ChampPropose)
+    tacite_reconduction: ChampPropose[bool] = field(default_factory=ChampPropose)
+    responsable_suivi: ChampPropose[str] = field(default_factory=ChampPropose)
     avertissements: list[str] = field(default_factory=list)
 
     def en_json(self) -> dict:

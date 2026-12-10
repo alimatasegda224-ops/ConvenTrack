@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ConvenTrack · trois directions de refonte UI/UX</title>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 400 1rem/1.55 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; color: #1b1f24; background: #fff; }
+  main { max-width: 1080px; margin: 0 auto; padding: 56px 24px 72px; }
+  h1 { font-size: 2.25rem; margin: 0 0 12px; letter-spacing: -.01em; }
+  .chapo { font-size: 1.125rem; color: #4d5662; max-width: 64ch; margin: 0 0 40px; }
+  .grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+  article { border: 1px solid #d5dae0; border-radius: 8px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+  article.reco { border: 2px solid #1b1f24; }
+  .lettre { font-size: .8125rem; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: #4d5662; }
+  h2 { margin: 0; font-size: 1.5rem; }
+  p { margin: 0; }
+  ul { margin: 0; padding-left: 20px; color: #4d5662; font-size: .9375rem; }
+  .apercu { height: 120px; border-radius: 6px; border: 1px solid #d5dae0; display: grid; place-items: center; font-size: .875rem; }
+  a.bouton { margin-top: auto; display: inline-block; text-align: center; padding: 10px 16px; border-radius: 4px; background: #1f4e8c; color: #fff; font-weight: 600; text-decoration: none; }
+  a.bouton:focus-visible { outline: 3px solid #1f4e8c; outline-offset: 2px; }
+  .note { margin-top: 40px; font-size: .9375rem; color: #4d5662; border-left: 4px solid #1b1f24; background: #f4f5f7; padding: 16px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ConvenTrack — trois directions de refonte</h1>
+  <p class="chapo">Maquettes statiques cliquables, données fictives. Chacune montre les mêmes écrans — Échéances, Nouvelle convention, Engagements sur téléphone (360 px) et sa fiche de style — et respecte la même contrainte : <b>aucune couleur sur les mots de statut, aucune pastille criarde</b>.</p>
+  <div class="grille">
+    <article class="reco" style="grid-column:1/-1;border-color:#14263f">
+      <span class="lettre">Direction A2 · en cours d'étude</span>
+      <h2>Registre, disposition latérale</h2>
+      <div class="apercu" style="background:linear-gradient(90deg,#14263f 0 22%,#fff 22%);border-bottom:14px solid #14263f;color:#1b1f24;font-weight:700">Barre latérale et barre de bas bleu foncé, contenu A</div>
+      <p>Le contenu et les composants de A, dans la disposition de C : menu dans une barre latérale bleu foncé (#14263f), avec sous-lignes de contexte et compte en bas, et une barre de bas de même couleur qui encadre la page.</p>
+      <a class="bouton" href="A2-registre-lateral/index.html" style="align-self:flex-start">Ouvrir la maquette A2</a>
+    </article>
+    <article class="reco">
+      <span class="lettre">Direction A · recommandée</span>
+      <h2>Registre</h2>
+      <div class="apercu" style="background:#fff;border-top:4px solid #1b1f24;font-family:system-ui;font-weight:700">Noir · blanc · un bleu d'action</div>
+      <p>Institutionnelle et typographique, dans l'esprit du DSFR et de GOV.UK. Navigation horizontale, tableaux à filets, formulaire en sections numérotées avec avancement.</p>
+      <ul><li>Statut = forme neutre + mot ; gras pour ce qui demande une action</li><li>Résumé d'erreurs en tête de formulaire</li><li>La plus simple à transposer dans <code>index.css</code></li></ul>
+      <a class="bouton" href="A-registre/index.html">Ouvrir la maquette A</a>
+    </article>
+    <article>
+      <span class="lettre">Direction B</span>
+      <h2>Atelier</h2>
+      <div class="apercu" style="background:#f7f7f5;font-weight:600">Gris chauds · ardoise · dense</div>
+      <p>Outil de travail quotidien, inspiré de Linear et Stripe : barre latérale atténuée, frise des 60 jours, tableau dense avec jauge de temps, tiroir latéral, réglages en deux colonnes.</p>
+      <ul><li>Statut = position (groupes) + jauge monochrome</li><li>Raccourcis clavier, filtres, vues enregistrées</li><li>La plus efficace pour Awa, la plus coûteuse à coder</li></ul>
+      <a class="bouton" href="B-atelier/index.html">Ouvrir la maquette B</a>
+    </article>
+    <article>
+      <span class="lettre">Direction C</span>
+      <h2>Carnet</h2>
+      <div class="apercu" style="background:#fbfaf6;font-family:Georgia,serif;font-size:1.125rem">Papier · encre · serif</div>
+      <p>Éditoriale et chaleureuse : agenda des échéances avec grands numéros de jour, statut rédigé en phrases, PDF et formulaire côte à côte avec renvois numérotés vers les passages lus par l'IA.</p>
+      <ul><li>Statut = phrase (« Se termine dans 35 jours »)</li><li>Très lisible pour la Direction et sur mobile</li><li>Moins dense : moins adaptée aux longues listes</li></ul>
+      <a class="bouton" href="C-carnet/index.html">Ouvrir la maquette C</a>
+    </article>
+  </div>
+  <p class="note">Comparaison détaillée, recommandation et sources : <code>docs/design/RAPPORT.md</code>. Les polices sont chargées depuis Google Fonts dans ces maquettes ; l'application devra les héberger elle-même.</p>
+</main>
+</body>
+</html>

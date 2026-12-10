@@ -66,9 +66,11 @@ describe('Création d’une convention (US-04)', () => {
     ouvrir('/conventions/nouvelle')
     const u = await remplir(['responsable'])
     await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
-    expect(screen.getByRole('alert')).toHaveTextContent('La création est refusée')
+    expect(screen.getByRole('alert')).toHaveTextContent("L'enregistrement est refusé")
     expect(screen.getByLabelText(/^Responsable de suivi/)).toHaveAttribute('aria-invalid', 'true')
-    expect(screen.getByText(/responsable de suivi est obligatoire/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/responsable de suivi est obligatoire/, { selector: '.erreur-champ' }),
+    ).toBeInTheDocument()
   })
 
   it("refusée avec une date de fin antérieure à la date d'effet (RG-02)", async () => {
@@ -76,7 +78,9 @@ describe('Création d’une convention (US-04)', () => {
     const u = await remplir(['duree'])
     saisirDate(/^Date de fin/, '2026-12-31')
     await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
-    expect(screen.getByText(/date de fin doit être postérieure/)).toBeInTheDocument()
+    expect(
+      screen.getByText(/date de fin doit être postérieure/, { selector: '.erreur-champ' }),
+    ).toBeInTheDocument()
   })
 
   it('créée au statut Brouillon avec une fin calculée au 15/01/2030', async () => {
@@ -85,7 +89,7 @@ describe('Création d’une convention (US-04)', () => {
     expect(screen.getByLabelText(/^Date de fin/)).toHaveTextContent('15/01/2030 (calculée)')
     await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
     expect(await screen.findByRole('heading', { name: 'Fiche convention' })).toBeInTheDocument()
-    expect(screen.getByText('Convention créée au statut « Brouillon ».')).toBeInTheDocument()
+    expect(screen.getByText(/Convention créée au statut « Brouillon »/)).toBeInTheDocument()
     expect(screen.getByText('15/01/2030')).toBeInTheDocument()
     expect(CONVENTIONS_FICTIVES.find((c) => c.reference === 'CONV-2027-001')?.statut).toBe(
       'BROUILLON',
@@ -99,7 +103,7 @@ describe('Création d’une convention (US-04)', () => {
 })
 
 describe('Préremplissage par l’IA (US-09)', () => {
-  it('propose les champs en jaune, modifiables, sans rien enregistrer (RG-11)', async () => {
+  it('propose les champs (encadrés en pointillés), modifiables, sans rien enregistrer (RG-11)', async () => {
     ouvrir('/conventions/nouvelle')
     const avant = CONVENTIONS_FICTIVES.length
     const u = userEvent.setup()
@@ -113,6 +117,12 @@ describe('Préremplissage par l’IA (US-09)', () => {
     expect(screen.getByLabelText(/^Date de fin/)).toHaveTextContent('01/04/2029 (calculée)')
     expect(screen.getByText('Université Alpha (fictif)', { selector: '.pastille' })).toBeTruthy()
     expect(screen.getAllByText(/proposé par l'IA/).length).toBeGreaterThanOrEqual(5)
+    // Champs que seul le modèle local propose (intitulé, type, tacite, responsable).
+    expect(screen.getByLabelText(/^Intitulé/)).toHaveValue("Convention d'échange d'étudiants")
+    expect(screen.getByLabelText(/^Type/)).toHaveValue('Mobilité')
+    expect(screen.getByRole('checkbox', { name: /Tacite reconduction/ })).toBeChecked()
+    const responsable = screen.getByLabelText(/^Responsable de suivi/) as HTMLSelectElement
+    expect(responsable.selectedOptions[0]).toHaveTextContent(/Issouf Sawadogo/)
     expect(CONVENTIONS_FICTIVES.length).toBe(avant)
 
     // Corriger un champ retire sa marque « proposé par l'IA ».
@@ -121,6 +131,18 @@ describe('Préremplissage par l’IA (US-09)', () => {
     await u.type(duree, '24')
     expect(duree.closest('.ligne-champ')).not.toHaveClass('propose-ia')
     expect(screen.getByLabelText(/^Date de fin/)).toHaveTextContent('01/04/2028 (calculée)')
+  })
+
+  it('composant PDF arrêté (503) : message distinct du PDF illisible, saisie manuelle possible', async () => {
+    ouvrir('/conventions/nouvelle')
+    const u = userEvent.setup()
+    await u.upload(screen.getByLabelText('Fichier PDF'), pdf('convention_panne.pdf'))
+    await u.click(screen.getByRole('button', { name: 'Préremplir depuis le PDF' }))
+    const message = await screen.findByText(/Le composant PDF local est indisponible\./)
+    expect(message).toHaveTextContent('Saisissez les champs vous-même, ou réessayez plus tard.')
+    expect(screen.queryByText('Texte non lisible : saisie manuelle')).not.toBeInTheDocument()
+    expect(screen.getByLabelText(/^Intitulé/)).toBeEnabled()
+    expect(screen.queryByText(/proposé par l'IA/)).not.toBeInTheDocument()
   })
 
   it('PDF scanné : « Texte non lisible : saisie manuelle » et formulaire vide', async () => {
@@ -160,5 +182,49 @@ describe('Documents PDF (US-05)', () => {
     expect(await within(v2).findByText('Version de référence')).toBeInTheDocument()
     expect(within(v1).getByRole('button', { name: 'Désigner comme référence (v1)' })).toBeTruthy()
     expect(screen.queryByRole('button', { name: /Supprimer/ })).not.toBeInTheDocument()
+  })
+
+  it('chaque version déposée s’ouvre par un lien de téléchargement', async () => {
+    ouvrir('/conventions/1', 'juriste')
+    const lien = await screen.findByRole('link', { name: /CONV-2024-001_signee\.pdf/ })
+    expect(lien).toHaveAttribute('href', '/api/conventions/1/documents/1')
+    expect(lien).toHaveAttribute('download', 'CONV-2024-001_signee.pdf')
+  })
+
+  it('le bandeau « Convention créée » disparaît après la première action sur la fiche', async () => {
+    ouvrir('/conventions/nouvelle')
+    const u = await remplir(['reference'])
+    await u.type(screen.getByLabelText(/^Référence/), 'CONV-2027-002')
+    await u.click(screen.getByRole('button', { name: 'Enregistrer en brouillon' }))
+    expect(await screen.findByText(/Convention créée au statut « Brouillon »/)).toBeInTheDocument()
+    await u.upload(screen.getByLabelText('Fichier PDF'), pdf('CONV-2027-002_signee.pdf'))
+    await u.click(screen.getByRole('button', { name: 'Déposer la version' }))
+    expect(await screen.findByText('CONV-2027-002_signee.pdf')).toBeInTheDocument()
+    expect(screen.queryByText(/Convention créée au statut « Brouillon »/)).not.toBeInTheDocument()
+  })
+})
+
+describe('Confidentialité (gestionnaire)', () => {
+  it('rendre confidentielle demande une confirmation, puis le cadenas apparaît', async () => {
+    const c = CONVENTIONS_FICTIVES.find((x) => !x.confidentielle)!
+    ouvrir(`/conventions/${c.id}`)
+    const u = userEvent.setup()
+    await u.click(await screen.findByRole('button', { name: 'Rendre confidentielle' }))
+    expect(screen.getByText(/restera comptée dans les indicateurs/)).toBeInTheDocument()
+    expect(c.confidentielle).toBe(false) // rien n'est envoyé avant la confirmation
+
+    await u.click(screen.getByRole('button', { name: 'Confirmer' }))
+    expect(await screen.findByText('Convention marquée confidentielle.')).toBeInTheDocument()
+    expect(c.confidentielle).toBe(true)
+    expect(screen.getByRole('img', { name: 'Confidentielle' })).toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Lever la confidentialité' })).toBeInTheDocument()
+    c.confidentielle = false
+  })
+
+  it('le juriste ne voit pas le bouton', async () => {
+    const c = CONVENTIONS_FICTIVES.find((x) => !x.confidentielle)!
+    ouvrir(`/conventions/${c.id}`, 'juriste')
+    expect(await screen.findByRole('heading', { name: 'Fiche convention' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: /confidential/i })).not.toBeInTheDocument()
   })
 })

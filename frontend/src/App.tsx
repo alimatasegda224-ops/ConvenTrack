@@ -28,10 +28,7 @@ export default function App() {
       <Route element={<RouteProtegee />}>
         <Route element={<Gabarit />}>
           <Route path="/conventions" element={<ListeConventions />} />
-          <Route
-            path="/conventions/:id/modifier"
-            element={<FicheConvention mode="modifier" />}
-          />
+          <Route path="/conventions/:id/modifier" element={<FicheConvention mode="modifier" />} />
           <Route path="/conventions/:id" element={<FicheConvention />} />
           <Route path="/echeances" element={<Echeances />} />
           <Route path="/partenaires" element={<ListePartenaires />} />

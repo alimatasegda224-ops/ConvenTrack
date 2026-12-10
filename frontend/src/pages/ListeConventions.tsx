@@ -1,7 +1,7 @@
 /**
  * Maquette M1 : liste des conventions (US-06, US-11, US-13).
  * (1) recherche plein texte et filtres statut, type, pays ; (2) export CSV de la liste filtrée ;
- * (3) cadenas sur les conventions confidentielles ; (4) création, statuts en couleur,
+ * (3) cadenas sur les conventions confidentielles ; (4) création, statuts en forme + mot,
  * 20 lignes par page (ENF-03).
  * Critère d'US-06 : type = Stage et pays = Burkina Faso affichent les 4 conventions attendues,
  * et un clic sur la référence ouvre la fiche.
@@ -17,10 +17,11 @@ import {
 } from '../api/client'
 import type { Convention, StatutConvention } from '../api/types'
 import { BadgeStatut } from '../composants/BadgeStatut'
+import { Cadenas, IconeStatut, Triangle } from '../composants/Icones'
 import { LIBELLES_STATUT } from '../composants/libelles'
 import { TYPES_CONVENTION } from '../api/catalogues'
-import { dateFr } from '../outils/dates'
-import { peutCreerConvention } from '../session/droits'
+import { aujourdhui, dateFr, joursEntre } from '../outils/dates'
+import { peutCreerConvention, peutExporterConventions } from '../session/droits'
 import { useSession } from '../session/useSession'
 
 const STATUTS = Object.keys(LIBELLES_STATUT) as StatutConvention[]
@@ -80,10 +81,23 @@ export function ListeConventions() {
     }
   }
 
+  const filtre = Boolean(filtres.q || filtres.statut || filtres.type || filtres.pays)
+  const jour = aujourdhui()
+
+  function effacer() {
+    setSaisie('')
+    setFiltres({ page: 1 })
+  }
+
   return (
     <section>
       <div className="titre-page">
-        <h1>Conventions</h1>
+        <div>
+          <h1>Conventions</h1>
+          <p className="discret">
+            Triées par date de fin ; cliquez sur une référence pour ouvrir la fiche.
+          </p>
+        </div>
         {gestionnaire && (
           <Link to="/conventions/nouvelle" className="bouton">
             + Nouvelle convention
@@ -101,25 +115,15 @@ export function ListeConventions() {
           onChange={(e) => setSaisie(e.target.value)}
         />
         <select
-          aria-label="Statut"
-          value={filtres.statut ?? ''}
-          onChange={(e) => filtrer({ statut: (e.target.value || undefined) as StatutConvention })}
-        >
-          <option value="">Statut</option>
-          {STATUTS.map((s) => (
-            <option key={s} value={s}>
-              {LIBELLES_STATUT[s]}
-            </option>
-          ))}
-        </select>
-        <select
           aria-label="Type"
           value={filtres.type ?? ''}
           onChange={(e) => filtrer({ type: e.target.value || undefined })}
         >
-          <option value="">Type</option>
+          <option value="">Type : tous</option>
           {TYPES_CONVENTION.map((t) => (
-            <option key={t}>{t}</option>
+            <option key={t} value={t}>
+              {t}
+            </option>
           ))}
         </select>
         <select
@@ -127,9 +131,11 @@ export function ListeConventions() {
           value={filtres.pays ?? ''}
           onChange={(e) => filtrer({ pays: e.target.value || undefined })}
         >
-          <option value="">Pays</option>
+          <option value="">Pays : tous</option>
           {pays.map((p) => (
-            <option key={p}>{p}</option>
+            <option key={p} value={p}>
+              {p}
+            </option>
           ))}
         </select>
         <button type="submit" className="bouton-secondaire">
@@ -137,11 +143,26 @@ export function ListeConventions() {
         </button>
       </form>
 
+      <div className="onglets" role="group" aria-label="Filtrer par statut">
+        {[undefined, ...STATUTS].map((s) => (
+          <button
+            key={s ?? 'toutes'}
+            type="button"
+            className="onglet"
+            aria-pressed={filtres.statut === s}
+            onClick={() => filtrer({ statut: s })}
+          >
+            {s && <IconeStatut statut={s} />}
+            {s ? LIBELLES_STATUT[s] : 'Toutes'}
+          </button>
+        ))}
+      </div>
+
       <div className="barre-resultats">
         <span>
           {total} convention{total > 1 ? 's' : ''} trouvée{total > 1 ? 's' : ''}
         </span>
-        {gestionnaire && (
+        {peutExporterConventions(utilisateur.profil) && (
           <button type="button" className="bouton-secondaire" onClick={exporter}>
             Exporter (CSV)
           </button>
@@ -154,51 +175,85 @@ export function ListeConventions() {
         </p>
       )}
 
-      <div className="tableau-defilant">
-        <table>
-          <thead>
-            <tr>
-              <th>Référence</th>
-              <th>Intitulé</th>
-              <th>Partenaire(s)</th>
-              <th>Type</th>
-              <th>Statut</th>
-              <th>Fin</th>
-              <th aria-label="Confidentielle" />
-            </tr>
-          </thead>
-          <tbody>
-            {conventions.map((c) => (
-              <tr key={c.id}>
-                <td>
-                  <Link to={`/conventions/${c.id}`}>{c.reference}</Link>
-                </td>
-                <td>{c.intitule}</td>
-                <td>{c.partenaires.map((p) => p.nom).join(', ')}</td>
-                <td>{c.type}</td>
-                <td>
-                  <BadgeStatut statut={c.statut} />
-                </td>
-                <td>{dateFr(c.dateFin)}</td>
-                <td>
-                  {c.confidentielle && (
-                    <span role="img" aria-label="Confidentielle" title="Confidentielle">
-                      🔒
-                    </span>
-                  )}
-                </td>
-              </tr>
-            ))}
-            {conventions.length === 0 && (
-              <tr>
-                <td colSpan={7} className="vide">
-                  Aucune convention ne correspond à ces critères.
-                </td>
-              </tr>
+      {conventions.length === 0 && !erreur ? (
+        <div className="etat-vide">
+          <p className="titre-vide">
+            {filtre ? 'Aucune convention ne correspond à ces critères' : 'Aucune convention'}
+          </p>
+          <p>
+            {filtre
+              ? "Vérifiez l'orthographe, ou cherchez par référence (ex. CONV-2024-031)."
+              : gestionnaire
+                ? 'Créez la première à partir de son PDF signé.'
+                : 'Aucune convention ne vous est encore visible.'}
+          </p>
+          <div className="actions">
+            {filtre ? (
+              <button type="button" className="bouton-secondaire" onClick={effacer}>
+                Effacer la recherche et les filtres
+              </button>
+            ) : (
+              gestionnaire && (
+                <Link to="/conventions/nouvelle" className="bouton-secondaire">
+                  Nouvelle convention
+                </Link>
+              )
             )}
-          </tbody>
-        </table>
-      </div>
+          </div>
+        </div>
+      ) : (
+        <div className="tableau-defilant">
+          <table>
+            <caption className="visuellement-cache">Liste des conventions</caption>
+            <thead>
+              <tr>
+                <th scope="col">Référence</th>
+                <th scope="col">Intitulé</th>
+                <th scope="col">Partenaire(s)</th>
+                <th scope="col">Type</th>
+                <th scope="col">Fin</th>
+                <th scope="col">Statut</th>
+              </tr>
+            </thead>
+            <tbody>
+              {conventions.map((c) => {
+                const eteinte = c.statut === 'EXPIREE' || c.statut === 'RESILIEE'
+                const urgent =
+                  c.statut === 'A_RENOUVELER' && !!c.dateFin && joursEntre(jour, c.dateFin) < 30
+                const premier = c.partenaires[0]
+                return (
+                  <tr key={c.id}>
+                    <td>
+                      <Link to={`/conventions/${c.id}`}>{c.reference}</Link>
+                    </td>
+                    <td className={eteinte ? 'eteinte' : undefined}>
+                      <span className="intitule-ligne">
+                        {c.confidentielle && <Cadenas />}
+                        {c.intitule}
+                      </span>
+                    </td>
+                    <td>
+                      {premier?.nom ?? '—'}
+                      {c.partenaires.length > 1 && (
+                        <span className="compteur">+{c.partenaires.length - 1}</span>
+                      )}
+                      {premier && <span className="pays-ligne">{premier.pays}</span>}
+                    </td>
+                    <td>{c.type}</td>
+                    <td className={urgent ? 'urgent' : eteinte ? 'eteinte' : undefined}>
+                      {urgent && <Triangle taille={11} />}{' '}
+                      {c.dateFin ? dateFr(c.dateFin) : 'Non fixée'}
+                    </td>
+                    <td>
+                      <BadgeStatut statut={c.statut} />
+                    </td>
+                  </tr>
+                )
+              })}
+            </tbody>
+          </table>
+        </div>
+      )}
 
       <nav className="pagination" aria-label="Pagination">
         <button
@@ -207,7 +262,7 @@ export function ListeConventions() {
           disabled={page <= 1}
           onClick={() => setFiltres((f) => ({ ...f, page: page - 1 }))}
         >
-          ◀
+          ‹
         </button>
         {Array.from({ length: nbPages }, (_, i) => i + 1).map((n) => (
           <button
@@ -225,7 +280,7 @@ export function ListeConventions() {
           disabled={page >= nbPages}
           onClick={() => setFiltres((f) => ({ ...f, page: page + 1 }))}
         >
-          ▶
+          ›
         </button>
         <span>· {CONVENTIONS_PAR_PAGE} par page</span>
       </nav>
