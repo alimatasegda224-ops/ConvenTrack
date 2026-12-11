@@ -12,6 +12,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Installer Tesseract (français) et Poppler pour l'OCR
+        run: sudo apt-get update && sudo apt-get install -y tesseract-ocr tesseract-ocr-fra poppler-utils
       - run: pip install -r backend/requirements.txt -r ia/requirements.txt
       - run: ruff check backend ia
       - run: pytest
