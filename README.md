@@ -17,11 +17,19 @@ ConvenTrack est une application web destinée à faciliter la gestion, le suivi 
 - Tableau Scrum : https://github.com/users/alimatasegda224-ops/projects/2
 - Dépôt GitHub : https://github.com/alimatasegda224-ops/ConvenTrack
 
-## Documentation
+## Livrables
 
-- Dossier de cadrage (L1) : `docs/Dossier_Cadrage_Agile_ConvenTrack_GroupeB_v2.docx`
-- Questions d'entretien : `docs/Questions_Entretiens.txt`
-- Répartition des tâches : `docs/Repartitions des taches.txt`
+Tous les livrables sont rangés dans [`docs/`](docs/README.md), un dossier par livrable. Chaque livrable est aussi repéré dans l'historique Git par un tag (`L1` à `L5`).
+
+| Tag | Livrable | Dossier |
+|---|---|---|
+| `L1` | Dossier de cadrage agile – Sprint 0 | [`docs/L1`](docs/L1) |
+| `L2` | Dossier de conception (UML, MCD/MLD, architecture, maquettes) | [`docs/L2`](docs/L2) |
+| `L3` | Rapport de développement – Sprints 1 et 2, support de soutenance | [`docs/L3`](docs/L3) |
+| `L4` | Plan et rapport de tests – Sprint 3 | [`docs/L4`](docs/L4) |
+| `L5` | Dossier de livraison – Release | [`docs/L5`](docs/L5) |
+
+Pour retrouver le code tel qu'il était à un livrable : `git checkout L3` (par exemple).
 
 ## Technologies (ADR-01 du dossier de conception)
 
@@ -44,7 +52,7 @@ frontend/       interface React + TypeScript : pages/ (une par maquette M1 à M5
 ia/             composant IA autonome : lecteur PDF, extracteurs, PDF fictifs, test de l'objectif O4
 tests/          tests d'intégration, de bout en bout et de performance
 scripts/        installation, tâche de nuit des échéances, sauvegarde, données fictives
-docs/           livrables et diagrammes
+docs/           livrables L1 à L5 (un sous-dossier par livrable)
 ```
 
 ## Prérequis

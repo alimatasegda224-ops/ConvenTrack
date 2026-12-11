@@ -24,6 +24,7 @@ stockage_pdf/
 logs/
 *.pdf
 !ia/donnees/pdf_fictifs/*.pdf
+!docs/L[1-5]/*.pdf
 
 # Éditeurs et système
 .vscode/
