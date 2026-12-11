@@ -1,9 +1,38 @@
-node_modules/
-dist/
+# Secrets
 .env
 .env.*
 !.env.example
+
+# Python
 __pycache__/
+*.pyc
 .venv/
 venv/
-*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.db
+
+# Frontend
+node_modules/
+dist/
+*.tsbuildinfo
+
+# PDF réels et stockage local (jamais dans le dépôt)
+stockage_pdf/
+logs/
+*.pdf
+!ia/donnees/pdf_fictifs/*.pdf
+!docs/L[1-5]/*.pdf
+
+# Éditeurs et système
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*
+
+# Rapports de travail locaux (non versionnés)
+MODIFICATIONS_DEPUIS_FUSION_BACKEND.md
+RAPPORT_VERIFICATION_FONCTIONNALITES.md

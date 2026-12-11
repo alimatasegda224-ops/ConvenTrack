@@ -1,0 +1,83 @@
+{
+  "_description": "Valeurs attendues des 6 champs clés pour chaque PDF fictif (60 valeurs), écrites avant de coder les règles. Date de fin absente du texte : date d'effet + durée, même jour du mois (RG-02).",
+  "pdf_01.pdf": {
+    "date_signature": "2026-03-12",
+    "date_effet": "2026-04-01",
+    "date_fin": "2029-04-01",
+    "duree_mois": 36,
+    "objet": "La présente convention a pour objet d'organiser la mobilité des étudiants et des enseignants entre les deux établissements.",
+    "partenaire": "Université Alpha (fictif)"
+  },
+  "pdf_02.pdf": {
+    "date_signature": "2025-01-15",
+    "date_effet": "2025-02-01",
+    "date_fin": "2027-01-31",
+    "duree_mois": 24,
+    "objet": "Cette convention fixe les conditions d'accueil en stage des élèves ingénieurs de 2iE au sein de l'Entreprise.",
+    "partenaire": "Société Beta SA (fictif)"
+  },
+  "pdf_03.pdf": {
+    "date_signature": "2025-03-01",
+    "date_effet": "2025-03-01",
+    "date_fin": "2030-02-28",
+    "duree_mois": 60,
+    "objet": "Le présent accord a pour objet la conduite d'un programme de recherche commun sur l'assainissement autonome en milieu rural.",
+    "partenaire": "Eau Pour Tous (fictif)"
+  },
+  "pdf_04.pdf": {
+    "date_signature": "2024-04-22",
+    "date_effet": "2024-05-01",
+    "date_fin": "2029-04-30",
+    "duree_mois": 60,
+    "objet": "2iE assure la formation continue des agents de l'Agence Delta dans le domaine de la gestion des ressources en eau.",
+    "partenaire": "Agence Delta (fictif)"
+  },
+  "pdf_05.pdf": {
+    "date_signature": "2026-07-20",
+    "date_effet": "2026-09-01",
+    "date_fin": "2028-09-01",
+    "duree_mois": 24,
+    "objet": "La présente convention-cadre définit le cadre général de la coopération académique entre l'École et 2iE.",
+    "partenaire": "École Zeta (fictif)"
+  },
+  "pdf_06.pdf": {
+    "date_signature": "2023-06-15",
+    "date_effet": "2023-07-01",
+    "date_fin": "2027-06-30",
+    "duree_mois": 48,
+    "objet": "L'objet de la présente convention est la réalisation conjointe d'études hydrologiques dans le bassin de l'Ouémé.",
+    "partenaire": "Institut Gamma (fictif)"
+  },
+  "pdf_07.pdf": {
+    "date_signature": "2026-01-10",
+    "date_effet": "2026-01-15",
+    "date_fin": "2028-01-15",
+    "duree_mois": 24,
+    "objet": "La convention organise les échanges d'étudiants de licence et de master entre l'Université Epsilon et 2iE.",
+    "partenaire": "Université Epsilon (fictif)"
+  },
+  "pdf_08.pdf": {
+    "date_signature": "2025-09-18",
+    "date_effet": "2025-10-01",
+    "date_fin": "2027-03-31",
+    "duree_mois": 18,
+    "objet": "Le présent protocole a pour objet la mise en place d'un double diplôme d'ingénieur en génie civil.",
+    "partenaire": "Institut Polytechnique Atlantique (fictif)"
+  },
+  "pdf_09.pdf": {
+    "date_signature": "2026-05-28",
+    "date_effet": "2026-06-01",
+    "date_fin": "2027-06-01",
+    "duree_mois": 12,
+    "objet": "L'entreprise d'accueil reçoit chaque année des élèves ingénieurs de 2iE pour des stages de fin d'études.",
+    "partenaire": "Faso Énergie SA (fictif)"
+  },
+  "pdf_10.pdf": {
+    "date_signature": "2026-01-26",
+    "date_effet": "2026-02-01",
+    "date_fin": "2027-01-31",
+    "duree_mois": 12,
+    "objet": "Les parties s'associent pour développer des formations courtes en énergies renouvelables.",
+    "partenaire": "Université Sahel-Nord (fictif)"
+  }
+}

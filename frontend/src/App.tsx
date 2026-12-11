@@ -1,103 +1,45 @@
+import { Navigate, Route, Routes } from 'react-router'
+import { Gabarit } from './composants/Gabarit'
+import { Administration } from './pages/Administration'
+import { Connexion } from './pages/Connexion'
+import { Echeances } from './pages/Echeances'
+import { EngagementsMobile } from './pages/EngagementsMobile'
+import { FicheConvention } from './pages/FicheConvention'
+import { FichePartenaire } from './pages/FichePartenaire'
+import { ListeConventions } from './pages/ListeConventions'
+import { ListePartenaires } from './pages/partenaires/ListePartenaires'
+import { TableauDeBordDirection } from './pages/TableauDeBordDirection'
+import { pageAccueil } from './session/droits'
+import { RouteProtegee } from './session/RouteProtegee'
+import { useSession } from './session/useSession'
 
-import { BrowserRouter, Routes, Route, NavLink } from "react-router-dom";
-import {
-  LayoutDashboard, Handshake, FileText, CalendarClock,
-  ChartNoAxesCombined, Users, Settings, Bell, Search
-} from "lucide-react";
-import "./App.css";
-
-const menu = [
-  { label: "Tableau de bord", path: "/", icon: LayoutDashboard },
-  { label: "Partenaires", path: "/partenaires", icon: Handshake },
-  { label: "Conventions", path: "/conventions", icon: FileText },
-  { label: "Documents", path: "/documents", icon: FileText },
-  { label: "Échéances", path: "/echeances", icon: CalendarClock },
-  { label: "Suivi", path: "/suivi", icon: ChartNoAxesCombined },
-  { label: "Utilisateurs", path: "/utilisateurs", icon: Users },
-];
-
-function Dashboard() {
-  return (
-    <>
-      <h1>Tableau de bord</h1>
-      <p className="subtitle">Vue générale de vos conventions et partenariats.</p>
-
-      <div className="stats">
-        {[
-          ["Partenaires", "24"],
-          ["Conventions", "38"],
-          ["En cours", "16"],
-          ["À échéance", "05"],
-        ].map(([label, value]) => (
-          <div className="stat-card" key={label}>
-            <p>{label}</p>
-            <h2>{value}</h2>
-          </div>
-        ))}
-      </div>
-
-      <section className="panel">
-        <h2>Bienvenue sur ConvenTrack</h2>
-        <p>
-          Votre plateforme de gestion et de suivi des conventions
-          et des partenariats.
-        </p>
-      </section>
-    </>
-  );
+/** « / » mène à l'accueil du profil connecté, ou à la connexion. */
+function Accueil() {
+  const { utilisateur } = useSession()
+  return <Navigate to={utilisateur ? pageAccueil(utilisateur.profil) : '/connexion'} replace />
 }
 
-function Placeholder({ title }: { title: string }) {
+/** Routes de l'interface ; une page par maquette du L2 (partie 4.2). */
+export default function App() {
   return (
-    <section>
-      <h1>{title}</h1>
-      <p className="subtitle">Ce module sera développé progressivement.</p>
-    </section>
-  );
+    <Routes>
+      <Route path="/connexion" element={<Connexion />} />
+      <Route path="/" element={<Accueil />} />
+      <Route element={<RouteProtegee />}>
+        <Route element={<Gabarit />}>
+          <Route path="/conventions" element={<ListeConventions />} />
+          <Route path="/conventions/:id/modifier" element={<FicheConvention mode="modifier" />} />
+          <Route path="/conventions/:id" element={<FicheConvention />} />
+          <Route path="/echeances" element={<Echeances />} />
+          <Route path="/partenaires" element={<ListePartenaires />} />
+          <Route path="/partenaires/:id" element={<FichePartenaire />} />
+          <Route path="/engagements" element={<EngagementsMobile />} />
+          <Route path="/engagements/:id" element={<EngagementsMobile />} />
+          <Route path="/indicateurs" element={<TableauDeBordDirection />} />
+          <Route path="/administration" element={<Administration />} />
+        </Route>
+      </Route>
+      <Route path="*" element={<Accueil />} />
+    </Routes>
+  )
 }
-
-function App() {
-  return (
-    <BrowserRouter>
-      <div className="app">
-        <aside className="sidebar">
-          <h2 className="logo">ConvenTrack</h2>
-          <p className="brand-caption">Gestion des partenariats</p>
-
-          <nav>
-            {menu.map(({ label, path, icon: Icon }) => (
-              <NavLink to={path} end={path === "/"} key={path}>
-                <Icon size={19} />
-                {label}
-              </NavLink>
-            ))}
-          </nav>
-        </aside>
-
-        <main className="main">
-          <header className="topbar">
-            <div className="search">
-              <Search size={18} />
-              <span>Rechercher...</span>
-            </div>
-            <Bell />
-          </header>
-
-          <div className="content">
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/partenaires" element={<Placeholder title="Partenaires" />} />
-              <Route path="/conventions" element={<Placeholder title="Conventions" />} />
-              <Route path="/documents" element={<Placeholder title="Documents" />} />
-              <Route path="/echeances" element={<Placeholder title="Échéances" />} />
-              <Route path="/suivi" element={<Placeholder title="Suivi" />} />
-              <Route path="/utilisateurs" element={<Placeholder title="Utilisateurs" />} />
-            </Routes>
-          </div>
-        </main>
-      </div>
-    </BrowserRouter>
-  );
-}
-
-export default App;
